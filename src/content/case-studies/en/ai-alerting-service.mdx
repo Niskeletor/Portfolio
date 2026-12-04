@@ -1,0 +1,62 @@
+---
+title: "AI-driven proactive alerting service — Teams + Azure Bot"
+description: "Proactive, personalised VPN-credential expiration nudges delivered inside Microsoft Teams. Live in production."
+oneLiner: "Not LLMs in the hot path — a scheduler with judgement embedded in business rules, shipped with real SLIs."
+impact: "Live in production since late 2026 · proactive DMs replace reactive expiry-day lockouts."
+pubDate: 2026-09-15
+order: 60
+stack:
+  - "Python"
+  - "botbuilder-python"
+  - "Azure Bot Service"
+  - "Microsoft Teams"
+  - "Entra ID"
+  - "Zabbix"
+  - "Ansible"
+  - "systemd timer"
+tags: ["azure-bot", "python", "observability", "productionised"]
+metrics:
+  - { label: "Status",     value: "Live" }
+  - { label: "Cadence",    value: "Daily" }
+  - { label: "Staleness alert", value: ">26h" }
+---
+
+## Context
+
+At Allenta Consulting. Internal product, now in live operation.
+
+## Problem
+
+VPN credentials expire on a rolling basis across many users. Reactive
+expiry-day lockouts generated support tickets and business friction.
+The team wanted **proactive, personalised** nudges delivered **inside
+Microsoft Teams**, not another email that gets ignored.
+
+## What I built
+
+- A scheduled service that queries the identity source for upcoming
+  expirations, computes per-user countdown thresholds
+  (30 / 15 / 7 / 0 / overdue), and direct-messages affected users in
+  Microsoft Teams.
+- Backed by **Azure Bot Service** + the **`botbuilder-python`** SDK —
+  a single-tenant bot registered in the internal Entra ID.
+- **End-to-end self-observability** through Zabbix: custom template,
+  items for last-run timestamp and last-run success, triggers on
+  staleness (>26h) and on failure.
+- Pivoted from an earlier Power Automate design after limits and
+  governance pain made it the wrong tool for the job.
+
+## Impact
+
+- **Live in production** since late 2026, running daily on a weekday
+  schedule (Europe/Madrid hours).
+- First real production DM delivered on the expected date without
+  manual intervention.
+- Full observability layer in place before reliance on the service
+  grew.
+
+## What I learned
+
+"Production AI" doesn't necessarily mean LLMs in the hot path. It can
+mean a scheduler with judgement embedded in business rules, deployed
+with real SLIs. **Choose the simplest thing that actually ships.**

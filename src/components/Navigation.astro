@@ -11,34 +11,77 @@ const navLinks = [
   { key: 'nav.experience', href: '#experience' },
   { key: 'nav.platform', href: '#platform' },
   { key: 'nav.projects', href: '#projects' },
-  { key: 'nav.blog', href: getLocalizedPath('/blog', lang) },
   { key: 'nav.contact', href: '#contact' },
 ] as const;
 
 const altPath = altPathProp ?? (lang === 'en' ? '/es/' : '/');
+const homeHref = getLocalizedPath('/', lang);
 ---
-<nav class="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-b border-border">
+<nav class="fixed top-0 left-0 right-0 z-50 border-b border-token" style="background-color: color-mix(in oklab, var(--color-background) 85%, transparent); backdrop-filter: blur(10px);">
   <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-    <a href={getLocalizedPath('/', lang)} class="font-bold text-lg gradient-text">
-      Pablo Nistal
+    <a href={homeHref} class="font-semibold text-base tracking-tight" style="color: var(--color-foreground)">
+      nistall<span class="text-primary">.dev</span>
     </a>
     <div class="hidden md:flex items-center gap-6">
       {navLinks.map(link => (
-        <a href={link.href} class="text-sm text-muted-foreground hover:text-white transition-colors">
+        <a href={link.href} class="text-sm text-muted transition-colors" style="transition-duration: 150ms" onmouseover="this.style.color='var(--color-foreground)'" onmouseout="this.style.color='var(--color-muted-foreground)'">
           {t(link.key as any)}
         </a>
       ))}
+      <button
+        id="theme-toggle"
+        type="button"
+        aria-label="Toggle colour theme"
+        class="text-sm text-muted border border-token rounded-md w-9 h-9 flex items-center justify-center hover:border-primary transition-colors"
+      >
+        <svg class="theme-icon-dark" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <svg class="theme-icon-light hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+        </svg>
+      </button>
       <a
         href={altPath}
-        class="text-sm font-medium px-3 py-1 rounded-full border border-border hover:border-primary text-muted-foreground hover:text-white transition-all"
+        class="text-sm font-mono-token px-3 py-1.5 rounded-md border border-token hover:border-primary text-muted transition-all"
+        style="font-family: var(--font-mono)"
       >
         {t('lang.switch')}
       </a>
     </div>
-    <button class="md:hidden text-muted-foreground" aria-label="Menu">
+    <button class="md:hidden text-muted" aria-label="Menu">
       <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
         <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
       </svg>
     </button>
   </div>
 </nav>
+
+<script is:inline>
+  (function () {
+    var btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    var root = document.documentElement;
+    function currentTheme() {
+      var attr = root.getAttribute('data-theme');
+      if (attr === 'light' || attr === 'dark') return attr;
+      return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    }
+    function syncIcons() {
+      var t = currentTheme();
+      var dark = btn.querySelector('.theme-icon-dark');
+      var light = btn.querySelector('.theme-icon-light');
+      if (!dark || !light) return;
+      if (t === 'light') { dark.classList.add('hidden'); light.classList.remove('hidden'); }
+      else { light.classList.add('hidden'); dark.classList.remove('hidden'); }
+    }
+    syncIcons();
+    btn.addEventListener('click', function () {
+      var next = currentTheme() === 'light' ? 'dark' : 'light';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+      syncIcons();
+    });
+  })();
+</script>

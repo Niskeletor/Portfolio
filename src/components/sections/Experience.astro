@@ -3,131 +3,82 @@ import { useTranslations, type Lang } from '../../i18n/utils';
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+const isEN = lang === 'en';
 
 const experiences = [
   {
-    title: 'DevOps Architect | Sysadmin',
+    title: isEN ? 'DevOps Engineer / Sysadmin' : 'Ingeniero DevOps / Sysadmin',
     company: 'Allenta Consulting',
-    location: 'A Coruña, Spain (Hybrid)',
-    period: lang === 'es' ? 'Ene 2026 — Presente' : 'Jan 2026 — Present',
-    bullets: lang === 'es'
-      ? [
-          'Operación y monitorización de infraestructura Linux crítica con VictoriaMetrics y Zabbix',
-          'Automatización con Ansible — configuración, despliegues y mantenimiento',
-          'Gestión de servicios en Docker con CI/CD en GitLab',
-          'Seguridad perimetral con Cloudflare y administración RHEL',
-        ]
-      : [
-          'Operating and monitoring critical Linux infrastructure with VictoriaMetrics and Zabbix',
-          'Automation with Ansible — configuration management, deployments and maintenance',
-          'Docker service management with GitLab CI/CD pipelines',
-          'Perimeter security with Cloudflare, RHEL system administration',
-        ],
-    tech: ['RHEL', 'Ansible', 'Docker', 'GitLab CI/CD', 'VictoriaMetrics', 'Zabbix', 'Cloudflare', 'AWS'],
+    period: isEN ? 'Jan 2026 — Present' : 'Ene 2026 — Presente',
+    summary: isEN
+      ? 'Container platforms, observability and AI-assisted ops for enterprise clients. Zabbix, Grafana, AWS premium partner.'
+      : 'Plataformas de contenedores, observabilidad y operación asistida por IA para clientes enterprise. Partner premium de Zabbix, Grafana y AWS.',
   },
   {
-    title: 'DevOps SRE',
-    company: 'Ozona Tech',
-    location: 'Santiago de Compostela, Spain',
+    title: 'DevOps / SRE',
+    company: 'Ozona Tech (OVERA platform)',
     period: 'Nov 2024 — Jan 2026',
-    bullets: lang === 'es'
-      ? [
-          'Ingeniería de fiabilidad y operaciones de plataforma',
-          'Mejora de pipelines CI/CD y observabilidad',
-        ]
-      : [
-          'Site reliability engineering and platform operations',
-          'CI/CD pipeline improvement and observability',
-        ],
-    tech: ['Linux', 'Docker', 'Kubernetes', 'CI/CD'],
+    summary: isEN
+      ? 'Sole infra engineer for an AI/RAG platform at 99.9% availability — 3 on-prem Rancher + 3 AKS clusters, ArgoCD, VictoriaMetrics, ELK.'
+      : 'Único ingeniero de infraestructura de una plataforma AI/RAG con 99,9 % de disponibilidad — 3 clústeres Rancher on-prem + 3 AKS, ArgoCD, VictoriaMetrics, ELK.',
   },
   {
-    title: 'DevOps Engineer',
+    title: isEN ? 'DevOps Engineer' : 'Ingeniero DevOps',
     company: 'Altia',
-    location: 'A Coruña, Spain',
     period: 'Apr 2024 — Nov 2024',
-    bullets: lang === 'es'
-      ? [
-          'Ingeniería DevOps en proyectos cliente',
-          'Automatización e integración de infraestructura',
-        ]
-      : [
-          'DevOps engineering on client projects',
-          'Infrastructure automation and integration',
-        ],
-    tech: ['Linux', 'Docker', 'CI/CD', 'Ansible'],
+    summary: isEN
+      ? 'CI/CD across 40+ .NET microservices.'
+      : 'CI/CD sobre más de 40 microservicios .NET.',
   },
   {
-    title: 'Sysadmin | Software Developer',
-    company: 'TABIGAL SL',
-    location: 'A Coruña, Spain',
+    title: isEN ? 'Sysadmin / Developer' : 'Sysadmin / Developer',
+    company: 'TABIGAL S.L.',
     period: 'Nov 2021 — Apr 2024',
-    bullets: lang === 'es'
-      ? [
-          'Administración de sistemas Linux y desarrollo de herramientas internas',
-          'Automatización de procesos y mantenimiento de infraestructura',
-        ]
-      : [
-          'Linux systems administration and internal tooling development',
-          'Process automation and infrastructure maintenance',
-        ],
-    tech: ['Linux', 'Python', 'Bash', 'Networking'],
+    summary: isEN
+      ? 'Hybrid infrastructure for 150 employees across 6 sites.'
+      : 'Infraestructura híbrida para 150 empleados en 6 sedes.',
   },
   {
-    title: 'Systems Administrator',
-    company: 'INCOGA NORTE',
-    location: 'A Coruña, Spain',
+    title: 'Sysadmin',
+    company: 'INCOGA',
     period: 'Feb 2020 — Nov 2021',
-    bullets: lang === 'es'
-      ? [
-          'Administración de sistemas informáticos corporativos',
-          'Soporte técnico y mantenimiento de infraestructura',
-        ]
-      : [
-          'Corporate IT systems administration',
-          'Technical support and infrastructure maintenance',
-        ],
-    tech: ['Windows Server', 'Linux', 'Networking'],
+    summary: isEN
+      ? '100+ users, VMware, AD/LDAP.'
+      : '100+ usuarios, VMware, AD/LDAP.',
+  },
+  {
+    title: isEN ? 'Technical Department' : 'Departamento técnico',
+    company: 'Toshiba',
+    period: 'May 2017 — Jan 2020',
+    summary: isEN
+      ? 'Field interventions and document infrastructure integrations.'
+      : 'Intervenciones en campo e integraciones de infraestructura documental.',
+  },
+  {
+    title: isEN ? 'Technical Support' : 'Soporte técnico',
+    company: 'Atento (Movistar)',
+    period: 'Aug 2012 — May 2017',
+    summary: isEN
+      ? 'Bilingual ES/EN telecom support.'
+      : 'Soporte bilingüe ES/EN para telecomunicaciones.',
   },
 ];
 ---
-<section id="experience" class="py-24 px-6">
+<section id="experience" class="py-20 md:py-28 px-6 bg-surface">
   <div class="max-w-4xl mx-auto">
-    <h2 class="text-3xl md:text-4xl font-bold mb-16">
-      {t('experience.title')} <span class="gradient-text">{t('experience.subtitle')}</span>
+    <h2 class="text-3xl md:text-4xl font-semibold tracking-tight mb-12">
+      {t('experience.title')} <span class="text-primary">{t('experience.subtitle')}</span>
     </h2>
-    <div class="relative">
-      <div class="absolute left-4 top-0 bottom-0 w-px" style="background-color: var(--color-border)" />
+    <ol class="relative border-l border-token ml-3">
       {experiences.map(exp => (
-        <div class="relative mb-10 pl-16">
-          <div class="absolute left-0 w-9 h-9 rounded-full flex items-center justify-center" style="background-color: var(--color-background); border: 2px solid var(--color-primary)">
-            <svg width="16" height="16" fill="none" stroke="#6366f1" stroke-width="2" viewBox="0 0 24 24">
-              <rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
-            </svg>
-          </div>
-          <div class="card p-6 transition-colors">
-            <div class="flex flex-wrap items-center gap-2 mb-1">
-              <span class="text-sm font-medium" style="color: var(--color-primary)">{exp.period}</span>
-              <span class="text-xs" style="color: var(--color-muted-foreground)">· {exp.location}</span>
-            </div>
-            <h3 class="text-xl font-semibold text-white mb-1">{exp.title}</h3>
-            <p class="mb-3" style="color: var(--color-muted-foreground)">{exp.company}</p>
-            <ul class="space-y-1 mb-4">
-              {exp.bullets.map(b => (
-                <li class="text-sm flex gap-2" style="color: var(--color-muted-foreground)">
-                  <span style="color: var(--color-primary); margin-top: 0.125rem">›</span>
-                  <span>{b}</span>
-                </li>
-              ))}
-            </ul>
-            <div class="flex flex-wrap gap-2">
-              {exp.tech.map(tag => (
-                <span class="text-xs px-2 py-1 rounded-full" style="background-color: rgba(99,102,241,0.1); color: var(--color-primary)">{tag}</span>
-              ))}
-            </div>
-          </div>
-        </div>
+        <li class="relative pl-6 pb-8">
+          <span class="absolute -left-[5px] top-2 w-[9px] h-[9px] rounded-full" style="background-color: var(--color-primary)"></span>
+          <p class="text-xs font-mono-token mb-1" style="font-family: var(--font-mono); color: var(--color-primary)">{exp.period}</p>
+          <h3 class="text-base font-semibold" style="color: var(--color-foreground)">{exp.title}</h3>
+          <p class="text-sm mb-2" style="color: var(--color-muted-foreground)">{exp.company}</p>
+          <p class="text-sm leading-relaxed" style="color: var(--color-foreground)">{exp.summary}</p>
+        </li>
       ))}
-    </div>
+    </ol>
   </div>
 </section>

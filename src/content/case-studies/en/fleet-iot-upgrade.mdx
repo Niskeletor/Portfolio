@@ -1,0 +1,64 @@
+---
+title: "Fleet-wide IoT platform upgrade — 800 Linux terminals, remotely"
+description: "Zero on-site technician dispatches across close to 800 geographically distributed IoT playback terminals."
+oneLiner: "Autoinstall ISO + Ansible + Zabbix: a single reboot replaces an on-site visit."
+impact: "≈98% success rate fully unattended · zero on-site dispatches on the successful population."
+pubDate: 2026-11-01
+order: 40
+stack:
+  - "Ubuntu 24.04 live-server"
+  - "GRUB"
+  - "systemd"
+  - "cloud-init / autoinstall"
+  - "Bash"
+  - "Ansible"
+  - "Zabbix"
+  - "WireGuard"
+tags: ["fleet-ops", "ansible", "iso-provisioning", "zero-touch"]
+metrics:
+  - { label: "Terminals migrated", value: "~800" }
+  - { label: "Success rate",       value: "≈98%" }
+  - { label: "On-site visits",     value: "0" }
+  - { label: "OS jump",            value: "20.04 → 24.04" }
+---
+
+## Context
+
+At Allenta Consulting, for a major European out-of-home media
+operator.
+
+## Problem
+
+Close to 800 geographically distributed IoT playback terminals needed
+migration from Ubuntu 20.04 LTS to 24.04 LTS, with zero on-site
+intervention budget and strict uptime windows during operating hours.
+
+## What I built
+
+- **Custom hands-off autoinstall ISO** (Ubuntu 24.04 live-server
+  based), with a GRUB boot menu offering preserve-vs-wipe modes.
+- Pre-flight hardware/requirements checks executed by the ISO before
+  touching disks.
+- A dedicated `CONFIG` partition created and populated before the
+  destructive step — saving the player's unique identity, WireGuard
+  keys, Broadsign config and inventory metadata for automatic
+  post-install restoration.
+- Full orchestration from Ansible (per-player play, serialized
+  rollouts, retry tooling for failed targets), with a retry list
+  regenerator that iterates on the remaining population.
+- End-to-end monitoring from Zabbix: pre-upgrade dashboard, during-run
+  active-check noise suppression via maintenance windows, post-upgrade
+  smoke checks.
+
+## Impact
+
+- **≈98% success rate** fully unattended across the fleet.
+- **Zero on-site technician dispatches** for the successful population.
+- Reusable ISO + Ansible layer is now the standard upgrade path for
+  that client's fleet.
+
+## What I learned
+
+The single most important design decision was making the ISO
+*idempotent against partial failure* — if the box reboots mid-process,
+it resumes correctly. Everything else was plumbing.

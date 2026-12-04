@@ -1,0 +1,92 @@
+---
+title: "MCP + Claude Code DevOps workflow"
+description: "Daily production use of AI-agent infrastructure inside a consulting company with multiple clients — with per-directory isolation and governance hooks."
+oneLiner: "Per-directory isolation, MCP integrations, governance hooks — AI in ops done as a reliability problem."
+impact: "Measurable acceleration in playbook authoring, incident triage and ticket work — zero cross-client data incidents."
+pubDate: 2026-11-15
+order: 20
+stack:
+  - "Claude Code"
+  - "Model Context Protocol (MCP)"
+  - "Anthropic ecosystem"
+  - "Python"
+  - "Bash"
+  - "Ansible"
+  - "Git"
+  - "Zabbix"
+  - "Grafana"
+  - "systemd"
+  - "Jira / Confluence (Atlassian Cloud)"
+tags: ["mcp", "ai-agent-infrastructure", "governance", "devops"]
+metrics:
+  - { label: "Clients isolated",       value: "per-dir" }
+  - { label: "Cross-client incidents", value: "0" }
+  - { label: "MCP servers wired",      value: "5+" }
+  - { label: "Custom skills",          value: "in use" }
+---
+
+## Context
+
+At Allenta Consulting. A set of practices and tooling patterns I use
+*daily* to accelerate operations work — not a side-experiment. A
+consulting company that operates multiple clients' production
+environments gets a different problem than a solo developer: sessions
+must be strictly isolated per client, secrets must never leak into a
+context window, and any action with blast radius must be reviewable.
+
+## Problem
+
+AI coding assistants are everywhere in late 2026. Using them safely
+inside a consulting company that operates multiple clients' production
+environments is a different problem than using them on personal code.
+The three failure modes that matter:
+
+- **Cross-client data leakage**: assistant A reads a secret from
+  client X's directory, then later writes it into client Y's PR.
+- **Context window as exfil surface**: credentials pasted into the
+  chat end up in a transcript stored somewhere.
+- **Blast-radius actions without review**: "fix the drift" that
+  silently restarts production.
+
+## What I built
+
+- A **per-directory isolation model** for Claude Code sessions: each
+  client / product lives in its own workspace, with its own MCP
+  server set, its own permission profile, and its own memory file.
+  Cross-client data leakage is **structurally prevented, not politely
+  requested**.
+- An **MCP integration layer** wiring Claude Code into real operations
+  tooling: Atlassian (Jira / Confluence), Git, Context7 (library
+  docs), Perplexity (research), Puppeteer (web automation),
+  Zabbix / Grafana / Loki ecosystems through custom skills.
+- Custom reusable **skills** encoding house conventions: Zabbix
+  partner workflows, Ansible conventions, Broadsign / ISO
+  provisioning flows, Jira AL2S ticket creation, Jira worklog
+  backfill.
+- **Governance hooks**: pre-commit hooks that prevent the assistant
+  from committing secret-shaped content, read-time filters that strip
+  private keys from configuration dumps, deny-write patterns for
+  sensitive files.
+- Documented procedures — when and *how* to use AI in incident
+  response, in playbook authoring, in on-call triage.
+
+## Impact
+
+- Measurable acceleration in playbook authoring, incident triage,
+  documentation and ticket work — without a single cross-client data
+  incident.
+- Pattern is reproducible: new clients onboard with the same isolated
+  workspace template.
+- Some tooling (JARVIS Jira-triage DM bot) has graduated from script
+  to scheduled service.
+
+## What I learned
+
+AI in production ops isn't a technology adoption story, it's a
+**governance design problem**. The hard part is the isolation model,
+the logging and the guardrails. The tokens-in / tokens-out part is
+easy.
+
+The industry rushes toward "autonomous agents in production" without
+the three pillars this requires: *observability of the assistant*,
+*verifiable guardrails*, and a *kill-switch*. That order is backwards.

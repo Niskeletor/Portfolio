@@ -1,16 +1,36 @@
 ---
-import type { Lang } from '../i18n/utils';
+import { useTranslations, getLocalizedPath, type Lang } from '../i18n/utils';
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
+const t = useTranslations(lang);
 const year = new Date().getFullYear();
+const buildDate = new Date().toISOString().slice(0, 10);
 ---
-<footer class="border-t border-border py-8 px-6">
-  <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
-    <p>© {year} Pablo Alejandro Nistal</p>
-    <p>Built with <a href="https://astro.build" target="_blank" rel="noopener" class="hover:text-white transition-colors">Astro</a> · Deployed on <a href="https://workers.cloudflare.com" target="_blank" rel="noopener" class="hover:text-white transition-colors">Cloudflare Workers</a></p>
-    <div class="flex gap-4">
-      <a href="https://github.com/niskeletor" target="_blank" rel="noopener" class="hover:text-white transition-colors">GitHub</a>
-      <a href="https://linkedin.com/in/pnistalrio" target="_blank" rel="noopener" class="hover:text-white transition-colors">LinkedIn</a>
+<footer class="border-t border-token py-10 px-6 mt-16">
+  <div class="max-w-6xl mx-auto grid gap-6 md:grid-cols-3 text-sm text-muted">
+    <div>
+      <p class="font-semibold mb-1" style="color: var(--color-foreground)">Pablo Nistal</p>
+      <p class="text-xs">{t('contact.timezone')}</p>
+      <p class="text-xs mt-1">
+        <span class="font-mono-token" style="font-family: var(--font-mono)">{t('footer.updated')}: {buildDate}</span>
+      </p>
     </div>
+    <div class="flex flex-col gap-1">
+      <a href={getLocalizedPath('/impressum', lang)} class="hover:text-primary transition-colors">{t('footer.impressum')}</a>
+      <a href={getLocalizedPath('/legal', lang)} class="hover:text-primary transition-colors">{t('footer.legal')}</a>
+    </div>
+    <div class="flex md:justify-end gap-4">
+      <a href="https://github.com/Niskeletor" target="_blank" rel="noopener" class="hover:text-primary transition-colors">GitHub</a>
+      <a href="https://linkedin.com/in/pnistalrio" target="_blank" rel="noopener" class="hover:text-primary transition-colors">LinkedIn</a>
+      <a href="mailto:pnistalrio@gmail.com" class="hover:text-primary transition-colors">Email</a>
+    </div>
+  </div>
+  <div class="max-w-6xl mx-auto mt-6 pt-6 border-t border-token text-xs text-muted flex flex-wrap gap-2 justify-between">
+    <p>© {year} Pablo Alejandro Nistal del Río</p>
+    <p>
+      Built with <a href="https://astro.build" target="_blank" rel="noopener" class="hover:text-primary">Astro</a>
+      · Self-hosted fonts (IBM Plex, OFL)
+      · No trackers
+    </p>
   </div>
 </footer>

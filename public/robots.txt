@@ -1,0 +1,13 @@
+# nistall.dev — portfolio
+# No analytics, no tracking. See /legal.
+
+User-agent: *
+Allow: /
+Disallow: /blog
+Disallow: /es/blog
+Disallow: /impressum
+Disallow: /es/impressum
+Disallow: /legal
+Disallow: /es/legal
+
+Sitemap: https://nistall.dev/sitemap.xml

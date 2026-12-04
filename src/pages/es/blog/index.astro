@@ -7,37 +7,30 @@ const posts = (await getCollection('blog') || []).filter(
 );
 const sorted = posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 ---
-<BaseLayout title="Blog — Pablo Nistal" description="SRE en la práctica, platform engineering, GitOps e historias reales de operaciones." lang="es" altPath="/blog">
-  <div class="min-h-screen pt-24 pb-16 px-6">
+<BaseLayout title="Blog — Pablo Nistal" description="Notas sobre SRE, platform engineering y GitOps." lang="es" altPath="/blog" noindex={true}>
+  <div class="min-h-screen pt-28 pb-24 px-6">
     <div class="max-w-3xl mx-auto">
-      <a href="/es/" class="text-sm text-muted-foreground hover:text-white transition-colors mb-8 block">← Volver al inicio</a>
-      <h1 class="text-4xl font-bold mb-4">Blog <span class="gradient-text">& Notas</span></h1>
-      <p class="text-muted-foreground mb-12">
-        SRE en la práctica, platform engineering, GitOps e historias honestas de operaciones.
+      <a href="/es/" class="text-sm text-muted hover:text-primary transition-colors mb-8 inline-block">← Volver al inicio</a>
+      <h1 class="text-3xl md:text-4xl font-semibold tracking-tight mb-4">Blog <span class="text-primary">y notas</span></h1>
+      <p class="mb-12" style="color: var(--color-muted-foreground)">
+        Todavía no. La infraestructura del blog está lista; las primeras entradas llegarán cuando haya algo que merezca la pena contar.
       </p>
       {sorted.length === 0 ? (
-        <div class="card p-12 text-center">
-          <p class="text-4xl mb-4">✍️</p>
-          <p class="text-xl text-white mb-2">Posts próximamente</p>
-          <p class="text-muted-foreground">En proceso de escritura — vuelve pronto.</p>
+        <div class="card p-10 text-center" style="color: var(--color-muted-foreground)">
+          Sin entradas por ahora.
         </div>
       ) : (
-        <div class="space-y-6">
+        <div class="space-y-5">
           {sorted.map(post => (
             <a href={`/es/blog/${post.id.replace(/^es\//, '')}`}
-              class="card p-6 block hover:border-primary/50 transition-all group">
-              <p class="text-xs text-muted-foreground mb-2">
-                {post.data.pubDate.toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric' })}
+              class="card p-6 block hover:border-primary transition-colors group">
+              <p class="text-xs font-mono-token mb-2" style="font-family: var(--font-mono); color: var(--color-muted-foreground)">
+                {post.data.pubDate.toLocaleDateString('es-ES', { year: 'numeric', month: 'short', day: 'numeric' })}
               </p>
-              <h2 class="text-xl font-semibold text-white mb-2 group-hover:text-primary transition-colors">
+              <h2 class="text-lg font-semibold mb-2 group-hover:text-primary transition-colors" style="color: var(--color-foreground)">
                 {post.data.title}
               </h2>
-              <p class="text-muted-foreground">{post.data.description}</p>
-              <div class="flex flex-wrap gap-2 mt-3">
-                {post.data.tags.map((tag: string) => (
-                  <span class="text-xs px-2 py-1 rounded-full bg-primary/10 text-primary">{tag}</span>
-                ))}
-              </div>
+              <p class="text-sm" style="color: var(--color-muted-foreground)">{post.data.description}</p>
             </a>
           ))}
         </div>

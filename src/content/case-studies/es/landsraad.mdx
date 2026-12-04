@@ -1,0 +1,340 @@
+---
+title: "Landsraad — infraestructura homelab autogestionada"
+description: "Un homelab multinodo operado como si fuera producción: versionado, observable, documentado con postmortems y con servicios reales para usuarios reales."
+oneLiner: "Donde ensayo los patrones que llevo al trabajo — y los pruebo antes de proponerlos."
+impact: "~105 GB de RAM en 4 hipervisores · K3s de 6 nodos con etcd de 3 miembros · 270+ commits + 15 postmortems desde mediados de 2025"
+pubDate: 2026-12-04
+order: 10
+stack:
+  - "Proxmox VE 9.x"
+  - "K3s v1.34"
+  - "TrueNAS (ZFS)"
+  - "Traefik"
+  - "Cloudflare Tunnels"
+  - "WireGuard / Netbird"
+  - "Tailscale"
+  - "Ansible"
+  - "ArgoCD"
+  - "Helm"
+  - "OpenTofu"
+  - "VictoriaMetrics"
+  - "Grafana"
+  - "Alertmanager"
+  - "Blackbox exporter"
+  - "ntfy"
+  - "HashiCorp Vault"
+  - "Teleport"
+  - "Sealed Secrets"
+  - "CrowdSec"
+  - "Authentik"
+  - "Authelia"
+  - "Gitea"
+  - "n8n"
+tags: ["homelab", "platform-engineering", "observabilidad", "gitops", "alta-disponibilidad"]
+metrics:
+  - { label: "Hipervisores (+GPU)", value: "4+1" }
+  - { label: "RAM combinada",       value: "~105 GB" }
+  - { label: "K3s / etcd",          value: "6 / 3" }
+  - { label: "Commits desde 2025",  value: "270+" }
+---
+
+## Resumen
+
+Landsraad es un homelab multinodo que opero como si fuera producción:
+versionado, observable, documentado con postmortems y con servicios
+reales para usuarios reales, entre ellos una asociación sin ánimo de
+lucro y familiares en el extranjero. Es mi laboratorio de *platform
+engineering*: cada patrón que llevo al trabajo (GitOps, observabilidad
+primero, alta disponibilidad en lo crítico, gestión de cambios) lo
+ensayo antes aquí. Bajo Git desde mediados de 2025.
+
+## Arquitectura — Hardware
+
+- 4 nodos físicos Proxmox activos con ~105 GB de RAM en total: un
+  nodo principal de clase Xeon (62 GB, plataforma X79), dos nodos de
+  propósito general más pequeños y un mini-PC Intel N100 dedicado a
+  transcodificación multimedia (Quick Sync).
+- 1 nodo GPU (Xeon 12c/24t, 251 GB de RAM, RTX 5060 Ti 16 GB por
+  VFIO) para inferencia LLM local; ahora apagado para ahorrar energía.
+- Almacenamiento: TrueNAS virtualizado (ZFS, discos en passthrough)
+  que sirve NFS a los hipervisores; una segunda VM de almacenamiento
+  con discos USB como destino de copia independiente.
+- Red: LAN doméstica plana más un segmento aislado para terceros;
+  **dos operadores de salida** (uno se usa como camino alternativo
+  para los servicios públicos). Un sitio remoto (placa en otra
+  ubicación) hace de pasarela sobre una malla WireGuard autoalojada.
+
+## Arquitectura — Virtualización
+
+- Proxmox VE 9.x (kernel 7.0), **nodos independientes gestionados
+  como flota**: no es un clúster Proxmox, así que cada nodo falla por
+  separado.
+- Almacenamiento: LVM-thin en SSD locales para los discos de sistema;
+  ZFS en TrueNAS por NFS para datos y copias (montajes NFS endurecidos
+  con `soft`/`timeo`/`retrans` tras un incidente en el que un reinicio
+  del NAS congeló un hipervisor).
+- Plantilla de VM UEFI con cloud-init idéntica en todos los nodos →
+  las VMs nuevas se reproducen con una sola secuencia de comandos.
+- **Arranque ordenado por dependencias**: en el nodo principal solo
+  arrancan solos el NAS y la VM de gestión; lo que necesita NFS lo
+  levanta una unidad systemd cuando comprueba que el almacenamiento
+  está sano. Probado en un corte de luz real.
+
+## Arquitectura — Contenedores y orquestación
+
+- **K3s v1.34**, 6 nodos: 3 servidores de control con etcd embebido
+  (quórum de 3) + 3 workers por función (aplicaciones, multimedia,
+  monitorización).
+- Hosts Docker Compose para cargas con estado o heredadas (más de 50
+  contenedores en total).
+- LXC para servicios ligeros sin estado (DNS) y para cargas con iGPU
+  (regla: iGPU → LXC con el dispositivo enlazado; GPU dedicada → VM
+  con VFIO).
+- **Traefik** como ingress: dentro de K3s (expuesto por ServiceLB en
+  cada nodo) y un Traefik v3 de borde con certificado comodín de una
+  CA interna.
+
+## Arquitectura — Red
+
+- **Cloudflare Tunnels** para la mayoría de servicios públicos:
+  ningún puerto de entrada abierto en el router.
+- **Tailscale** como router de subred para administración + **Netbird
+  autoalojado** (WireGuard) para enlazar el sitio remoto.
+- **Red aislada para terceros**, enrutada por un hipervisor con
+  reenvío denegado por defecto: el inquilino nunca puede iniciar
+  conexiones hacia la LAN; las únicas excepciones de entrada son el
+  *scrape* de métricas y el proxy de publicación, cada una con su
+  regla explícita de respuesta (conntrack).
+- **DNS en HA**: 3 resolvedores Blocky sin estado (bloqueo de
+  anuncios + zona local), un LXC por nodo físico. El *failover* lo
+  hace la lista de resolvedores del cliente, no una VIP (ver
+  *Fiabilidad*).
+- **Seguridad de borde**: CrowdSec como IPS leyendo los logs del
+  proxy, Teleport para acceso auditado, HashiCorp Vault y SSO
+  (Authentik / Authelia) delante de las aplicaciones de usuario.
+
+## GitOps e IaC
+
+Repositorios (Gitea autoalojado):
+
+- **Ansible**: el inventario es *la* fuente de verdad de cada máquina
+  (26 hosts gestionados, incluido uno Windows por OpenSSH), con roles
+  (`common`, `security`, `monitoring`, `backup`, `docker`, `k3s`) y
+  playbooks: corrección de DNS en toda la flota, parches de seguridad
+  automáticos, exporters de nodo y de Windows, copias restic de hosts
+  Docker y rutas del segmento aislado. Un script **genera** la tabla
+  de máquinas legible a partir del inventario, y un detector de
+  deriva compara inventario ↔ hipervisores ↔ objetivos de
+  monitorización.
+- **Helm / ArgoCD**: todo el stack de monitorización, Sealed Secrets
+  y aplicaciones de soporte como Applications de ArgoCD definidas en
+  Git. La sincronización es *manual* a propósito: un push es una
+  propuesta; un sync, un cambio.
+- **Stacks Docker**: un directorio por host con sus Compose (secretos
+  en `.env`, nunca en Git).
+- **OpenTofu** (provider bpg/proxmox): laboratorio IaC con un token
+  encerrado en un pool de recursos dedicado y un *plan-guard*.
+- **Workspace de infraestructura**: runbooks, documentos de diseño,
+  postmortems y herramientas pequeñas (sonda de salud NFS, arranque
+  ordenado, cápsula de rescate, scripts de mantenimiento).
+
+Qué se versiona: configuraciones, Compose, valores de Helm, reglas de
+alerta, inventario Ansible, plantillas y procedimientos de VMs,
+diseños e informes de incidentes. **Nunca:** secretos. En Kubernetes
+solo se suben como SealedSecrets; lo demás vive en ficheros de entorno
+o en Vault.
+
+Automatización:
+
+- Herramientas en Bash/Python: una sonda NFS por *textfile collector*
+  (lectura real cada minuto, publicada como métricas Prometheus),
+  arranque ordenado por dependencias, un guardián de disco que se
+  autorrepara en la pasarela remota y un SSH de rescate que vive en
+  RAM.
+- **n8n** para flujos de automatización (p. ej. el alta automática de
+  socios de la asociación, en diseño, disparada desde su aplicación
+  Django).
+
+## Observabilidad
+
+Construida por fases, apostando por **estándares abiertos (PromQL,
+OTLP, SLOs)** más que por herramientas concretas:
+
+- **Métricas:** vmagent → **VictoriaMetrics** (compatible con
+  Prometheus, PromQL); node_exporter en cada host Linux,
+  windows_exporter en el Windows y kube-state-metrics en K3s. Los 25
+  hosts gestionados tienen métricas o un motivo documentado para no
+  tenerlas (*deuda de métricas: 0*).
+- **Monitorización sintética:** Blackbox exporter con **21 sondas**
+  que validan contenido (la aplicación debe responder "Healthy",
+  Nextcloud debe estar *instalado y fuera de mantenimiento*),
+  etiquetadas por **camino** (principal / túnel / segundo operador /
+  interno) para distinguir un camino alternativo degradado de una
+  caída real.
+- **Alertas:** vmalert → **Alertmanager** → notificaciones push por
+  **ntfy**, en dos canales: *urgente* (despierta, repite cada 4 h) y
+  *resumen* (como mucho una vez al día). **12 reglas** escritas una a
+  una: servicio público caído, camino alternativo caído, disco casi
+  lleno / lleno, NAS caído, sonda NFS sin datos, host caído, copia
+  fallida / antigua / sin datos, Watchdog y un **detector de bloqueos
+  del operador** que inspecciona el certificado TLS que realmente nos
+  sirven: si no es el nuestro, hay interceptación aguas arriba.
+- **Inhibición:** "NAS caído" silencia toda alerta etiquetada
+  `depende_de=nas`; "bloqueo del operador" silencia los servicios de
+  ese camino → un aviso con sentido en lugar de veinte.
+- **Paneles:** Grafana (recursos de nodos, cargas de K3s, resultados
+  de sondas).
+- **Validación antes de desplegar:** las reglas pasan por *dry-run*
+  (`vmalert -dryRun`, `amtool check-config`, pruebas de rutas) *con
+  contraprueba*, para demostrar que el validador realmente falla ante
+  una entrada errónea.
+
+## Servicios autoalojados
+
+- **Jellyfin**: servidor multimedia familiar con transcodificación por
+  hardware (Quick Sync), publicado por dos caminos independientes.
+- **Immich**: biblioteca de fotos sobre el almacenamiento del NAS.
+- **Nextcloud**: dos instancias, una para una asociación sin ánimo de
+  lucro y otra para una familiar en el extranjero (1,3 TB, subida
+  troceada ajustada a los límites del túnel).
+- **Vaultwarden**: gestor de contraseñas de la asociación.
+- **mailcow**: correo de la asociación (IMAP y webmail, conservando
+  la IP real del cliente para el bloqueo de fuerza bruta).
+- **Authentik / Authelia**: SSO delante de las aplicaciones de
+  usuario.
+- **Gitea + ArgoCD**: alojamiento Git y entrega GitOps.
+- **Grafana / VictoriaMetrics / Alertmanager / Blackbox**: stack de
+  observabilidad.
+- **HashiCorp Vault, Teleport, Sealed Secrets, CrowdSec**: secretos,
+  acceso y seguridad de borde.
+- **Home Assistant**: domótica.
+- **n8n**: automatización de flujos.
+- **Sonarr / Radarr / Jellyseerr**: automatización y peticiones de la
+  biblioteca multimedia.
+- **Navidrome**: streaming de música.
+- **Actual Budget**: finanzas personales.
+- **Linkding / Linkwarden**: marcadores y archivo web.
+- **LibreTranslate**: API de traducción autoalojada.
+- **Ollama / Open WebUI / ComfyUI**: LLM y generación de imágenes
+  locales en el nodo GPU.
+- **Parody Critics**: aplicación FastAPI que desarrollo yo, servida
+  en público desde el laboratorio.
+- Además, el servidor de un amigo (~35 contenedores: Immich,
+  Vaultwarden, Paperless, Odoo, Nextcloud…) que gestiono con los
+  mismos estándares: inventario, métricas, sondas y copias con
+  restauración probada.
+
+## Prácticas de fiabilidad
+
+### Copias de seguridad
+
+- `vzdump` de Proxmox cada noche al NAS; el dataset de copias está
+  protegido por **snapshots ZFS de 7 días**, así que un hipervisor
+  comprometido no puede destruir sus propias copias.
+- Hosts Docker: volcado de las bases de datos *dentro* de cada
+  contenedor + **restic** (7 diarias + 4 semanales).
+- Datos críticos de usuarios replicados con restic, por una cuenta
+  restringida solo-SFTP, a una segunda máquina de almacenamiento
+  independiente.
+- **Una copia solo cuenta cuando se ha probado su restauración**:
+  la restauración forma parte del checklist de alta de cada host.
+- Estado real: dos copias en dos máquinas independientes; la
+  tercera, fuera de casa, es el siguiente paso para completar el
+  3-2-1.
+
+### Disponibilidad y HA
+
+- **Monitorización de disponibilidad:** sondas sintéticas que validan
+  contenido por camino, `HostCaido`, alertas de frescura de copias y
+  un Watchdog (*dead-man's switch*; latido externo en curso).
+- **DNS en HA sin keepalived, por diseño:** tres resolvedores sin
+  estado en tres nodos físicos distintos, y los tres configurados en
+  todos los clientes. Si cae un nodo, el cliente pasa solo al
+  siguiente servidor: no hay estado que replicar ni VRRP que depurar.
+  Una auditoría de toda la flota con Ansible descubrió que la mitad
+  de las máquinas tenía como DNS primario un resolvedor inexistente,
+  heredado de cloud-init (~3 s por búsqueda y un punto único de fallo
+  accidental). Corregido en toda la flota: las búsquedas bajaron a
+  **~4 ms**.
+- **HA de Kubernetes:** quórum etcd de 3 miembros. Se reconstruyó un
+  nodo de control en caliente (snapshot de etcd antes, baja del
+  miembro, sustitución y verificación del quórum). El ingress
+  responde en todos los nodos y el DNS devuelve todas sus
+  direcciones, tras descubrir que una "VIP" documentada nunca había
+  existido.
+
+### Gestión de cambios
+
+- **"Definición de terminado" para dar de alta un host** (6 puntos):
+  inventario → métricas → sonda y alerta → copia *con restauración
+  probada* → parches de seguridad automáticos → Wake-on-LAN,
+  verificación de la huella SSH por un canal independiente y DNS
+  correcto.
+- Copia de cada configuración antes de tocarla, vuelta atrás
+  documentada en cada cambio, validación en seco, sincronización
+  GitOps manual como puerta y postmortems de los incidentes reales.
+
+### Modelo mental de recuperación ante desastres
+
+*Suponer que cada capa falla y saber qué se rompe después.* Los
+hipervisores son independientes (si cae uno, los demás siguen); un
+fallo del NAS se detecta en menos de un minuto y silencia el ruido
+que provoca aguas abajo; el orden de arranque garantiza que nada
+arranca sobre un almacenamiento ausente; las VMs se reproducen con
+plantilla + Git; los datos se recuperan de copias que ya se han
+restaurado antes; y los nodos remotos tienen un SSH de rescate en
+RAM y encendido remoto (Wake-on-LAN).
+
+## Lecciones aprendidas / técnicas llevadas al trabajo
+
+El homelab es donde ensayo antes de tocar el sistema de un cliente.
+En **Ozona** fui el único ingeniero de infraestructura de 3 clústeres
+Rancher on-prem y 3 en AKS, con ArgoCD, Grafana, VictoriaMetrics y
+ELK: las mismas piezas que tengo en casa, así que llegué sabiendo ya
+cómo fallan. En **Allenta** validé Teleport de principio a fin en
+Landsraad antes de proponerlo para la gestión de accesos corporativa.
+El hábito es el mismo en ambos sentidos: **demostrarlo en el
+laboratorio y proponerlo con pruebas.**
+
+Los patrones que más se han trasladado: **observabilidad primero**
+(alertas diseñadas por *caminos* y *dependencias*, con inhibición
+para que la guardia vea causas y no síntomas); **Git como única
+fuente de verdad** (cuando el clúster y Git divergen, primero se
+corrige Git para que refleje la realidad); **HA solo donde compensa**
+(DNS sin estado ×3 en lugar de una VIP frágil); **verificar antes de
+atribuir** (leer la fuente cruda antes de fiarse de un panel o de un
+diagnóstico); y **postmortems sin culpables** que terminan en una
+regla, una sonda o un playbook, no solo en un arreglo.
+
+## Números / métricas
+
+- **4** hipervisores físicos activos (+1 nodo GPU), **~105 GB** de
+  RAM, **38** máquinas inventariadas, **26** gestionadas con Ansible.
+- Clúster K3s de **6 nodos** con plano de control de **3 miembros
+  etcd**.
+- **~13 TB** de datos en el NAS (bibliotecas multimedia, ficheros de
+  usuarios, copias).
+- **25** hosts con métricas, **21** sondas sintéticas, **12** reglas
+  de alerta: *deuda de métricas 0*.
+- **Más de 270 commits** en 5 repositorios de infraestructura desde
+  mediados de 2025, más **15** documentos de diseño y postmortems
+  publicados.
+- Corrección de DNS: **~3 s → ~4 ms** por búsqueda en toda la flota.
+
+## Qué lo hace diferente
+
+No es una Raspberry Pi con Pi-hole. Landsraad tiene **usuarios
+reales** (una asociación sin ánimo de lucro, familia en el
+extranjero), así que se opera con disciplina de producción: todo está
+**en Git**; las máquinas se definen en un **inventario que genera la
+documentación**, y un detector de deriva avisa cuando la realidad se
+separa; la **observabilidad es real**, con sondas que validan
+contenido por camino de red, alertas en dos niveles, inhibición y
+reglas validadas con contraprueba; los **componentes críticos son
+redundantes** (etcd de 3 nodos, 3 resolvedores DNS en 3 máquinas
+físicas, dos operadores para los servicios públicos); y cada cambio
+pasa por **comprobaciones previas, copia y vuelta atrás documentada**,
+con **postmortem** cuando algo se rompe. Además es honesto con sus
+huecos: la copia fuera de casa, la agregación de logs (Loki + Alloy)
+y los SLOs formales están en una hoja de ruta publicada en lugar de
+darse por hechos.
