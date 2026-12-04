@@ -1,5 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="8" fill="#6366f1"/>
+  <rect width="32" height="32" rx="6" fill="#11161A"/>
   <text x="50%" y="58%" dominant-baseline="middle" text-anchor="middle"
-    font-family="monospace" font-size="18" fill="white">P</text>
+    font-family="'IBM Plex Mono', ui-monospace, Menlo, monospace"
+    font-size="18" font-weight="600" fill="#5CB6A7">n</text>
+  <circle cx="25" cy="23" r="1.6" fill="#E9A23B"/>
 </svg>

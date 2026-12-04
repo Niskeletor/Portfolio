@@ -172,6 +172,95 @@
   }
 }
 
+/* ------------------------------------------------------------------ */
+/*  Prose — bind @tailwindcss/typography to Atlantic tokens so         */
+/*  case-study + blog MDX inherits the active theme. Needed because    */
+/*  the plugin defines `.prose :where(code)` with higher specificity   */
+/*  than our scoped overrides, baking in light-mode colours otherwise. */
+/* ------------------------------------------------------------------ */
+.prose {
+  --tw-prose-body:          var(--color-foreground);
+  --tw-prose-headings:      var(--color-foreground);
+  --tw-prose-lead:          var(--color-muted-foreground);
+  --tw-prose-links:         var(--color-primary);
+  --tw-prose-bold:          var(--color-foreground);
+  --tw-prose-counters:      var(--color-muted-foreground);
+  --tw-prose-bullets:       var(--color-primary);
+  --tw-prose-hr:            var(--color-border);
+  --tw-prose-quotes:        var(--color-muted-foreground);
+  --tw-prose-quote-borders: var(--color-primary);
+  --tw-prose-captions:      var(--color-muted-foreground);
+  --tw-prose-kbd:           var(--color-foreground);
+  --tw-prose-kbd-shadows:   30 41 59;
+  --tw-prose-code:          var(--color-foreground);
+  --tw-prose-pre-code:      var(--color-foreground);
+  --tw-prose-pre-bg:        var(--color-surface);
+  --tw-prose-th-borders:    var(--color-border);
+  --tw-prose-td-borders:    var(--color-border);
+
+  color: var(--color-foreground);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+.prose h2 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-top: 2.5rem;
+  margin-bottom: 1rem;
+  letter-spacing: -0.015em;
+  color: var(--color-foreground);
+}
+.prose h3 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+  color: var(--color-foreground);
+}
+.prose p  { margin: 1rem 0; color: var(--color-foreground); }
+.prose ul, .prose ol { margin: 1rem 0; padding-left: 1.25rem; }
+.prose li { margin: 0.35rem 0; color: var(--color-foreground); }
+.prose strong { color: var(--color-foreground); font-weight: 600; }
+.prose a {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+/* Inline code — visible tint against both themes, forced colour so   */
+/* the typography plugin's defaults don't win in dark mode.           */
+.prose :where(code):not(pre code) {
+  color: var(--color-foreground);
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  background-color: color-mix(in oklab, var(--color-primary) 14%, var(--color-surface));
+  padding: 0.1rem 0.4rem;
+  border-radius: 4px;
+  border: 1px solid color-mix(in oklab, var(--color-primary) 28%, var(--color-border));
+}
+/* @tailwindcss/typography wraps inline code with backtick glyphs —   */
+/* suppress them so the visible tinted chip speaks for itself.        */
+.prose :where(code):not(pre code)::before,
+.prose :where(code):not(pre code)::after { content: none; }
+
+.prose pre {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  padding: 1rem;
+  border-radius: var(--radius-card);
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  color: var(--color-foreground);
+}
+.prose pre code { background: transparent; border: 0; padding: 0; color: inherit; }
+.prose blockquote {
+  border-left: 3px solid var(--color-primary);
+  padding-left: 1rem;
+  color: var(--color-muted-foreground);
+  font-style: italic;
+}
+.prose hr { border-color: var(--color-border); margin: 2.5rem 0; }
+
 /* Scrollbar — discreet, theme-aware. */
 ::-webkit-scrollbar {
   width: 10px;

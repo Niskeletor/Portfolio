@@ -26,6 +26,9 @@ Thumbs.db
 # Playwright MCP
 .playwright-mcp/
 
+# CV build fonts (fetched by scripts/build-cv.sh on demand)
+cv/.fonts/
+
 # Env files
 .env
 .env.*
