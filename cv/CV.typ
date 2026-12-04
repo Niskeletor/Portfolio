@@ -10,16 +10,16 @@
   margin: (x: 1.1cm, y: 0.85cm),
 )
 
-#set text(font: "IBM Plex Sans", size: 7.5pt, lang: "en")
-#set par(justify: true, leading: 0.33em, spacing: 0.32em)
+#set text(font: "IBM Plex Sans", size: 7.3pt, lang: "en")
+#set par(justify: true, leading: 0.38em, spacing: 0.3em)
 
 #show heading.where(level: 1): it => [
-  #v(0.15em)
-  #text(font: "IBM Plex Mono", size: 8.4pt, weight: "medium", fill: accent, tracking: 0.6pt)[
+  #v(0.1em)
+  #text(font: "IBM Plex Mono", size: 8.4pt, weight: "semibold", fill: accent, tracking: 0.7pt)[
     #upper(it.body)
   ]
   #v(-0.45em)
-  #line(length: 100%, stroke: 0.55pt + accent)
+  #line(length: 100%, stroke: 0.9pt + accent)
   #v(-0.45em)
 ]
 
@@ -30,28 +30,31 @@
 
 #set list(indent: 0.5em, body-indent: 0.3em, marker: text(fill: accent)[•], spacing: 0.2em)
 
+// metric() — highlight numeric achievements in Plex Mono SemiBold sea-green
+// so a recruiter can scan quantitative impact in a single pass.
+#let m(x) = text(font: "IBM Plex Mono", weight: "semibold", fill: accent)[#x]
+
 #let role(title, company, place, dates) = [
   #grid(
     columns: (1fr, auto),
     align: (left + horizon, right + horizon),
     [#text(weight: "semibold")[#title], #company #text(fill: accent)[—] #place],
-    [#text(font: "IBM Plex Mono", size: 7.6pt, fill: accent)[#dates]],
+    [#text(font: "IBM Plex Mono", size: 7.8pt, weight: "semibold", fill: accent)[#dates]],
   )
 ]
 
-#align(center)[
-  #text(size: 16pt, weight: "semibold")[Pablo Alejandro Nistal del Río]
-  #v(1pt)
-  #line(length: 48pt, stroke: 1pt + accent)
-  #v(-2pt)
-  #text(size: 8.6pt)[DevOps Engineer / SRE #text(fill: accent)[—] Kubernetes, Observability & MCP / AI Agent Infrastructure]
-  #v(-2pt)
-  #text(font: "IBM Plex Mono", size: 7.2pt)[A Coruña, Spain · +34 637 361 249 · pnistalrio\@gmail.com · linkedin.com/in/pnistalrio · github.com/Niskeletor]
-]
+#stack(
+  dir: ttb,
+  spacing: 2pt,
+  text(size: 17pt, weight: "semibold")[Pablo Alejandro Nistal del Río],
+  line(length: 56pt, stroke: 1.1pt + accent),
+  text(size: 8.6pt)[DevOps & SRE Engineer #text(fill: accent)[—] Kubernetes, Observability & MCP / AI Agent Infrastructure],
+  text(font: "IBM Plex Mono", size: 7.3pt)[A Coruña, Spain · +34 637 361 249 · pnistalrio\@gmail.com · linkedin.com/in/pnistalrio · github.com/Niskeletor],
+)
 
 = Profile
 
-Systems Administrator and DevOps Engineer with over 9 years in corporate IT environments, the last 6 focused on Linux systems administration, container platforms and observability. I operate Kubernetes clusters managed with *Rancher*, K3s and AKS, automate infrastructure with Ansible, Terraform, Python and Bash, and design monitoring stacks on Zabbix, Prometheus, VictoriaMetrics and Grafana. Daily practitioner of *MCP (Model Context Protocol) servers* and *AI agent orchestration* through Claude Code --- integrating agents with Atlassian, Git, search providers and web automation under per-directory isolation and permission governance to prevent cross-client data leakage. Proven experience in demanding production environments, both on-premise and hybrid (Azure, AWS), and in operating large distributed fleets of Linux devices.
+Systems Administrator and DevOps Engineer with #m[over 9 years] in corporate IT environments, the last 6 focused on Linux systems administration, container platforms and observability. I operate Kubernetes clusters managed with *Rancher*, K3s and AKS, automate infrastructure with Ansible, Terraform, Python and Bash, and design monitoring stacks on Zabbix, Prometheus, VictoriaMetrics and Grafana. Daily practitioner of *MCP (Model Context Protocol) servers* and *AI agent orchestration* through Claude Code --- integrating agents with Atlassian, Git, search providers and web automation under per-directory isolation and permission governance to prevent cross-client data leakage. Proven experience in demanding production environments, both on-premise and hybrid (Azure, AWS), and in operating large distributed fleets of Linux devices.
 
 Spanish national (EU citizen). English at B1 level and actively improving (Official Language School). Open source enthusiast with a permanent homelab where I practise platform operations under realistic conditions.
 
@@ -61,7 +64,7 @@ Spanish national (EU citizen). English at B1 level and actively improving (Offic
 
 Container platform operations, automation and observability for corporate clients. Allenta is an official Zabbix training partner and a premium partner of Grafana, Elastic, Splunk, Cribl, VictoriaMetrics and AWS.
 
-- Provisioned and upgraded *close to 800 IoT terminals fully remotely* for a major European out-of-home media operator, migrating from Ubuntu 20.04 to 24.04 LTS using a custom _hands-off_ autoinstall ISO orchestrated with Ansible, achieving a *98 % success rate* with no on-site intervention.
+- Provisioned and upgraded #m[close to 800 IoT terminals] fully remotely for a major European out-of-home media operator, migrating from Ubuntu 20.04 to 24.04 LTS using a custom _hands-off_ autoinstall ISO orchestrated with Ansible, achieving a #m[98 %] success rate with no on-site intervention.
 - Support for Docker workloads and selective Kubernetes integrations where client stacks require it.
 - Design and maintenance of multi-client observability stacks with Zabbix, VictoriaMetrics, Prometheus and Grafana, including dashboards, thresholds and alerting for production environments.
 - Infrastructure automation with Ansible, Python and Bash. Daily practitioner of *AI agent workflows via Claude Code* with multiple *MCP (Model Context Protocol) servers* (Atlassian, Git, Context7, Perplexity, Puppeteer) wired into playbook development, incident triage and technical documentation, under per-directory isolation to prevent cross-client data leakage.
@@ -70,11 +73,11 @@ Container platform operations, automation and observability for corporate client
 
 #role("DevOps / SRE", "Ozona Tech", "Santiago de Compostela, Spain · Remote", "Nov 2024 – Jan 2026")
 
-Owner of the design, deployment and maintenance of the DevOps infrastructure supporting OVERA, an AI (RAG) software development platform, sustaining environments at 99.9 % availability.
+Owner of the design, deployment and maintenance of the DevOps infrastructure supporting OVERA, an AI (RAG) software development platform, sustaining environments at #m[99.9 %] availability.
 
 - Day-to-day administration and operation of Kubernetes clusters managed with *Rancher*, alongside K3s and AKS, applying GitOps with ArgoCD, Helm, Kustomize and Terraform.
-- Designed and implemented an observability stack processing *over 2 million metrics per minute* (VictoriaMetrics, Prometheus, Grafana, vmalert, Apprise), cutting mean time to detection to *under 2 minutes* and enabling proactive alerting in critical environments.
-- Automated CI/CD pipelines in Azure DevOps with Python, Bash and PowerShell, reducing *deployment times by 70 %* (from 15 to 3 minutes) and raising the success rate to 98 %.
+- Designed and implemented an observability stack processing #m[over 2 million metrics per minute] (VictoriaMetrics, Prometheus, Grafana, vmalert, Apprise), cutting mean time to detection to #m[under 2 minutes] and enabling proactive alerting in critical environments.
+- Automated CI/CD pipelines in Azure DevOps with Python, Bash and PowerShell, reducing deployment times by #m[70 %] (from 15 to 3 minutes) and raising the success rate to #m[98 %].
 - Introduced *AI-assisted DevOps workflows* (Claude Code with Git, Atlassian and search MCP servers) to accelerate incident troubleshooting, pipeline debugging and documentation across the OVERA AI/RAG platform.
 - Managed hybrid on-premise and Azure environments, administering more than 10 critical resources: networking, DNS, backups and subscriptions.
 - Administration of core services: Active Directory, HashiCorp Vault, Docker Registry, MinIO, VMware, Velero and Veeam Backup.

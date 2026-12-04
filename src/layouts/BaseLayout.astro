@@ -9,6 +9,7 @@ interface Props {
   description?: string;
   lang?: 'en' | 'es';
   altPath?: string;
+  altAvailable?: boolean;
   noindex?: boolean;
 }
 
@@ -17,6 +18,7 @@ const {
   description = 'DevOps & SRE Engineer in A Coruña, Spain. Kubernetes, observability and MCP / AI-agent infrastructure. Remote EU.',
   lang = getLangFromUrl(Astro.url),
   altPath,
+  altAvailable = true,
   noindex = false,
 } = Astro.props;
 
@@ -97,7 +99,7 @@ const personJsonLd = {
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:px-3 focus:py-2 focus:rounded focus:bg-surface focus:text-foreground">
       Skip to content
     </a>
-    <Navigation lang={lang} altPath={altPath} />
+    <Navigation lang={lang} altPath={altPath} altAvailable={altAvailable} />
     <main id="main">
       <slot />
     </main>
