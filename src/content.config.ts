@@ -24,6 +24,10 @@ const caseStudies = defineCollection({
       label: z.string(),
       value: z.string(),
     })).default([]),
+    oneLiner: z.string().optional(),
+    impact: z.string().optional(),
+    stack: z.array(z.string()).default([]),
+    order: z.number().default(100),
     draft: z.boolean().default(false),
   }),
 });

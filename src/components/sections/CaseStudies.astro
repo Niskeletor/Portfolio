@@ -1,65 +1,56 @@
 ---
 import { getCollection } from 'astro:content';
-import { useTranslations, type Lang } from '../../i18n/utils';
+import { useTranslations, getLocalizedPath, type Lang } from '../../i18n/utils';
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 
-const allStudiesRaw = await getCollection('case-studies') || [];
-const allStudies = allStudiesRaw.filter(entry =>
-  entry.id.startsWith(`${lang}/`) && !entry.data.draft
-);
-
-const placeholder = {
-  title: lang === 'en' ? 'Case studies coming soon' : 'Casos de estudio próximamente',
-  desc: lang === 'en'
-    ? "I'm documenting real work and infrastructure decisions. Check back soon."
-    : 'Estoy documentando trabajo real y decisiones de infraestructura. Vuelve pronto.',
-};
+const allRaw = await getCollection('case-studies') || [];
+const studies = allRaw
+  .filter(entry => entry.id.startsWith(`${lang}/`) && !entry.data.draft)
+  .sort((a, b) => (a.data.order ?? 100) - (b.data.order ?? 100));
 ---
-<section id="projects" class="py-24 px-6">
+<section id="projects" class="py-20 md:py-28 px-6">
   <div class="max-w-6xl mx-auto">
-    <h2 class="text-3xl md:text-4xl font-bold mb-4">
-      {t('projects.title')} <span class="gradient-text">{t('projects.subtitle')}</span>
+    <h2 class="text-3xl md:text-4xl font-semibold tracking-tight mb-3">
+      {t('projects.title')} <span class="text-primary">{t('projects.subtitle')}</span>
     </h2>
-    <p class="text-muted-foreground mb-12 max-w-2xl">
-      {lang === 'en'
-        ? 'Real infrastructure decisions — context, constraints, solutions and measured outcomes.'
-        : 'Decisiones reales de infraestructura — contexto, restricciones, soluciones y resultados medibles.'}
+    <p class="mb-12 max-w-2xl" style="color: var(--color-muted-foreground)">
+      {t('projects.intro')}
     </p>
 
-    {allStudies.length === 0 ? (
-      <div class="card p-12 text-center">
-        <p class="text-4xl mb-4">🔧</p>
-        <h3 class="text-xl font-semibold text-white mb-2">{placeholder.title}</h3>
-        <p class="text-muted-foreground">{placeholder.desc}</p>
+    {studies.length === 0 ? (
+      <div class="card p-10 text-center" style="color: var(--color-muted-foreground)">
+        {lang === 'es' ? 'Casos de estudio en preparación.' : 'Case studies in progress.'}
       </div>
     ) : (
-      <div class="grid md:grid-cols-2 gap-8">
-        {allStudies.map(study => (
-          <a href={`${lang === 'es' ? '/es' : ''}/case-studies/${study.id.split('/').slice(1).join('/')}`}
-            class="card p-6 hover:border-primary/50 transition-all hover:scale-[1.01] group">
-            <h3 class="text-xl font-semibold text-white mb-2 group-hover:text-primary transition-colors">
-              {study.data.title}
-            </h3>
-            <p class="text-sm text-muted-foreground mb-4">{study.data.description}</p>
-            {study.data.metrics.length > 0 && (
-              <div class="flex flex-wrap gap-3 mb-4">
-                {study.data.metrics.map(m => (
-                  <div class="text-center">
-                    <div class="text-lg font-bold gradient-text">{m.value}</div>
-                    <div class="text-xs text-muted-foreground">{m.label}</div>
-                  </div>
+      <div class="grid md:grid-cols-2 gap-6">
+        {studies.map(study => {
+          const slug = study.id.split('/').slice(1).join('/');
+          const href = getLocalizedPath(`/case-studies/${slug}`, lang);
+          return (
+            <a href={href}
+               class="card p-6 transition-all group hover:border-primary">
+              <h3 class="text-lg font-semibold mb-2 transition-colors group-hover:text-primary" style="color: var(--color-foreground)">
+                {study.data.title}
+              </h3>
+              <p class="text-sm mb-4 leading-relaxed" style="color: var(--color-muted-foreground)">
+                {study.data.oneLiner ?? study.data.description}
+              </p>
+              {study.data.impact && (
+                <p class="text-sm font-mono-token mb-4"
+                   style="font-family: var(--font-mono); color: var(--color-highlight);">
+                  → {study.data.impact}
+                </p>
+              )}
+              <div class="flex flex-wrap gap-1.5">
+                {(study.data.stack.length > 0 ? study.data.stack : study.data.tags).slice(0, 6).map(tag => (
+                  <span class="chip">{tag}</span>
                 ))}
               </div>
-            )}
-            <div class="flex flex-wrap gap-2">
-              {study.data.tags.map(tag => (
-                <span class="text-xs px-2 py-1 rounded-full bg-primary/10 text-primary">{tag}</span>
-              ))}
-            </div>
-          </a>
-        ))}
+            </a>
+          );
+        })}
       </div>
     )}
   </div>

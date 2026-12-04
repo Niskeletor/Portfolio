@@ -1,0 +1,56 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+const placeholder = true;
+---
+<BaseLayout
+  title="Aviso legal — Pablo Nistal"
+  description="Aviso legal (LSSI art. 10) para nistall.dev"
+  lang="es"
+  altPath="/impressum/"
+  noindex={placeholder}
+>
+  <article class="min-h-screen pt-28 pb-24 px-6">
+    <div class="max-w-3xl mx-auto">
+      <a href="/es/" class="text-sm text-muted hover:text-primary transition-colors mb-6 inline-block">← Volver</a>
+      <h1 class="text-3xl md:text-4xl font-semibold tracking-tight mb-2">Aviso legal</h1>
+      <p class="text-sm mb-10" style="color: var(--color-muted-foreground)">
+        Información conforme a la LSSI (art. 10). <strong class="text-highlight">Los campos marcados <code>[POR RELLENAR]</code> están pendientes del propietario; la página permanece <code>noindex</code> hasta su resolución.</strong>
+      </p>
+
+      <div class="card p-6 space-y-5 text-sm leading-relaxed">
+        <div>
+          <p class="text-xs uppercase tracking-wider mb-1" style="color: var(--color-muted-foreground); letter-spacing: 0.08em">Titular</p>
+          <p>Pablo Alejandro Nistal del Río</p>
+        </div>
+        <div>
+          <p class="text-xs uppercase tracking-wider mb-1" style="color: var(--color-muted-foreground); letter-spacing: 0.08em">Correo de contacto</p>
+          <p>[POR CONFIRMAR] <span class="text-muted"> — dirección personal hasta disponer de un alias dedicado.</span></p>
+        </div>
+        <div>
+          <p class="text-xs uppercase tracking-wider mb-1" style="color: var(--color-muted-foreground); letter-spacing: 0.08em">Domicilio</p>
+          <p>[POR RELLENAR] <span class="text-muted"> — domicilio fiscal cuando se complete el alta de actividad.</span></p>
+        </div>
+        <div>
+          <p class="text-xs uppercase tracking-wider mb-1" style="color: var(--color-muted-foreground); letter-spacing: 0.08em">NIF</p>
+          <p>[POR RELLENAR] <span class="text-muted"> — cuando el alta de alta actividad esté completa.</span></p>
+        </div>
+        <div>
+          <p class="text-xs uppercase tracking-wider mb-1" style="color: var(--color-muted-foreground); letter-spacing: 0.08em">Responsable del contenido</p>
+          <p>Pablo Alejandro Nistal del Río.</p>
+        </div>
+        <div>
+          <p class="text-xs uppercase tracking-wider mb-1" style="color: var(--color-muted-foreground); letter-spacing: 0.08em">Alojamiento</p>
+          <p>Cloudflare, Inc. — sitio estático servido por Cloudflare Workers (Pages).</p>
+        </div>
+      </div>
+
+      <h2 class="text-xl font-semibold mt-12 mb-3">Alcance y límites</h2>
+      <p class="text-sm mb-3" style="color: var(--color-muted-foreground)">
+        <code>nistall.dev</code> es un portafolio personal. Lo publicado aquí refleja el trabajo y las opiniones del autor, no la posición de ningún empleador o cliente, presente o pasado.
+      </p>
+      <p class="text-sm" style="color: var(--color-muted-foreground)">
+        Los clientes públicos que se citan por nombre provienen del CV y el perfil de LinkedIn del autor. Los clientes privados están anonimizados. El sitio no almacena datos del visitante ni utiliza cookies.
+      </p>
+    </div>
+  </article>
+</BaseLayout>

@@ -1,0 +1,317 @@
+---
+title: "Landsraad — self-managed homelab infrastructure"
+description: "A multi-node homelab run as production: Git-versioned, observable, documented with postmortems, hosting real services for real users."
+oneLiner: "Where I rehearse the patterns I bring to work — and prove them before I propose them."
+impact: "~105 GB RAM across 4 hypervisors · 6-node K3s with 3-member etcd · 270+ commits + 15 postmortems since mid-2025"
+pubDate: 2026-12-04
+order: 10
+stack:
+  - "Proxmox VE 9.x"
+  - "K3s v1.34"
+  - "TrueNAS (ZFS)"
+  - "Traefik"
+  - "Cloudflare Tunnels"
+  - "WireGuard / Netbird"
+  - "Tailscale"
+  - "Ansible"
+  - "ArgoCD"
+  - "Helm"
+  - "OpenTofu"
+  - "VictoriaMetrics"
+  - "Grafana"
+  - "Alertmanager"
+  - "Blackbox exporter"
+  - "ntfy"
+  - "HashiCorp Vault"
+  - "Teleport"
+  - "Sealed Secrets"
+  - "CrowdSec"
+  - "Authentik"
+  - "Authelia"
+  - "Gitea"
+  - "n8n"
+tags: ["homelab", "platform-engineering", "observability", "gitops", "high-availability"]
+metrics:
+  - { label: "Hypervisors (+GPU)", value: "4+1" }
+  - { label: "Combined RAM",       value: "~105 GB" }
+  - { label: "K3s / etcd",         value: "6 / 3" }
+  - { label: "Commits since 2025", value: "270+" }
+---
+
+## Overview
+
+Landsraad is a multi-node homelab I run as if it were production:
+version-controlled, observable, documented with postmortems, and
+hosting real services for real users — including a non-profit
+association and family members abroad. It is my platform-engineering
+lab: every pattern I bring to work (GitOps, observability-first, HA
+for critical components, change management) is rehearsed here first.
+Under Git since mid-2025.
+
+## Architecture — Hardware
+
+- 4 active physical Proxmox nodes with ~105 GB RAM combined: a
+  Xeon-class workhorse (62 GB, X79 platform), two smaller
+  general-purpose nodes, and an Intel N100 mini-PC dedicated to media
+  transcoding (Quick Sync).
+- 1 GPU node (12c/24t Xeon, 251 GB RAM, RTX 5060 Ti 16 GB passed
+  through via VFIO) for local LLM inference — currently powered down
+  to save energy.
+- Storage: a virtualised TrueNAS (ZFS, disks passed through to the VM)
+  serving NFS to the hypervisors; a second storage VM with USB disks
+  as an independent backup target.
+- Network: flat home LAN plus an isolated tenant segment; **dual ISP
+  uplinks** (one used as a failover path for public services). A
+  remote site (single-board computer at another location) acts as a
+  gateway over a self-hosted WireGuard mesh.
+
+## Architecture — Virtualisation
+
+- Proxmox VE 9.x (kernel 7.0), **standalone nodes managed as a fleet**
+  — not a Proxmox cluster, so each node fails independently.
+- Storage: LVM-thin on local SSDs for system disks; ZFS on TrueNAS
+  over NFS for bulk data and backups (NFS mounts hardened with
+  `soft`/`timeo`/`retrans` after an incident where a NAS reboot froze
+  a hypervisor).
+- Standard UEFI cloud-init VM template on every node → new VMs are
+  reproducible from one command sequence.
+- **Dependency-aware boot ordering**: on the main node only the NAS
+  and the management VM start automatically; everything that needs
+  NFS is started by a systemd unit once storage is verified healthy.
+  Proven during a real power cut.
+
+## Architecture — Containers & orchestration
+
+- **K3s v1.34** — 6 nodes: 3 control-plane servers with embedded etcd
+  (quorum of 3) + 3 role-specific workers (apps, media, monitoring).
+- Docker Compose hosts for stateful or legacy workloads (~50+
+  containers across hosts).
+- LXC for lightweight stateless services (DNS) and for GPU/iGPU
+  workloads (rule of thumb: iGPU → LXC with device bind, dedicated
+  GPU → VM with VFIO).
+- **Traefik** as ingress: inside K3s (exposed via ServiceLB on every
+  node) and a dedicated edge Traefik v3 with a wildcard certificate
+  from an internal CA.
+
+## Architecture — Networking
+
+- **Cloudflare Tunnels** for most public services — no inbound ports
+  opened on the home router.
+- **Tailscale** subnet router for admin access + **self-hosted
+  Netbird** (WireGuard) linking the remote site.
+- **Isolated tenant network** for the association's servers, routed
+  through a hypervisor with default-deny forwarding: the tenant can
+  never initiate connections into the home LAN; the only inbound
+  exceptions are the metrics scrape and the publishing proxy, each
+  with an explicit conntrack reply rule.
+- **DNS HA**: 3 stateless Blocky resolvers (ad-blocking + split-horizon
+  local zone), one LXC per physical node. Failover is handled by the
+  clients' resolver list rather than a VIP (see *Reliability*).
+- **Edge security**: CrowdSec IPS parsing edge-proxy logs, Teleport
+  for audited access, HashiCorp Vault, SSO (Authentik / Authelia) in
+  front of user-facing apps.
+
+## GitOps & IaC
+
+Repositories (self-hosted Gitea, mirrored where useful):
+
+- **Ansible** — inventory as *the* source of truth for every machine
+  (26 managed hosts incl. one Windows host over OpenSSH), roles
+  (`common`, `security`, `monitoring`, `backup`, `docker`, `k3s`) and
+  playbooks: fleet-wide DNS fix, unattended security upgrades,
+  node/Windows exporters, restic backups for Docker hosts, routing for
+  the isolated segment. A script **generates** the human-readable
+  machine table from the inventory, and a drift checker compares
+  inventory ↔ hypervisors ↔ monitoring targets.
+- **Helm / ArgoCD** — the whole monitoring stack, Sealed Secrets and
+  supporting apps as ArgoCD Applications defined in Git. Sync is
+  intentionally *manual*: a push is a proposal, a sync is a change.
+- **Docker stacks** — one directory per host with its Compose files
+  (secrets in `.env`, never committed).
+- **OpenTofu** (bpg/proxmox provider) — IaC lab with a token jailed to
+  a dedicated resource pool and a plan-guard wrapper.
+- **Infra workspace** — runbooks, design docs, postmortems and small
+  tools (NFS health probe, boot ordering, rescue capsule, maintenance
+  scripts).
+
+What is versioned: configs, Compose files, Helm values, alert rules,
+Ansible inventory, VM templates/procedures, design docs and incident
+reports. **Never:** secrets — Kubernetes secrets are committed only as
+SealedSecrets; everything else lives in env files or Vault.
+
+Automation:
+
+- Bash/Python tooling: a textfile-collector NFS probe (real read every
+  minute, exported as Prometheus metrics), dependency-ordered boot, a
+  self-healing disk guardian on the remote gateway, a rescue SSH
+  service running from RAM.
+- **n8n** for workflow automation (e.g. planned automatic member
+  onboarding for the association, triggered from its Django app).
+
+## Observability
+
+Built in phases with a deliberate bet on **open standards (PromQL,
+OTLP, SLOs)** rather than specific tools:
+
+- **Metrics:** vmagent → **VictoriaMetrics** (Prometheus-compatible,
+  PromQL); node_exporter on every Linux host, windows_exporter on the
+  Windows host, kube-state-metrics in K3s. Every one of the 25 managed
+  hosts has metrics or a documented reason not to (*metrics debt: 0*).
+- **Synthetic monitoring:** Blackbox exporter with **21 probes** —
+  content-validating checks (e.g. the app must answer "Healthy",
+  Nextcloud must report *installed and not in maintenance*), labelled
+  by **path** (primary / tunnel / secondary ISP / internal) so a
+  degraded alternate path is distinguished from a real outage.
+- **Alerting:** vmalert → **Alertmanager** → **ntfy** push
+  notifications, split into two channels: *urgent* (pages, repeats
+  every 4 h) and *digest* (max once a day). **12 rules** authored one
+  by one: public service down, alternate path down, disk almost full /
+  full, NAS down, NFS probe silent, host down, backup failed / too old
+  / no data, Watchdog, and an **ISP-blocking detector** that inspects
+  the TLS certificate actually served — if it isn't ours, upstream
+  interception is happening.
+- **Inhibition:** "NAS down" silences every alert labelled
+  `depends_on=nas`; "ISP block" silences the services behind that path
+  → one meaningful alert instead of twenty.
+- **Dashboards:** Grafana (node resources, K3s workloads, probe
+  results).
+- **Validation before deploy:** rules are dry-run (`vmalert -dryRun`,
+  `amtool check-config`, route tests) *including a negative test* to
+  prove the validator actually fails on bad input.
+
+## Services self-hosted
+
+- **Jellyfin** — family media server with hardware transcoding (Quick
+  Sync), published through two independent paths.
+- **Immich** — photo library on NAS storage.
+- **Nextcloud** — two instances: one for a non-profit association, one
+  for a family member abroad (1.3 TB, chunked uploads tuned for the
+  tunnel's limits).
+- **Vaultwarden** — password manager for the association.
+- **mailcow** — the association's mail (IMAP/webmail; real client IPs
+  preserved for brute-force banning).
+- **Authentik / Authelia** — SSO in front of user-facing apps.
+- **Gitea + ArgoCD** — Git hosting and GitOps delivery.
+- **Grafana / VictoriaMetrics / Alertmanager / Blackbox** —
+  observability stack.
+- **HashiCorp Vault, Teleport, Sealed Secrets, CrowdSec** — secrets,
+  access and edge security.
+- **Home Assistant** — home automation.
+- **n8n** — workflow automation.
+- **Sonarr / Radarr / Jellyseerr** — media library automation and
+  requests.
+- **Navidrome** — music streaming.
+- **Actual Budget** — personal finance.
+- **Linkding / Linkwarden** — bookmarks and web archiving.
+- **LibreTranslate** — self-hosted translation API.
+- **Ollama / Open WebUI / ComfyUI** — local LLM and image generation
+  on the GPU node.
+- **Parody Critics** — a FastAPI app I develop, served publicly from
+  the lab.
+- Plus a friend's server (~35 containers: Immich, Vaultwarden,
+  Paperless, Odoo, Nextcloud…) that I manage under the same
+  standards: inventory, metrics, probes, tested backups.
+
+## Reliability practices
+
+### Backups
+
+- Proxmox `vzdump` nightly to the NAS; the backup dataset is
+  protected by **7-day ZFS snapshots**, so a compromised hypervisor
+  cannot destroy its own backups.
+- Docker hosts: database dumps taken *inside* each container +
+  **restic** (7 daily + 4 weekly).
+- Critical user data replicated with restic over a restricted
+  SFTP-only account to a second, independent storage machine.
+- **A backup only counts once a restore has been tested** —
+  restores are part of the host onboarding checklist.
+- Honest status: two copies on two independent machines; the
+  offsite third copy is the next step to complete 3-2-1.
+
+### Availability & HA
+
+- **Availability monitoring:** content-aware synthetic probes per
+  path, `HostDown`, backup freshness alerts and a Watchdog
+  (dead-man's switch; external heartbeat in progress).
+- **DNS HA without keepalived — by design:** three stateless resolvers
+  on three different physical nodes, all three distributed to every
+  client. If one node dies, resolvers transparently fall through to
+  the next server; there is no shared state to replicate and no VRRP
+  to debug. A fleet-wide audit with Ansible found that half the
+  machines had a non-existent primary resolver inherited from
+  cloud-init (~3 s per lookup and an accidental single point of
+  failure); fixed fleet-wide, lookups dropped to **~4 ms**.
+- **Kubernetes HA:** 3-member etcd quorum; a control-plane node was
+  rebuilt live (etcd snapshot first, member removed, node replaced,
+  quorum verified). Ingress is reachable on every node and DNS
+  returns all node addresses — after discovering that a documented
+  "VIP" had never actually existed.
+
+### Change management
+
+- **Host onboarding "definition of done"** (6 points): inventory →
+  metrics → probe & alert → backup *with tested restore* → automatic
+  security patches → Wake-on-LAN, out-of-band SSH fingerprint
+  verification and correct DNS.
+- Backup of every config before touching it, documented rollback for
+  every change, dry-run validation, manual GitOps sync gates,
+  postmortems for real incidents.
+
+### Disaster-recovery mental model
+
+*Assume each layer fails and know what breaks next.* Hypervisors are
+independent (one dies, the rest keep running); NAS failure is detected
+in under a minute and suppresses downstream noise; the boot order
+guarantees nothing starts on top of missing storage; VMs are
+reproducible from a template plus Git; data is restored from backups
+that have actually been restored before; remote nodes have a
+RAM-resident rescue SSH and remote power-on (Wake-on-LAN).
+
+## Lessons learned / techniques applied at work
+
+The homelab is where I rehearse before I touch a customer's system.
+At **Ozona** I was the sole infra engineer for 3 on-prem Rancher
+clusters plus 3 AKS clusters, with ArgoCD, Grafana, VictoriaMetrics
+and ELK — the same building blocks I run at home, so I arrived
+already knowing how they fail. At **Allenta** I validated Teleport
+end-to-end in Landsraad before proposing it for enterprise access
+management. The habit is the same both ways: **prove it in the lab,
+then propose it with evidence.**
+
+The patterns that transferred most: **observability-first** (alerts
+designed around *paths* and *dependencies*, with inhibition so on-call
+sees causes, not symptoms); **Git as the single source of truth**
+(when cluster and Git diverge, fix Git to reflect reality before
+changing anything); **HA only where it pays off** (stateless DNS ×3
+instead of a fragile VIP); **verify before attributing** (read the raw
+source before trusting a dashboard or a diagnosis); and **blameless
+postmortems** that end in a rule, a probe or a playbook — not just a
+fix.
+
+## Numbers / metrics
+
+- **4** active physical hypervisors (+1 GPU node), **~105 GB** RAM,
+  **38** inventoried machines, **26** managed by Ansible.
+- **6-node** K3s cluster with a **3-member etcd** control plane.
+- **~13 TB** of data on the NAS (media libraries, user files, backups).
+- **25** hosts with metrics, **21** synthetic probes, **12** alert
+  rules — *metrics debt: 0*.
+- **270+ commits** across 5 infrastructure repositories since mid-2025,
+  plus **15** design documents and published postmortems.
+- DNS latency fix: **~3 s → ~4 ms** per lookup across the fleet.
+
+## What makes it different
+
+This is not a Raspberry Pi running Pi-hole. Landsraad has **real
+users** (a non-profit association, family abroad), so it is run with
+production discipline: everything is **in Git**; machines are defined
+by an **inventory that generates the documentation** and a drift
+checker that catches when reality diverges; **observability is real**
+— content-validating probes per network path, two-tier alerting,
+inhibition, and rules validated with negative tests; **critical
+components are redundant** (3-node etcd, 3 DNS resolvers on 3 physical
+machines, two ISPs for public services); and every change goes through
+**pre-checks, backups and a documented rollback**, with **postmortems**
+when something breaks. It is also honest about its gaps — offsite
+backup, log aggregation (Loki + Alloy) and formal SLOs are on a
+published roadmap rather than claimed.

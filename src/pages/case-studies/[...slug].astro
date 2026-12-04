@@ -16,33 +16,99 @@ const study = Astro.props;
 const { Content } = await render(study);
 const slug = study.id.replace(/^en\//, '');
 ---
-<BaseLayout title={`${study.data.title} — Pablo Nistal`} description={study.data.description} lang="en" altPath={`/es/case-studies/${slug}/`}>
-  <article class="min-h-screen pt-24 pb-16 px-6">
+<BaseLayout
+  title={`${study.data.title} — Pablo Nistal`}
+  description={study.data.description}
+  lang="en"
+  altPath={`/es/case-studies/${slug}/`}
+>
+  <article class="min-h-screen pt-28 pb-24 px-6">
     <div class="max-w-3xl mx-auto">
-      <a href="/#projects" class="text-sm text-muted-foreground hover:text-white transition-colors mb-8 block">← Back to case studies</a>
-      <p class="text-sm text-muted-foreground mb-2">
-        {study.data.pubDate.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+      <a href="/#projects" class="text-sm text-muted hover:text-primary transition-colors mb-8 inline-block">← Back to case studies</a>
+      <p class="text-xs font-mono-token mb-3" style="font-family: var(--font-mono); color: var(--color-muted-foreground)">
+        {study.data.pubDate.toLocaleDateString('en-GB', { year: 'numeric', month: 'short', day: 'numeric' })}
       </p>
-      <h1 class="text-4xl font-bold text-white mb-4">{study.data.title}</h1>
-      <p class="text-lg mb-6" style="color: var(--color-muted-foreground)">{study.data.description}</p>
+      <h1 class="text-3xl md:text-4xl font-semibold tracking-tight mb-4" style="color: var(--color-foreground)">
+        {study.data.title}
+      </h1>
+      {study.data.oneLiner && (
+        <p class="text-lg mb-6" style="color: var(--color-muted-foreground)">
+          {study.data.oneLiner}
+        </p>
+      )}
       {study.data.metrics.length > 0 && (
-        <div class="flex flex-wrap gap-6 mb-8 p-6 card">
+        <div class="card p-5 mb-10 grid grid-cols-2 md:grid-cols-4 gap-4">
           {study.data.metrics.map((m: { value: string; label: string }) => (
-            <div class="text-center">
-              <div class="text-2xl font-bold gradient-text">{m.value}</div>
-              <div class="text-xs text-muted-foreground mt-1">{m.label}</div>
+            <div>
+              <div class="text-xl font-semibold text-primary" style="font-family: var(--font-mono)">{m.value}</div>
+              <div class="text-xs mt-1" style="color: var(--color-muted-foreground)">{m.label}</div>
             </div>
           ))}
         </div>
       )}
-      <div class="flex flex-wrap gap-2 mb-10">
-        {study.data.tags.map((tag: string) => (
-          <span class="text-xs px-2 py-1 rounded-full bg-primary/10 text-primary">{tag}</span>
-        ))}
-      </div>
-      <div class="prose prose-invert max-w-none">
+      {study.data.stack.length > 0 && (
+        <div class="flex flex-wrap gap-1.5 mb-10">
+          {study.data.stack.map(tag => <span class="chip">{tag}</span>)}
+        </div>
+      )}
+      <div class="prose max-w-none">
         <Content />
       </div>
     </div>
   </article>
 </BaseLayout>
+
+<style is:global>
+  .prose {
+    color: var(--color-foreground);
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+  .prose h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-top: 2.5rem;
+    margin-bottom: 1rem;
+    letter-spacing: -0.015em;
+  }
+  .prose h3 {
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+  }
+  .prose p { margin: 1rem 0; }
+  .prose ul, .prose ol { margin: 1rem 0; padding-left: 1.25rem; }
+  .prose li { margin: 0.35rem 0; }
+  .prose strong { color: var(--color-foreground); font-weight: 600; }
+  .prose a {
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .prose code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    background-color: var(--color-surface);
+    padding: 0.1rem 0.35rem;
+    border-radius: 3px;
+    border: 1px solid var(--color-border);
+  }
+  .prose pre {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    padding: 1rem;
+    border-radius: var(--radius-card);
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+  }
+  .prose pre code { background: transparent; border: 0; padding: 0; }
+  .prose blockquote {
+    border-left: 3px solid var(--color-primary);
+    padding-left: 1rem;
+    color: var(--color-muted-foreground);
+    font-style: italic;
+  }
+  .prose hr { border-color: var(--color-border); margin: 2.5rem 0; }
+</style>

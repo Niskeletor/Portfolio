@@ -1,0 +1,67 @@
+---
+title: "Observability platform — 2M+ metrics per minute"
+description: "Sole infrastructure engineer for the OVERA AI/RAG platform at Ozona Tech — 3 on-prem Rancher + 3 AKS clusters."
+oneLiner: "An AI platform growing faster than its visibility. I made the invisible observable."
+impact: "2M+ metrics/min ingested · MTTD cut to under 2 minutes · 99.9% availability sustained."
+pubDate: 2026-10-20
+order: 30
+stack:
+  - "Kubernetes (Rancher, K3s, AKS)"
+  - "VictoriaMetrics"
+  - "Prometheus"
+  - "Grafana"
+  - "vmalert"
+  - "Apprise"
+  - "ArgoCD"
+  - "Helm"
+  - "Kustomize"
+  - "Terraform"
+  - "Azure DevOps"
+tags: ["observability", "kubernetes", "sre", "slo"]
+metrics:
+  - { label: "Metrics / minute",  value: "2M+" }
+  - { label: "MTTD, critical",    value: "<2 min" }
+  - { label: "Availability",      value: "99.9%" }
+  - { label: "Clusters run solo", value: "3+3" }
+---
+
+## Context
+
+At Ozona Tech, as the **sole infrastructure engineer** for the OVERA
+AI/RAG platform — responsible for **3 on-premises Rancher clusters
+plus 3 AKS clusters**, with ArgoCD, Grafana, VictoriaMetrics and ELK
+as the common stack.
+
+## Problem
+
+An AI software-development platform that was growing in complexity
+faster than its visibility. Mean time to detection was measured in
+tens of minutes; incidents were first reported by users, not by
+monitoring.
+
+## What I built
+
+- Full observability stack on VictoriaMetrics + Prometheus + Grafana,
+  with `vmalert` for alert rules and Apprise for notification routing.
+- Instrumentation across Kubernetes workloads (Rancher-managed
+  clusters, K3s, AKS) — node, workload, app-level metrics and SLI
+  signals.
+- Dashboards and alert rules co-designed with product owners to
+  reflect actual service-level objectives, not vanity graphs.
+- Capacity-aware retention policy — keeping raw high-cardinality data
+  only where it earned its keep.
+
+## Impact
+
+- **Over 2 million metrics per minute ingested** at steady state.
+- **Mean time to detection cut to under 2 minutes** on critical
+  signals.
+- **Proactive alerting** replaced reactive user-reported incidents as
+  the primary detection path.
+- Environments sustained at **99.9% availability**.
+
+## What I learned
+
+Observability isn't a stack problem, it's a conversation problem.
+Half the gain came from sitting with product and agreeing *what
+matters*. The stack just enforced the agreement.

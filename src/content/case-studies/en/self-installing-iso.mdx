@@ -1,0 +1,67 @@
+---
+title: "Self-installing deployment ISO — 700+ production endpoints"
+description: "A versioned Ubuntu ISO that provisions new endpoints hands-off: hardware checks, identity-preserving partitions, autoinstall, post-install reattach."
+oneLiner: "From hours per endpoint to a reboot — and a CI step in QEMU/OVMF that catches the next five-minute mistake."
+impact: "Deployed to 700+ production endpoints · provisioning time dropped from hours to a reboot."
+pubDate: 2026-10-05
+order: 50
+stack:
+  - "Ubuntu 24.04 live-server"
+  - "GRUB"
+  - "cloud-init / autoinstall"
+  - "xorriso"
+  - "systemd"
+  - "Bash"
+  - "Ansible"
+  - "QEMU/OVMF"
+  - "WireGuard"
+tags: ["iso-provisioning", "automation", "fleet-ops"]
+metrics:
+  - { label: "Endpoints deployed",   value: "700+" }
+  - { label: "Provisioning time",    value: "~1 reboot" }
+  - { label: "ISO boot test in CI",  value: "QEMU/OVMF" }
+---
+
+## Context
+
+At Allenta Consulting, extended from the fleet-upgrade work.
+
+## Problem
+
+After the upgrade campaign succeeded, the pattern generalised: every
+new endpoint of the same class needed the same hands-off provisioning
+— hardware verification, partition prep, identity capture, OS install,
+post-install config pull. Running this by hand across hundreds of
+boxes in retail / media locations was unsustainable.
+
+## What I built
+
+- A **custom Ubuntu ISO** (based on 24.04 live-server) with a GRUB
+  menu offering explicit flows: install, rescue, verify, emergency
+  console.
+- Automated pre-install verification of hardware minimums.
+- Partition logic that *creates* a dedicated `CONFIG` partition on
+  first boot if it does not yet exist, and *preserves* it if it does.
+- `CONFIG` is where the box's identity (hostname, keys, inventory
+  metadata) lives — surviving every subsequent reinstall.
+- **cloud-init-driven autoinstall** executes the OS lay-down, then
+  hands off to post-install hooks that reattach the box to its
+  monitoring, VPN and operational control plane.
+- **Version-controlled ISO build pipeline** — tagged v4.2.x releases,
+  **QEMU/OVMF boot verification in CI** before distribution to the
+  field.
+
+## Impact
+
+- Deployed to a fleet exceeding 700 production endpoints.
+- Dropped onsite provisioning time per endpoint from hours to a
+  reboot.
+- Enabled subsequent upgrade and rebuild campaigns to reuse the same
+  code path.
+
+## What I learned
+
+UEFI hybrid ISOs are unforgiving — a wrong `xorriso` flag can silently
+break the ESP partition and leave a UEFI boot with no bootloader.
+Lesson: **boot every ISO build in QEMU/OVMF before field
+distribution.** Five minutes of CI saves a day of incident response.

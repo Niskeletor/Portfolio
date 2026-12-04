@@ -9,30 +9,96 @@ interface Props {
   description?: string;
   lang?: 'en' | 'es';
   altPath?: string;
+  noindex?: boolean;
 }
 
 const {
-  title = 'Pablo Alejandro Nistal — DevOps / SRE / Platform Engineer',
-  description = 'DevOps Architect and SRE based in A Coruña, Spain. Kubernetes, Ansible, GitOps, Observability, Linux.',
+  title = 'Pablo Nistal — DevOps & SRE Engineer',
+  description = 'DevOps & SRE Engineer in A Coruña, Spain. Kubernetes, observability and MCP / AI-agent infrastructure. Remote EU.',
   lang = getLangFromUrl(Astro.url),
   altPath,
+  noindex = false,
 } = Astro.props;
+
+const siteUrl = 'https://nistall.dev';
+const canonical = new URL(Astro.url.pathname, siteUrl).toString();
+const ogImage = `${siteUrl}/og-image.png`;
+
+const personJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Pablo Alejandro Nistal del Río',
+  givenName: 'Pablo',
+  familyName: 'Nistal del Río',
+  jobTitle: 'DevOps & SRE Engineer',
+  url: siteUrl,
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'A Coruña',
+    addressCountry: 'ES',
+  },
+  sameAs: [
+    'https://github.com/Niskeletor',
+    'https://linkedin.com/in/pnistalrio',
+  ],
+  knowsAbout: [
+    'Kubernetes', 'Site Reliability Engineering', 'Observability',
+    'Model Context Protocol', 'Ansible', 'GitOps', 'Linux',
+  ],
+};
 ---
 <!DOCTYPE html>
 <html lang={lang}>
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    <meta name="author" content="Pablo Alejandro Nistal del Río" />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+
+    <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="alternate icon" href="/favicon.ico" />
+
+    <!-- Preload critical fonts (self-hosted, no external CDN) -->
+    <link rel="preload" href="/fonts/IBMPlexSans-Regular-Latin1.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/IBMPlexSans-SemiBold-Latin1.woff2" as="font" type="font/woff2" crossorigin />
+
+    <!-- OpenGraph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:locale" content={lang === 'es' ? 'es_ES' : 'en_GB'} />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
     <title>{title}</title>
+    <script is:inline>
+      // Resolve theme before paint — avoid FOUC flash.
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          if (stored === 'light' || stored === 'dark') {
+            document.documentElement.setAttribute('data-theme', stored);
+          }
+        } catch (e) { /* no-op */ }
+      })();
+    </script>
+
+    <script type="application/ld+json" set:html={JSON.stringify(personJsonLd)} />
   </head>
-  <body class="bg-background text-white">
+  <body>
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:px-3 focus:py-2 focus:rounded focus:bg-surface focus:text-foreground">
+      Skip to content
+    </a>
     <Navigation lang={lang} altPath={altPath} />
-    <main>
+    <main id="main">
       <slot />
     </main>
     <Footer lang={lang} />
