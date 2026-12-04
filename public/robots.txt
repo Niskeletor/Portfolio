@@ -10,4 +10,4 @@ Disallow: /es/impressum
 Disallow: /legal
 Disallow: /es/legal
 
-Sitemap: https://nistall.dev/sitemap.xml
+Sitemap: https://nistall.dev/sitemap-index.xml
