@@ -1,9 +1,11 @@
 ---
 import { useTranslations, getLocalizedPath, type Lang } from '../i18n/utils';
 
-interface Props { lang: Lang; altPath?: string; }
-const { lang, altPath: altPathProp } = Astro.props;
+interface Props { lang: Lang; altPath?: string; altAvailable?: boolean; }
+const { lang, altPath: altPathProp, altAvailable = true } = Astro.props;
 const t = useTranslations(lang);
+const altLabel = lang === 'en' ? 'ES' : 'EN';
+const unavailableLabel = lang === 'en' ? 'ES (soon)' : 'EN';
 
 const navLinks = [
   { key: 'nav.about', href: '#about' },
@@ -42,13 +44,24 @@ const homeHref = getLocalizedPath('/', lang);
           <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
         </svg>
       </button>
-      <a
-        href={altPath}
-        class="text-sm font-mono-token px-3 py-1.5 rounded-md border border-token hover:border-primary text-muted transition-all"
-        style="font-family: var(--font-mono)"
-      >
-        {t('lang.switch')}
-      </a>
+      {altAvailable ? (
+        <a
+          href={altPath}
+          class="text-sm font-mono-token px-3 py-1.5 rounded-md border border-token hover:border-primary text-muted transition-all"
+          style="font-family: var(--font-mono)"
+        >
+          {t('lang.switch')}
+        </a>
+      ) : (
+        <span
+          aria-disabled="true"
+          title={lang === 'en' ? 'Spanish translation pending' : 'Traducción pendiente'}
+          class="text-sm font-mono-token px-3 py-1.5 rounded-md border border-token text-muted cursor-not-allowed opacity-60"
+          style="font-family: var(--font-mono)"
+        >
+          {unavailableLabel}
+        </span>
+      )}
     </div>
     <button class="md:hidden text-muted" aria-label="Menu">
       <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
