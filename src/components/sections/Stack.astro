@@ -73,7 +73,7 @@ const groups = [
             <h3 class="text-base font-semibold" style="color: var(--color-foreground)">
               {t(group.key as any)}
             </h3>
-            {group.highlight && (
+            {group.highlight && lang === 'en' && (
               <span class="text-xs font-mono-token px-2 py-0.5 rounded"
                     style="font-family: var(--font-mono); background-color: color-mix(in oklab, var(--color-highlight) 15%, transparent); color: var(--color-highlight);">
                 edge

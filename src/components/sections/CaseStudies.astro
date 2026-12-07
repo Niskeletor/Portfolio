@@ -9,15 +9,25 @@ const allRaw = await getCollection('case-studies') || [];
 const studies = allRaw
   .filter(entry => entry.id.startsWith(`${lang}/`) && !entry.data.draft)
   .sort((a, b) => (a.data.order ?? 100) - (b.data.order ?? 100));
+const enCount = allRaw.filter(e => e.id.startsWith('en/') && !e.data.draft).length;
+const showEnPointer = lang === 'es' && studies.length < enCount;
 ---
 <section id="projects" class="py-20 md:py-28 px-6">
   <div class="max-w-6xl mx-auto">
     <h2 class="text-3xl md:text-4xl font-semibold tracking-tight mb-3">
       {t('projects.title')} <span class="text-primary">{t('projects.subtitle')}</span>
     </h2>
-    <p class="mb-12 max-w-2xl" style="color: var(--color-muted-foreground)">
+    <p class="mb-3 max-w-2xl" style="color: var(--color-muted-foreground)">
       {t('projects.intro')}
     </p>
+    {showEnPointer && (
+      <p class="mb-12 max-w-2xl text-sm" style="color: var(--color-muted-foreground)">
+        <a href="/#projects" class="hover:text-primary transition-colors underline-offset-2 hover:underline">
+          Más casos de estudio disponibles en inglés →
+        </a>
+      </p>
+    )}
+    {!showEnPointer && <div class="mb-9"></div>}
 
     {studies.length === 0 ? (
       <div class="card p-10 text-center" style="color: var(--color-muted-foreground)">
