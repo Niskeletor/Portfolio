@@ -2,7 +2,7 @@
 title: "Landsraad — self-managed homelab infrastructure"
 description: "A multi-node homelab run as production: Git-versioned, observable, documented with postmortems, hosting real services for real users."
 oneLiner: "Where I rehearse the patterns I bring to work — and prove them before I propose them."
-impact: "~105 GB RAM across 4 hypervisors · 6-node K3s with 3-member etcd · 270+ commits + 15 postmortems since mid-2025"
+impact: "~105 GB RAM across 4 hypervisors · 6-node K3s with 3-member etcd (quorum of 2) · 270+ commits + ~15 design docs & postmortems since mid-2025"
 pubDate: 2026-12-04
 order: 10
 stack:
@@ -122,7 +122,7 @@ Under Git since mid-2025.
 
 ### Hardware
 
-- 4 active physical Proxmox nodes with ~105 GB RAM combined: a
+- 4 active physical Proxmox nodes with ~105 GB RAM in total: a
   Xeon-class workhorse (62 GB, X79 platform), two smaller
   general-purpose nodes, and an Intel N100 mini-PC dedicated to media
   transcoding (Quick Sync).
