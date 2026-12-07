@@ -52,7 +52,11 @@ intervention budget and strict uptime windows during operating hours.
 
 ## Impact
 
-- **≈98% success rate** fully unattended across the fleet.
+- **≈98% success rate** fully unattended across the fleet (sample:
+  ~800 IoT terminals migrated Ubuntu 20.04 → 24.04 over the campaign;
+  the remaining ~2% needed on-site intervention — typically failed
+  autoinstall checksum, NVMe wear on pre-production units, or network
+  timeouts during image fetch).
 - **Zero on-site technician dispatches** for the successful population.
 - Reusable ISO + Ansible layer is now the standard upgrade path for
   that client's fleet.

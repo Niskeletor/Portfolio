@@ -19,7 +19,7 @@ stack:
   - "Azure DevOps"
 tags: ["observability", "kubernetes", "sre", "slo"]
 metrics:
-  - { label: "Metrics / minute",  value: "2M+" }
+  - { label: "Samples ingested / min",  value: "2M+" }
   - { label: "MTTD, critical",    value: "<2 min" }
   - { label: "Availability",      value: "99.9%" }
   - { label: "Clusters run solo", value: "3+3" }
@@ -53,12 +53,15 @@ monitoring.
 
 ## Impact
 
-- **Over 2 million metrics per minute ingested** at steady state.
+- **Over 2 million samples ingested per minute** at steady state
+  (VictoriaMetrics ingestion rate across the 6 production clusters).
 - **Mean time to detection cut to under 2 minutes** on critical
   signals.
 - **Proactive alerting** replaced reactive user-reported incidents as
   the primary detection path.
-- Environments sustained at **99.9% availability**.
+- **99.9% availability** on the monitored production surface; SLO
+  defined as synthetic probe + ingress success rate over a rolling
+  30-day window, excluding planned maintenance.
 
 ## What I learned
 

@@ -4,8 +4,45 @@ interface Props { lang: Lang; }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 
-// Grouping is signal — do not re-order. See CONTEXT.md §7.
+// Order deliberately leads with observability + reliability to speak to
+// SRE recruiters first; AI applied to operations closes the grid as the
+// differentiator (hero still names it up front). See CONTEXT.md §7.
 const groups = [
+  {
+    key: 'stack.group.obs',
+    items: ['VictoriaMetrics', 'Prometheus', 'Grafana', 'Zabbix', 'Loki', 'vmalert', 'ELK', 'Splunk'],
+  },
+  {
+    key: 'stack.group.k8s',
+    items: ['Kubernetes', 'Rancher', 'K3s', 'AKS', 'Docker', 'Helm', 'Kustomize'],
+  },
+  {
+    key: 'stack.group.iac',
+    items: ['Ansible', 'Terraform', 'OpenTofu', 'Python', 'Bash', 'PowerShell', 'n8n'],
+  },
+  {
+    key: 'stack.group.gitops',
+    items: ['ArgoCD', 'Flux', 'GitLab CI', 'Azure DevOps', 'Git'],
+  },
+  {
+    key: 'stack.group.sys',
+    items: [
+      'Linux (Ubuntu, Debian)',
+      'Windows Server',
+      'AWS',
+      'Azure',
+      'Proxmox',
+      'VMware ESXi',
+      'Cloudflare',
+      'WireGuard',
+      'Tailscale / Headscale',
+      'DNS',
+    ],
+  },
+  {
+    key: 'stack.group.security',
+    items: ['HashiCorp Vault', 'Teleport', 'Sealed Secrets', 'Authentik', 'Entra ID', 'Active Directory'],
+  },
   {
     key: 'stack.group.ai',
     highlight: true,
@@ -15,45 +52,9 @@ const groups = [
       'Azure Bot Service',
       'botbuilder-python',
       'Agent orchestration',
-      'Per-directory isolation governance',
+      'Per-directory isolation',
+      'Prompt engineering',
     ],
-  },
-  {
-    key: 'stack.group.k8s',
-    items: ['Kubernetes', 'Rancher', 'K3s', 'AKS', 'Docker', 'Helm', 'Kustomize'],
-  },
-  {
-    key: 'stack.group.gitops',
-    items: ['ArgoCD', 'Flux', 'GitLab CI', 'Azure DevOps', 'TeamCity', 'Octopus Deploy', 'Git'],
-  },
-  {
-    key: 'stack.group.iac',
-    items: ['Ansible', 'Terraform', 'Python', 'Bash', 'PowerShell', 'n8n'],
-  },
-  {
-    key: 'stack.group.obs',
-    items: ['Zabbix', 'Prometheus', 'VictoriaMetrics', 'Grafana', 'Loki', 'vmalert', 'ELK', 'Splunk'],
-  },
-  {
-    key: 'stack.group.sys',
-    items: [
-      'Linux (Ubuntu, Debian)',
-      'Windows Server',
-      'Active Directory',
-      'VMware ESXi',
-      'Proxmox',
-      'Azure',
-      'AWS',
-      'Cloudflare',
-      'Varnish',
-      'DNS',
-      'WireGuard',
-      'Tailscale / Headscale',
-    ],
-  },
-  {
-    key: 'stack.group.other',
-    items: ['HashiCorp Vault', 'MinIO', 'Velero', 'Veeam', 'Nexus', 'Jira', 'Confluence', 'Typst', 'Pandoc'],
   },
 ];
 ---

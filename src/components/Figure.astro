@@ -1,0 +1,26 @@
+---
+// <Figure> — image embedding with caption, lazy load and a muted border.
+// Paths that start with /todo/ render a placeholder card instead of the
+// <img>, so owner-approved TODO-screenshot slots do not 404 before the
+// real PNGs land.
+interface Props { src: string; alt: string; caption?: string; width?: number | string; height?: number | string; }
+const { src, alt, caption, width, height } = Astro.props;
+const isTodo = src.startsWith('/todo/') || src === 'TODO';
+---
+<figure class="my-8 mx-auto">
+  {isTodo ? (
+    <div class="card p-6 text-center" style="border-style: dashed; color: var(--color-muted-foreground);">
+      <p class="text-sm font-mono-token" style="font-family: var(--font-mono)">TODO-screenshot</p>
+      <p class="text-xs mt-1">{alt}</p>
+    </div>
+  ) : (
+    <img src={src} alt={alt} width={width} height={height} loading="lazy"
+         class="rounded w-full h-auto"
+         style="border: 1px solid var(--color-border);" />
+  )}
+  {caption && (
+    <figcaption class="text-sm mt-3 text-center italic" style="color: var(--color-muted-foreground)">
+      {caption}
+    </figcaption>
+  )}
+</figure>

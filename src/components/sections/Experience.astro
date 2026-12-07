@@ -18,17 +18,37 @@ const experiences = [
     title: isEN ? 'DevOps Engineer / Sysadmin' : 'Ingeniero DevOps / Sysadmin',
     company: 'Allenta Consulting',
     period: isEN ? 'Jan 2026 — Present' : 'Ene 2026 — Presente',
-    summary: isEN
-      ? 'Container platforms, observability and AI-assisted ops for enterprise clients. Zabbix, Grafana, AWS premium partner.'
-      : 'Plataformas de contenedores, observabilidad y operación asistida por IA para clientes enterprise. Partner premium de Zabbix, Grafana y AWS.',
+    bullets: isEN ? [
+      'Container-platform operations, automation and observability for large corporate clients. Allenta is a Zabbix training partner and a Grafana / Elastic / Splunk / Cribl / VictoriaMetrics / AWS premium partner.',
+      'Provisioned and upgraded close to 800 IoT terminals fully remotely for a major European out-of-home media operator, Ubuntu 20.04 → 24.04 LTS, via a hands-off autoinstall ISO + Ansible — ≈98% success without on-site intervention.',
+      'Multi-client observability stacks (Zabbix, VictoriaMetrics, Prometheus, Grafana) with dashboards, thresholds and alerting designed for production environments.',
+      'Daily practitioner of AI-agent workflows via Claude Code and MCP servers (Atlassian, Git, Context7, Perplexity, Puppeteer), under per-directory isolation to prevent cross-client data leakage.',
+      'Designed and operate an AI-driven alerting service in production (Azure Bot Service + botbuilder-python + Microsoft Teams): a scheduler that proactively DMs users ahead of VPN credential expiry, end-to-end observed via Zabbix.',
+    ] : [
+      'Operación de plataformas de contenedores, automatización y observabilidad para grandes empresas corporativas. Allenta es partner oficial de formación Zabbix y partner premium de Grafana, Elastic, Splunk, Cribl, VictoriaMetrics y AWS.',
+      'Aprovisionamiento y actualización de cerca de 800 terminales IoT en remoto para un operador europeo de medios OOH, Ubuntu 20.04 → 24.04 LTS, mediante ISO de autoinstalación sin intervención + Ansible — ≈98 % de éxito sin desplazamiento.',
+      'Stacks de observabilidad multicliente (Zabbix, VictoriaMetrics, Prometheus, Grafana) con dashboards, umbrales y alertado diseñados para producción.',
+      'Uso diario de flujos con agentes de IA mediante Claude Code y servidores MCP (Atlassian, Git, Context7, Perplexity, Puppeteer), con aislamiento por directorio para evitar fugas de datos entre clientes.',
+      'Diseño y operación de un servicio de alertado basado en IA en producción (Azure Bot Service + botbuilder-python + Microsoft Teams): un planificador que avisa por DM a los usuarios antes de que les expiren las credenciales VPN, observado de punta a punta con Zabbix.',
+    ],
   },
   {
     title: 'DevOps / SRE',
     company: 'Ozona Tech (OVERA platform)',
     period: 'Nov 2024 — Jan 2026',
-    summary: isEN
-      ? 'Sole infra engineer for an AI/RAG platform at 99.9% availability — 3 on-prem Rancher + 3 AKS clusters, ArgoCD, VictoriaMetrics, ELK.'
-      : 'Único ingeniero de infraestructura de una plataforma AI/RAG con 99,9 % de disponibilidad — 3 clústeres Rancher on-prem + 3 AKS, ArgoCD, VictoriaMetrics, ELK.',
+    bullets: isEN ? [
+      'Sole infrastructure engineer for OVERA, an AI/RAG software-development platform, sustaining 99.9% availability on 6 production Kubernetes clusters.',
+      'Day-to-day operation of Kubernetes managed with Rancher + K3s + AKS, applying GitOps with ArgoCD, Helm, Kustomize and Terraform.',
+      'Designed and implemented observability processing over 2M samples ingested per minute (VictoriaMetrics, Prometheus, Grafana, vmalert), cutting mean time to detection to under 2 minutes.',
+      'Automated CI/CD pipelines in Azure DevOps (Python, Bash, PowerShell) reducing deployment times by 70% (15 → 3 min) and raising the success rate to 98%.',
+      'Managed hybrid on-premise + Azure environments; administered Active Directory, HashiCorp Vault, Docker Registry, MinIO, VMware, Velero and Veeam Backup.',
+    ] : [
+      'Único ingeniero de infraestructura de OVERA, una plataforma de desarrollo de software AI/RAG, sosteniendo 99,9 % de disponibilidad en 6 clústeres Kubernetes de producción.',
+      'Operación diaria de Kubernetes gestionado con Rancher + K3s + AKS, aplicando GitOps con ArgoCD, Helm, Kustomize y Terraform.',
+      'Diseño e implementación de observabilidad que procesa más de 2M de muestras ingeridas por minuto (VictoriaMetrics, Prometheus, Grafana, vmalert), reduciendo el tiempo medio de detección a menos de 2 minutos.',
+      'Automatización de pipelines CI/CD en Azure DevOps (Python, Bash, PowerShell) reduciendo los tiempos de despliegue un 70 % (15 → 3 min) y elevando la tasa de éxito al 98 %.',
+      'Gestión de entornos híbridos on-premise + Azure; administración de Active Directory, HashiCorp Vault, Docker Registry, MinIO, VMware, Velero y Veeam Backup.',
+    ],
   },
   {
     title: isEN ? 'DevOps Engineer' : 'Ingeniero DevOps',
@@ -78,13 +98,19 @@ const experiences = [
       {t('experience.title')} <span class="text-primary">{t('experience.subtitle')}</span>
     </h2>
     <ol class="relative border-l border-token ml-3">
-      {experiences.map(exp => (
+      {experiences.map((exp: any) => (
         <li class="relative pl-6 pb-8">
           <span class="absolute -left-[5px] top-2 w-[9px] h-[9px] rounded-full" style="background-color: var(--color-primary)"></span>
           <p class="text-xs font-mono-token mb-1" style="font-family: var(--font-mono); color: var(--color-primary)">{localizePeriod(exp.period)}</p>
           <h3 class="text-base font-semibold" style="color: var(--color-foreground)">{exp.title}</h3>
           <p class="text-sm mb-2" style="color: var(--color-muted-foreground)">{exp.company}</p>
-          <p class="text-sm leading-relaxed" style="color: var(--color-foreground)">{exp.summary}</p>
+          {exp.bullets ? (
+            <ul class="text-sm leading-relaxed list-disc pl-5 space-y-1.5" style="color: var(--color-foreground)">
+              {exp.bullets.map((b: string) => <li>{b}</li>)}
+            </ul>
+          ) : (
+            <p class="text-sm leading-relaxed" style="color: var(--color-foreground)">{exp.summary}</p>
+          )}
         </li>
       ))}
     </ol>
