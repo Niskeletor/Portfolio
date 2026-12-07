@@ -2,7 +2,7 @@
 title: "Landsraad — infraestructura homelab autogestionada"
 description: "Un homelab multinodo operado como si fuera producción: versionado, observable, documentado con postmortems y con servicios reales para usuarios reales."
 oneLiner: "Donde ensayo los patrones que llevo al trabajo — y los pruebo antes de proponerlos."
-impact: "~105 GB de RAM en 4 hipervisores · K3s de 6 nodos con etcd de 3 miembros · 270+ commits + 15 postmortems desde mediados de 2025"
+impact: "~105 GB de RAM en 4 hipervisores · K3s de 6 nodos con etcd de 3 miembros (quórum de 2) · 270+ commits + ~15 docs de diseño y postmortems desde mediados de 2025"
 pubDate: 2026-12-04
 order: 10
 stack:
@@ -33,7 +33,7 @@ stack:
 tags: ["homelab", "platform-engineering", "observabilidad", "gitops", "alta-disponibilidad"]
 metrics:
   - { label: "Hipervisores (+GPU)", value: "4+1" }
-  - { label: "RAM combinada",       value: "~105 GB" }
+  - { label: "RAM total",           value: "~105 GB" }
   - { label: "K3s / etcd",          value: "6 / 3" }
   - { label: "Commits desde 2025",  value: "270+" }
 ---
