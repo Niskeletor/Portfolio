@@ -72,9 +72,13 @@ ensayo antes aquí. Bajo Git desde mediados de 2025.
   como flota**: no es un clúster Proxmox, así que cada nodo falla por
   separado.
 - Almacenamiento: LVM-thin en SSD locales para los discos de sistema;
-  ZFS en TrueNAS por NFS para datos y copias (montajes NFS endurecidos
-  con `soft`/`timeo`/`retrans` tras un incidente en el que un reinicio
-  del NAS congeló un hipervisor).
+  ZFS en TrueNAS por NFS para datos y copias. Los montajes NFS están
+  afinados para detectar fallos rápido (`soft`/`timeo`/`retrans`) tras
+  un incidente en el que un reinicio del NAS congeló un hipervisor —
+  asumiendo el trade-off de que `soft` puede devolver errores de E/S a
+  la aplicación en lugar de bloquearla, aceptable para las cargas
+  afectadas (multimedia, copias) que toleran reintentos mejor que
+  cuelgues.
 - Plantilla de VM UEFI con cloud-init idéntica en todos los nodos →
   las VMs nuevas se reproducen con una sola secuencia de comandos.
 - **Arranque ordenado por dependencias**: en el nodo principal solo
@@ -232,7 +236,11 @@ OTLP, SLOs)** más que por herramientas concretas:
 
 - `vzdump` de Proxmox cada noche al NAS; el dataset de copias está
   protegido por **snapshots ZFS de 7 días**, así que un hipervisor
-  comprometido no puede destruir sus propias copias.
+  comprometido no puede destruir sus propias copias. Los snapshots
+  protegen frente a un cliente comprometido que intente borrar sus
+  propias copias; no protegen frente a un NAS comprometido o una
+  cuenta de administración del NAS comprometida — ahí entra la copia
+  fuera de casa pendiente.
 - Hosts Docker: volcado de las bases de datos *dentro* de cada
   contenedor + **restic** (7 diarias + 4 semanales).
 - Datos críticos de usuarios replicados con restic, por una cuenta
@@ -258,7 +266,7 @@ OTLP, SLOs)** más que por herramientas concretas:
   heredado de cloud-init (~3 s por búsqueda y un punto único de fallo
   accidental). Corregido en toda la flota: las búsquedas bajaron a
   **~4 ms**.
-- **HA de Kubernetes:** quórum etcd de 3 miembros. Se reconstruyó un
+- **HA de Kubernetes:** plano de control etcd de 3 miembros (quórum de 2). Se reconstruyó un
   nodo de control en caliente (snapshot de etcd antes, baja del
   miembro, sustitución y verificación del quórum). El ingress
   responde en todos los nodos y el DNS devuelve todas sus
@@ -312,15 +320,16 @@ regla, una sonda o un playbook, no solo en un arreglo.
 
 - **4** hipervisores físicos activos (+1 nodo GPU), **~105 GB** de
   RAM, **38** máquinas inventariadas, **26** gestionadas con Ansible.
-- Clúster K3s de **6 nodos** con plano de control de **3 miembros
-  etcd**.
+- Clúster K3s de **6 nodos** con plano de control etcd de **3 miembros
+  (quórum de 2)**.
 - **~13 TB** de datos en el NAS (bibliotecas multimedia, ficheros de
   usuarios, copias).
 - **25** hosts con métricas, **21** sondas sintéticas, **12** reglas
-  de alerta: *deuda de métricas 0*.
+  de alerta: *deuda de métricas: 0*.
 - **Más de 270 commits** en 5 repositorios de infraestructura desde
-  mediados de 2025, más **15** documentos de diseño y postmortems
-  publicados.
+  mediados de 2025, más **~15** documentos de diseño y postmortems de
+  incidentes reales publicados
+  {/* TODO: separar postmortems vs documentos de diseño — pendiente de X postmortems + Y diseños */}.
 - Corrección de DNS: **~3 s → ~4 ms** por búsqueda en toda la flota.
 
 ## Qué lo hace diferente

@@ -72,9 +72,12 @@ Under Git since mid-2025.
 - Proxmox VE 9.x (kernel 7.0), **standalone nodes managed as a fleet**
   — not a Proxmox cluster, so each node fails independently.
 - Storage: LVM-thin on local SSDs for system disks; ZFS on TrueNAS
-  over NFS for bulk data and backups (NFS mounts hardened with
-  `soft`/`timeo`/`retrans` after an incident where a NAS reboot froze
-  a hypervisor).
+  over NFS for bulk data and backups. NFS mounts are tuned for fast
+  failure detection (`soft`/`timeo`/`retrans`) after an incident where
+  a NAS reboot froze a hypervisor — the trade-off is that `soft` can
+  surface I/O errors to apps instead of blocking, which is acceptable
+  for the workloads affected (media, backups) because they tolerate
+  retries better than hangs.
 - Standard UEFI cloud-init VM template on every node → new VMs are
   reproducible from one command sequence.
 - **Dependency-aware boot ordering**: on the main node only the NAS
@@ -220,7 +223,10 @@ OTLP, SLOs)** rather than specific tools:
 
 - Proxmox `vzdump` nightly to the NAS; the backup dataset is
   protected by **7-day ZFS snapshots**, so a compromised hypervisor
-  cannot destroy its own backups.
+  cannot destroy its own backups. The snapshots protect against a
+  compromised client wiping its own copies; they don't protect against
+  a compromised NAS or NAS admin account — that's what the pending
+  off-site copy covers.
 - Docker hosts: database dumps taken *inside* each container +
   **restic** (7 daily + 4 weekly).
 - Critical user data replicated with restic over a restricted
@@ -243,7 +249,7 @@ OTLP, SLOs)** rather than specific tools:
   machines had a non-existent primary resolver inherited from
   cloud-init (~3 s per lookup and an accidental single point of
   failure); fixed fleet-wide, lookups dropped to **~4 ms**.
-- **Kubernetes HA:** 3-member etcd quorum; a control-plane node was
+- **Kubernetes HA:** 3-member etcd control plane (quorum of 2); a control-plane node was
   rebuilt live (etcd snapshot first, member removed, node replaced,
   quorum verified). Ingress is reachable on every node and DNS
   returns all node addresses — after discovering that a documented
@@ -294,12 +300,13 @@ fix.
 
 - **4** active physical hypervisors (+1 GPU node), **~105 GB** RAM,
   **38** inventoried machines, **26** managed by Ansible.
-- **6-node** K3s cluster with a **3-member etcd** control plane.
+- **6-node** K3s cluster with a **3-member etcd** control plane (quorum of 2).
 - **~13 TB** of data on the NAS (media libraries, user files, backups).
 - **25** hosts with metrics, **21** synthetic probes, **12** alert
   rules — *metrics debt: 0*.
 - **270+ commits** across 5 infrastructure repositories since mid-2025,
-  plus **15** design documents and published postmortems.
+  plus **~15** design documents and real-incident postmortems published
+  {/* TODO: split postmortems vs design docs — owner to fill X postmortems + Y design docs */}.
 - DNS latency fix: **~3 s → ~4 ms** per lookup across the fleet.
 
 ## What makes it different
