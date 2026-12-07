@@ -159,7 +159,7 @@ ensayo antes aquí. Bajo Git desde mediados de 2025.
 ### Contenedores y orquestación
 
 - **K3s v1.34**, 6 nodos: 3 servidores de control con etcd embebido
-  (quórum de 3) + 3 workers por función (aplicaciones, multimedia,
+  (quórum de 2) + 3 workers por función (aplicaciones, multimedia,
   monitorización).
 - Hosts Docker Compose para cargas con estado o heredadas (más de 50
   contenedores en total).
@@ -404,8 +404,7 @@ regla, una sonda o un playbook, no solo en un arreglo.
   de alerta: *deuda de métricas: 0*.
 - **Más de 270 commits** en 5 repositorios de infraestructura desde
   mediados de 2025, más **~15** documentos de diseño y postmortems de
-  incidentes reales publicados
-  {/* TODO: separar postmortems vs documentos de diseño — pendiente de X postmortems + Y diseños */}.
+  incidentes reales publicados.{/* TODO: separar postmortems vs documentos de diseño — pendiente de X postmortems + Y diseños */}
 - Corrección de DNS: **~3 s → ~4 ms** por búsqueda en toda la flota.
 
 ## Qué lo hace diferente
