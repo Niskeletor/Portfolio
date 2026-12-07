@@ -1,0 +1,75 @@
+---
+// Client-rendered Mermaid diagram tuned to the Atlantic palette.
+// Reads --color-primary / --color-background / --color-surface /
+// --color-foreground at init time, so it respects both themes; a
+// MutationObserver on <html data-theme> re-renders when the user flips
+// the switch. mermaid.js itself is loaded once per page from a CDN.
+interface Props { code: string; title?: string; }
+const { code, title } = Astro.props;
+const uid = `mermaid-${Math.random().toString(36).slice(2, 9)}`;
+---
+<figure class="my-8">
+  {title && <figcaption class="text-sm mb-3" style="color: var(--color-muted-foreground)">{title}</figcaption>}
+  <div class="mermaid-wrap card p-4 overflow-x-auto" data-mermaid-id={uid}>
+    <pre class="mermaid" id={uid} style="background: transparent; border: 0; padding: 0; margin: 0;">{code}</pre>
+  </div>
+</figure>
+
+<script>
+  // One-shot loader: dynamically import mermaid, theme it from CSS vars,
+  // and re-render every diagram on the page. Idempotent — safe across
+  // multiple <Mermaid /> instances and theme toggles.
+  async function renderAll() {
+    const nodes = document.querySelectorAll('pre.mermaid');
+    if (!nodes.length) return;
+    const mermaid = (await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs')).default;
+    const root = getComputedStyle(document.documentElement);
+    const primary = root.getPropertyValue('--color-primary').trim() || '#5CB6A7';
+    const bg = root.getPropertyValue('--color-background').trim() || '#11161A';
+    const surface = root.getPropertyValue('--color-surface').trim() || '#171C21';
+    const fg = root.getPropertyValue('--color-foreground').trim() || '#E2E8E6';
+    const muted = root.getPropertyValue('--color-muted-foreground').trim() || '#9BA6AB';
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: 'strict',
+      theme: 'base',
+      themeVariables: {
+        fontFamily: '"IBM Plex Sans", system-ui, sans-serif',
+        background: bg,
+        primaryColor: surface,
+        primaryTextColor: fg,
+        primaryBorderColor: primary,
+        secondaryColor: surface,
+        tertiaryColor: surface,
+        lineColor: primary,
+        textColor: fg,
+        edgeLabelBackground: bg,
+        clusterBkg: 'transparent',
+        clusterBorder: muted,
+        titleColor: fg,
+      },
+      flowchart: { htmlLabels: true, curve: 'basis' },
+    });
+    nodes.forEach((n) => { n.removeAttribute('data-processed'); });
+    await mermaid.run({ nodes: Array.from(nodes) as HTMLElement[] });
+  }
+  renderAll();
+  const obs = new MutationObserver(() => {
+    document.querySelectorAll('.mermaid-wrap').forEach((w) => {
+      const id = (w as HTMLElement).dataset.mermaidId;
+      const src = (w as HTMLElement).dataset.mermaidSource;
+      if (id && src) {
+        const host = w.querySelector(`#${id}`);
+        if (host) { host.innerHTML = src; host.removeAttribute('data-processed'); host.className = 'mermaid'; }
+      }
+    });
+    renderAll();
+  });
+  obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  document.querySelectorAll('.mermaid-wrap').forEach((w) => {
+    const id = (w as HTMLElement).dataset.mermaidId;
+    if (!id) return;
+    const host = w.querySelector(`#${id}`);
+    if (host) (w as HTMLElement).dataset.mermaidSource = host.textContent || '';
+  });
+</script>

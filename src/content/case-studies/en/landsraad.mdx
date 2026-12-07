@@ -38,6 +38,9 @@ metrics:
   - { label: "Commits since 2025", value: "270+" }
 ---
 
+import Mermaid from '../../../components/Mermaid.astro';
+import Figure from '../../../components/Figure.astro';
+
 > *I run this at home because production shouldn't be the first time I debug it.*
 
 ## Overview
@@ -50,7 +53,74 @@ lab: every pattern I bring to work (GitOps, observability-first, HA
 for critical components, change management) is rehearsed here first.
 Under Git since mid-2025.
 
-## Architecture — Hardware
+## Architecture
+
+<Mermaid
+  title="Landsraad — top-level architecture (owner refines labels on the next pass)"
+  code={`flowchart TB
+    subgraph Edge["Edge / Public access"]
+      CF[Cloudflare Tunnel]
+      ISP1[ISP #1 primary]
+      ISP2[ISP #2 secondary]
+    end
+    subgraph HV["Proxmox hypervisors (4+1)"]
+      P1[pve-01]
+      P2[pve-02]
+      P3[pve-03]
+      P4[pve-04]
+      PGPU[pve-gpu]
+    end
+    subgraph K3s["K3s cluster v1.34"]
+      CP1["control-plane 1<br/>etcd"]
+      CP2["control-plane 2<br/>etcd"]
+      CP3["control-plane 3<br/>etcd"]
+      W1[workers · apps]
+      W2[workers · media]
+      W3[workers · monitoring]
+    end
+    subgraph Data["Storage & backup"]
+      NAS[("NAS<br/>~13 TB ZFS")]
+      RST[restic + SFTP]
+    end
+    subgraph Obs["Observability"]
+      VM[VictoriaMetrics]
+      GR[Grafana]
+      AM[Alertmanager]
+      BB["Blackbox<br/>21 probes"]
+      NT[ntfy]
+    end
+    subgraph DNS["HA DNS (3× stateless)"]
+      D1[resolver 1]
+      D2[resolver 2]
+      D3[resolver 3]
+    end
+    CF --> P1
+    CF --> P2
+    ISP1 --> Edge
+    ISP2 --> Edge
+    P1 --> CP1
+    P2 --> CP2
+    P3 --> CP3
+    P1 --> W1
+    P2 --> W2
+    P3 --> W3
+    PGPU -.GPU workloads.-> W2
+    W1 --> NAS
+    W2 --> NAS
+    W3 --> NAS
+    NAS --> RST
+    W3 --> VM
+    BB --> VM
+    VM --> GR
+    VM --> AM
+    AM --> NT
+    CP1 -.serves DNS.-> D1
+    CP2 -.serves DNS.-> D2
+    CP3 -.serves DNS.-> D3
+`}
+/>
+
+### Hardware
 
 - 4 active physical Proxmox nodes with ~105 GB RAM combined: a
   Xeon-class workhorse (62 GB, X79 platform), two smaller
@@ -67,7 +137,7 @@ Under Git since mid-2025.
   remote site (single-board computer at another location) acts as a
   gateway over a self-hosted WireGuard mesh.
 
-## Architecture — Virtualisation
+### Virtualisation
 
 - Proxmox VE 9.x (kernel 7.0), **standalone nodes managed as a fleet**
   — not a Proxmox cluster, so each node fails independently.
@@ -85,7 +155,7 @@ Under Git since mid-2025.
   NFS is started by a systemd unit once storage is verified healthy.
   Proven during a real power cut.
 
-## Architecture — Containers & orchestration
+### Containers & orchestration
 
 - **K3s v1.34** — 6 nodes: 3 control-plane servers with embedded etcd
   (quorum of 3) + 3 role-specific workers (apps, media, monitoring).
@@ -98,7 +168,7 @@ Under Git since mid-2025.
   node) and a dedicated edge Traefik v3 with a wildcard certificate
   from an internal CA.
 
-## Architecture — Networking
+### Networking
 
 - **Cloudflare Tunnels** for most public services — no inbound ports
   opened on the home router.
@@ -117,6 +187,8 @@ Under Git since mid-2025.
   front of user-facing apps.
 
 ## GitOps & IaC
+
+<Figure src="/todo/landsraad-argocd.png" alt="ArgoCD application view — sync status, revision" caption="ArgoCD app-of-apps view — application names and revision hashes redacted." />
 
 Repositories (self-hosted Gitea, mirrored where useful):
 
@@ -154,6 +226,8 @@ Automation:
   onboarding for the association, triggered from its Django app).
 
 ## Observability
+
+<Figure src="/todo/landsraad-grafana-overview.png" alt="Grafana overview — Landsraad hosts, K3s cluster, backup freshness" caption="Grafana overview panel — hostnames and specific client identifiers masked." />
 
 Built in phases with a deliberate bet on **open standards (PromQL,
 OTLP, SLOs)** rather than specific tools:
@@ -218,6 +292,8 @@ OTLP, SLOs)** rather than specific tools:
   standards: inventory, metrics, probes, tested backups.
 
 ## Reliability practices
+
+<Figure src="/todo/landsraad-postmortem.png" alt="Postmortem excerpt — timeline and action items" caption="One postmortem entry — timeline + actions; hostnames and dates redacted where sensitive." />
 
 ### Backups
 

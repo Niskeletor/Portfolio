@@ -38,6 +38,9 @@ metrics:
   - { label: "Commits desde 2025",  value: "270+" }
 ---
 
+import Mermaid from '../../../components/Mermaid.astro';
+import Figure from '../../../components/Figure.astro';
+
 > *Corro esto en casa porque producción no debería ser la primera vez que depuro algo.*
 
 ## Resumen
@@ -50,7 +53,74 @@ engineering*: cada patrón que llevo al trabajo (GitOps, observabilidad
 primero, alta disponibilidad en lo crítico, gestión de cambios) lo
 ensayo antes aquí. Bajo Git desde mediados de 2025.
 
-## Arquitectura — Hardware
+## Arquitectura
+
+<Mermaid
+  title="Landsraad — arquitectura general (el dueño refina las etiquetas en la siguiente pasada)"
+  code={`flowchart TB
+    subgraph Edge["Edge / Acceso público"]
+      CF[Cloudflare Tunnel]
+      ISP1[ISP #1 primario]
+      ISP2[ISP #2 secundario]
+    end
+    subgraph HV["Hipervisores Proxmox (4+1)"]
+      P1[pve-01]
+      P2[pve-02]
+      P3[pve-03]
+      P4[pve-04]
+      PGPU[pve-gpu]
+    end
+    subgraph K3s["Clúster K3s v1.34"]
+      CP1["control-plane 1<br/>etcd"]
+      CP2["control-plane 2<br/>etcd"]
+      CP3["control-plane 3<br/>etcd"]
+      W1[workers · apps]
+      W2[workers · media]
+      W3[workers · monitoring]
+    end
+    subgraph Data["Almacenamiento y copias"]
+      NAS[("NAS<br/>~13 TB ZFS")]
+      RST[restic + SFTP]
+    end
+    subgraph Obs["Observabilidad"]
+      VM[VictoriaMetrics]
+      GR[Grafana]
+      AM[Alertmanager]
+      BB["Blackbox<br/>21 sondas"]
+      NT[ntfy]
+    end
+    subgraph DNS["DNS en HA (3× stateless)"]
+      D1[resolvedor 1]
+      D2[resolvedor 2]
+      D3[resolvedor 3]
+    end
+    CF --> P1
+    CF --> P2
+    ISP1 --> Edge
+    ISP2 --> Edge
+    P1 --> CP1
+    P2 --> CP2
+    P3 --> CP3
+    P1 --> W1
+    P2 --> W2
+    P3 --> W3
+    PGPU -.cargas GPU.-> W2
+    W1 --> NAS
+    W2 --> NAS
+    W3 --> NAS
+    NAS --> RST
+    W3 --> VM
+    BB --> VM
+    VM --> GR
+    VM --> AM
+    AM --> NT
+    CP1 -.sirve DNS.-> D1
+    CP2 -.sirve DNS.-> D2
+    CP3 -.sirve DNS.-> D3
+`}
+/>
+
+### Hardware
 
 - 4 nodos físicos Proxmox activos con ~105 GB de RAM en total: un
   nodo principal de clase Xeon (62 GB, plataforma X79), dos nodos de
@@ -66,7 +136,7 @@ ensayo antes aquí. Bajo Git desde mediados de 2025.
   para los servicios públicos). Un sitio remoto (placa en otra
   ubicación) hace de pasarela sobre una malla WireGuard autoalojada.
 
-## Arquitectura — Virtualización
+### Virtualización
 
 - Proxmox VE 9.x (kernel 7.0), **nodos independientes gestionados
   como flota**: no es un clúster Proxmox, así que cada nodo falla por
@@ -86,7 +156,7 @@ ensayo antes aquí. Bajo Git desde mediados de 2025.
   levanta una unidad systemd cuando comprueba que el almacenamiento
   está sano. Probado en un corte de luz real.
 
-## Arquitectura — Contenedores y orquestación
+### Contenedores y orquestación
 
 - **K3s v1.34**, 6 nodos: 3 servidores de control con etcd embebido
   (quórum de 3) + 3 workers por función (aplicaciones, multimedia,
@@ -100,7 +170,7 @@ ensayo antes aquí. Bajo Git desde mediados de 2025.
   cada nodo) y un Traefik v3 de borde con certificado comodín de una
   CA interna.
 
-## Arquitectura — Red
+### Red
 
 - **Cloudflare Tunnels** para la mayoría de servicios públicos:
   ningún puerto de entrada abierto en el router.
@@ -120,6 +190,8 @@ ensayo antes aquí. Bajo Git desde mediados de 2025.
   (Authentik / Authelia) delante de las aplicaciones de usuario.
 
 ## GitOps e IaC
+
+<Figure src="/todo/landsraad-argocd.png" alt="Vista de aplicaciones de ArgoCD — estado de sincronización, revisión" caption="Vista app-of-apps en ArgoCD — nombres de aplicación y hashes de revisión redactados." />
 
 Repositorios (Gitea autoalojado):
 
@@ -162,6 +234,8 @@ Automatización:
   Django).
 
 ## Observabilidad
+
+<Figure src="/todo/landsraad-grafana-overview.png" alt="Grafana overview — hosts de Landsraad, clúster K3s, frescura de copias" caption="Panel Grafana overview — nombres de host y cualquier identificador de cliente enmascarados." />
 
 Construida por fases, apostando por **estándares abiertos (PromQL,
 OTLP, SLOs)** más que por herramientas concretas:
@@ -231,6 +305,8 @@ OTLP, SLOs)** más que por herramientas concretas:
   restauración probada.
 
 ## Prácticas de fiabilidad
+
+<Figure src="/todo/landsraad-postmortem.png" alt="Fragmento de postmortem — cronología y acciones" caption="Una entrada de postmortem — cronología + acciones; hosts y fechas sensibles redactadas." />
 
 ### Copias de seguridad
 
