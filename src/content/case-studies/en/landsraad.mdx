@@ -158,7 +158,7 @@ Under Git since mid-2025.
 ### Containers & orchestration
 
 - **K3s v1.34** — 6 nodes: 3 control-plane servers with embedded etcd
-  (quorum of 3) + 3 role-specific workers (apps, media, monitoring).
+  (quorum of 2) + 3 role-specific workers (apps, media, monitoring).
 - Docker Compose hosts for stateful or legacy workloads (~50+
   containers across hosts).
 - LXC for lightweight stateless services (DNS) and for GPU/iGPU
@@ -381,8 +381,7 @@ fix.
 - **25** hosts with metrics, **21** synthetic probes, **12** alert
   rules — *metrics debt: 0*.
 - **270+ commits** across 5 infrastructure repositories since mid-2025,
-  plus **~15** design documents and real-incident postmortems published
-  {/* TODO: split postmortems vs design docs — owner to fill X postmortems + Y design docs */}.
+  plus **~15** design documents and real-incident postmortems published.{/* TODO: split postmortems vs design docs — owner to fill X postmortems + Y design docs */}
 - DNS latency fix: **~3 s → ~4 ms** per lookup across the fleet.
 
 ## What makes it different
