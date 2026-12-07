@@ -7,17 +7,22 @@ const t = useTranslations(lang);
 const altLabel = lang === 'en' ? 'ES' : 'EN';
 const unavailableLabel = lang === 'en' ? 'ES (soon)' : 'EN';
 
+const homeHref = getLocalizedPath('/', lang);
+const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
+const homePathNormalised = homeHref.replace(/\/$/, '') || '/';
+const isHome = currentPath === homePathNormalised;
+const anchor = (id: string) => (isHome ? `#${id}` : `${homeHref}#${id}`);
+
 const navLinks = [
-  { key: 'nav.about', href: '#about' },
-  { key: 'nav.stack', href: '#stack' },
-  { key: 'nav.experience', href: '#experience' },
-  { key: 'nav.platform', href: '#platform' },
-  { key: 'nav.projects', href: '#projects' },
-  { key: 'nav.contact', href: '#contact' },
+  { key: 'nav.about', href: anchor('about') },
+  { key: 'nav.stack', href: anchor('stack') },
+  { key: 'nav.experience', href: anchor('experience') },
+  { key: 'nav.platform', href: anchor('platform') },
+  { key: 'nav.projects', href: anchor('projects') },
+  { key: 'nav.contact', href: anchor('contact') },
 ] as const;
 
 const altPath = altPathProp ?? (lang === 'en' ? '/es/' : '/');
-const homeHref = getLocalizedPath('/', lang);
 ---
 <nav class="fixed top-0 left-0 right-0 z-50 border-b border-token" style="background-color: color-mix(in oklab, var(--color-background) 85%, transparent); backdrop-filter: blur(10px);">
   <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
