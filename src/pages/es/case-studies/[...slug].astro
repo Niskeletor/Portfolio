@@ -3,57 +3,105 @@ import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 
 export async function getStaticPaths() {
-  const studies = (await getCollection('case-studies') || []).filter(
-    e => e.id.startsWith('es/') && !e.data.draft
+  const all = (await getCollection('case-studies')) || [];
+  const esById = new Map(
+    all.filter(e => e.id.startsWith('es/')).map(e => [e.id.replace(/^es\//, ''), e])
   );
-  return studies.map(study => ({
-    params: { slug: study.id.replace(/^es\//, '') },
-    props: study,
-  }));
+
+  const paths = [];
+
+  for (const study of all) {
+    if (!study.id.startsWith('es/')) continue;
+    if (study.data.draft) continue;
+    const slug = study.id.replace(/^es\//, '');
+    paths.push({ params: { slug }, props: { mode: 'full', study } });
+  }
+
+  for (const en of all) {
+    if (!en.id.startsWith('en/')) continue;
+    if (en.data.draft) continue;
+    const slug = en.id.replace(/^en\//, '');
+    const es = esById.get(slug);
+    if (es && !es.data.draft) continue;
+    paths.push({ params: { slug }, props: { mode: 'stub', en } });
+  }
+
+  return paths;
 }
 
-const study = Astro.props;
-const { Content } = await render(study);
-const slug = study.id.replace(/^es\//, '');
+const props = Astro.props as any;
+const isStub = props.mode === 'stub';
+const entry = isStub ? props.en : props.study;
+const slug = entry.id.replace(/^(en|es)\//, '');
+const altPath = `/case-studies/${slug}/`;
+const title = entry.data.title;
+const description = entry.data.description;
+
+let Content: any = null;
+if (!isStub) {
+  const rendered = await render(entry);
+  Content = rendered.Content;
+}
 ---
 <BaseLayout
-  title={`${study.data.title} — Pablo Nistal`}
-  description={study.data.description}
+  title={`${title} — Pablo Nistal`}
+  description={description}
   lang="es"
-  altPath={`/case-studies/${slug}/`}
+  altPath={altPath}
+  noindex={isStub}
 >
   <article class="min-h-screen pt-28 pb-24 px-6">
     <div class="max-w-3xl mx-auto">
       <a href="/es/#projects" class="text-sm text-muted hover:text-primary transition-colors mb-8 inline-block">← Volver a casos de estudio</a>
-      <p class="text-xs font-mono-token mb-3" style="font-family: var(--font-mono); color: var(--color-muted-foreground)">
-        {study.data.pubDate.toLocaleDateString('es-ES', { year: 'numeric', month: 'short', day: 'numeric' })}
-      </p>
-      <h1 class="text-3xl md:text-4xl font-semibold tracking-tight mb-4" style="color: var(--color-foreground)">
-        {study.data.title}
-      </h1>
-      {study.data.oneLiner && (
-        <p class="text-lg mb-6" style="color: var(--color-muted-foreground)">
-          {study.data.oneLiner}
+      {!isStub && (
+        <p class="text-xs font-mono-token mb-3" style="font-family: var(--font-mono); color: var(--color-muted-foreground)">
+          {entry.data.pubDate.toLocaleDateString('es-ES', { year: 'numeric', month: 'short', day: 'numeric' })}
         </p>
       )}
-      {study.data.metrics.length > 0 && (
-        <div class="card p-5 mb-10 grid grid-cols-2 md:grid-cols-4 gap-4">
-          {study.data.metrics.map((m: { value: string; label: string }) => (
-            <div>
-              <div class="text-xl font-semibold text-primary" style="font-family: var(--font-mono)">{m.value}</div>
-              <div class="text-xs mt-1" style="color: var(--color-muted-foreground)">{m.label}</div>
+      <h1 class="text-3xl md:text-4xl font-semibold tracking-tight mb-4" style="color: var(--color-foreground)">
+        {title}
+      </h1>
+      {isStub ? (
+        <>
+          <p class="text-lg mb-6" style="color: var(--color-muted-foreground)">
+            Este caso de estudio aún no está disponible en español. La versión
+            completa está publicada en inglés.
+          </p>
+          <a
+            href={altPath}
+            class="inline-block mt-2 px-4 py-2 rounded-md border border-primary text-primary hover:bg-primary transition-colors font-mono-token text-sm"
+            style="font-family: var(--font-mono)"
+          >
+            Leer en inglés →
+          </a>
+        </>
+      ) : (
+        <>
+          {entry.data.oneLiner && (
+            <p class="text-lg mb-6" style="color: var(--color-muted-foreground)">
+              {entry.data.oneLiner}
+            </p>
+          )}
+          {entry.data.metrics.length > 0 && (
+            <div class="card p-5 mb-10 grid grid-cols-2 md:grid-cols-4 gap-4">
+              {entry.data.metrics.map((m: { value: string; label: string }) => (
+                <div>
+                  <div class="text-xl font-semibold text-primary" style="font-family: var(--font-mono)">{m.value}</div>
+                  <div class="text-xs mt-1" style="color: var(--color-muted-foreground)">{m.label}</div>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
+          )}
+          {entry.data.stack.length > 0 && (
+            <div class="flex flex-wrap gap-1.5 mb-10">
+              {entry.data.stack.map((tag: string) => <span class="chip">{tag}</span>)}
+            </div>
+          )}
+          <div class="prose max-w-none">
+            <Content />
+          </div>
+        </>
       )}
-      {study.data.stack.length > 0 && (
-        <div class="flex flex-wrap gap-1.5 mb-10">
-          {study.data.stack.map(tag => <span class="chip">{tag}</span>)}
-        </div>
-      )}
-      <div class="prose max-w-none">
-        <Content />
-      </div>
     </div>
   </article>
 </BaseLayout>

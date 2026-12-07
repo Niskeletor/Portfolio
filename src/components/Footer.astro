@@ -15,11 +15,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
         <span class="font-mono-token" style="font-family: var(--font-mono)">{t('footer.updated')}: {buildDate}</span>
       </p>
     </div>
-    <div class="flex flex-col gap-1">
-      <a href={getLocalizedPath('/impressum', lang)} class="hover:text-primary transition-colors">{t('footer.impressum')}</a>
-      <a href={getLocalizedPath('/legal', lang)} class="hover:text-primary transition-colors">{t('footer.legal')}</a>
-    </div>
-    <div class="flex md:justify-end gap-4">
+    <div class="flex md:justify-end gap-4 md:col-start-3">
       <a href="https://github.com/Niskeletor" target="_blank" rel="noopener" class="hover:text-primary transition-colors">GitHub</a>
       <a href="https://linkedin.com/in/pnistalrio" target="_blank" rel="noopener" class="hover:text-primary transition-colors">LinkedIn</a>
       <a href="mailto:pnistalrio@gmail.com" class="hover:text-primary transition-colors">Email</a>
