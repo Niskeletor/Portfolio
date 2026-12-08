@@ -26,6 +26,12 @@ const siteUrl = 'https://nistall.dev';
 const canonical = new URL(Astro.url.pathname, siteUrl).toString();
 const ogImage = `${siteUrl}/og-image.png`;
 
+const altFallback = lang === 'en' ? '/es/' : '/';
+const altUrl = new URL(altPath ?? altFallback, siteUrl).toString();
+const enUrl = lang === 'en' ? canonical : altUrl;
+const esUrl = lang === 'es' ? canonical : altUrl;
+const emitHreflang = altAvailable;
+
 const personJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Person',
@@ -56,9 +62,16 @@ const personJsonLd = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <meta name="author" content="Pablo Alejandro Nistal del Río" />
-    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {noindex && <meta name="robots" content="noindex, follow" />}
 
     <link rel="canonical" href={canonical} />
+    {emitHreflang && (
+      <>
+        <link rel="alternate" hreflang="en" href={enUrl} />
+        <link rel="alternate" hreflang="es" href={esUrl} />
+        <link rel="alternate" hreflang="x-default" href={enUrl} />
+      </>
+    )}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate icon" href="/favicon.ico" />
 

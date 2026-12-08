@@ -41,8 +41,8 @@ intervention budget and strict uptime windows during operating hours.
   touching disks.
 - A dedicated `CONFIG` partition created and populated before the
   destructive step — saving the player's unique identity, WireGuard
-  keys, Broadsign config and inventory metadata for automatic
-  post-install restoration.
+  keys, the proprietary player-stack config and inventory metadata for
+  automatic post-install restoration.
 - Full orchestration from Ansible (per-player play, serialized
   rollouts, retry tooling for failed targets), with a retry list
   regenerator that iterates on the remaining population.
