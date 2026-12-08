@@ -1,0 +1,38 @@
+---
+import { useTranslations, type Lang } from '../../i18n/utils';
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const isEN = lang === 'en';
+
+const rows = isEN
+  ? [
+      { k: 'Rate',         v: 'from €65/h · fixed price for audits' },
+      { k: 'Availability', v: 'part-time, scope-dependent' },
+      { k: 'Location',     v: 'A Coruña, Spain · CET/CEST · remote across EU' },
+      { k: 'Languages',    v: 'Spanish (native), Galician, English (B2, actively improving). Working language: English.' },
+      { k: 'Contracting',  v: 'B2B, EU invoice with VAT reverse charge' },
+    ]
+  : [
+      { k: 'Tarifa',          v: 'desde 65 €/h · precio cerrado para auditorías' },
+      { k: 'Disponibilidad',  v: 'jornada parcial, alcance a convenir' },
+      { k: 'Ubicación',  v: 'A Coruña, España · CET/CEST · remoto UE' },
+      { k: 'Idiomas',         v: 'Español (nativo), Gallego, Inglés (B2, en mejora activa). Idioma de trabajo: Inglés.' },
+      { k: 'Facturación', v: 'B2B, factura intracomunitaria UE con inversión del sujeto pasivo' },
+    ];
+---
+<section id="engagement" class="pb-20 md:pb-28 px-6">
+  <div class="max-w-4xl mx-auto">
+    <h2 class="text-2xl md:text-3xl font-semibold tracking-tight mb-6" style="color: var(--color-foreground)">
+      {isEN ? 'Engagement details' : 'Detalles de colaboración'}
+    </h2>
+    <dl class="card divide-y divide-token overflow-hidden">
+      {rows.map((r) => (
+        <div class="grid grid-cols-[minmax(130px,170px)_1fr] gap-4 px-5 py-3">
+          <dt class="text-xs font-mono-token uppercase tracking-wider self-center" style="font-family: var(--font-mono); color: var(--color-muted-foreground); letter-spacing: 0.08em">{r.k}</dt>
+          <dd class="text-sm leading-relaxed" style="color: var(--color-foreground)">{r.v}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</section>

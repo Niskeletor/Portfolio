@@ -1,0 +1,149 @@
+---
+import { useTranslations, type Lang } from '../../i18n/utils';
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const isEN = lang === 'en';
+
+type ServiceCard = {
+  title: string;
+  audience: string;
+  bullets?: string[];
+  paragraph?: string;
+  stackLine?: string;
+  footerLine?: string;
+  priceLine: string;
+  muted?: boolean;
+};
+
+const services: ServiceCard[] = isEN
+  ? [
+      {
+        title: 'Observability Audit',
+        audience: 'For teams whose alerts are noisy, or who find out about incidents from their customers.',
+        bullets: [
+          'Review of your metrics, logs and alerting setup',
+          'Alert-noise analysis: what pages you, what should, what shouldn’t',
+          '3–5 SLOs defined for your critical services',
+          'Quick wins implemented: alert rules, key dashboards',
+          'Written report with a prioritised roadmap',
+        ],
+        stackLine: 'Prometheus · VictoriaMetrics · Grafana · Zabbix · ELK · OpenTelemetry',
+        priceLine: '2 weeks · fixed price · from €2,500',
+      },
+      {
+        title: 'Kubernetes Platform: Build or Rescue',
+        audience: 'For moving from VMs or docker-compose to Kubernetes, or stabilising a cluster nobody really owns.',
+        bullets: [
+          'Cluster design: Rancher, K3s or AKS, on-prem or hybrid',
+          'GitOps with Argo CD or Flux; IaC with Terraform and Ansible',
+          'CI/CD pipelines and monitoring from day one',
+          'Runbooks and a recorded handover session',
+        ],
+        footerLine: 'You own everything at the end: repos, docs, no vendor lock-in.',
+        priceLine: 'Scoped after a 30-min call · project-based pricing',
+      },
+      {
+        title: 'Fractional SRE',
+        audience: 'For teams running production without a dedicated SRE.',
+        bullets: [
+          'N hours/month of platform care: upgrades, CVE patching, alert tuning',
+          'Blameless postmortems after incidents',
+          'Monthly reliability report: SLOs, incidents, what changed',
+        ],
+        footerLine: 'Business hours CET. No 24/7 on-call.',
+        priceLine: 'Monthly retainer · from €1,800/month',
+      },
+      {
+        title: 'Safe AI-assisted operations',
+        audience: 'An add-on to any engagement above.',
+        paragraph: 'Claude Code + MCP for your ops team, with per-client isolation, permission profiles, secret filtering and human review on high-impact actions. Built and used in production.',
+        priceLine: 'Pilot engagement · scoped on request',
+        muted: true,
+      },
+    ]
+  : [
+      {
+        title: 'Auditoría de observabilidad',
+        audience: 'Para equipos con alertas ruidosas, o que se enteran de incidentes por sus propios clientes.',
+        bullets: [
+          'Revisión de tu stack de métricas, logs y alertado',
+          'Análisis de ruido de alertas: qué te despierta, qué debería, qué no',
+          '3–5 SLOs definidos para tus servicios críticos',
+          'Quick wins implementados: reglas de alerta, dashboards clave',
+          'Informe escrito con una hoja de ruta priorizada',
+        ],
+        stackLine: 'Prometheus · VictoriaMetrics · Grafana · Zabbix · ELK · OpenTelemetry',
+        priceLine: '2 semanas · precio cerrado · desde 2.500 €',
+      },
+      {
+        title: 'Plataforma Kubernetes: construir o rescatar',
+        audience: 'Para migrar de VMs o docker-compose a Kubernetes, o estabilizar un clúster que nadie posee realmente.',
+        bullets: [
+          'Diseño del clúster: Rancher, K3s o AKS, on-prem o híbrido',
+          'GitOps con Argo CD o Flux; IaC con Terraform y Ansible',
+          'Pipelines CI/CD y monitorización desde el día uno',
+          'Runbooks y una sesión de traspaso grabada',
+        ],
+        footerLine: 'Te quedas con todo al final: repos, docs, sin vendor lock-in.',
+        priceLine: 'Alcance tras una call de 30 min · precio por proyecto',
+      },
+      {
+        title: 'Fractional SRE',
+        audience: 'Para equipos operando en producción sin un SRE dedicado.',
+        bullets: [
+          'N horas/mes de cuidado de plataforma: upgrades, parches CVE, tuning de alertas',
+          'Postmortems sin culpables tras incidentes',
+          'Informe mensual de fiabilidad: SLOs, incidentes, qué cambió',
+        ],
+        footerLine: 'Horario laboral CET. Sin guardia 24/7.',
+        priceLine: 'Mensualidad · desde 1.800 €/mes',
+      },
+      {
+        title: 'Operaciones asistidas por IA (add-on)',
+        audience: 'Un add-on a cualquier engagement de arriba.',
+        paragraph: 'Claude Code + MCP para tu equipo de ops, con aislamiento por cliente, perfiles de permisos, filtrado de secretos y revisión humana en acciones de alto impacto. Construido y usado en producción.',
+        priceLine: 'Piloto · alcance a petición',
+        muted: true,
+      },
+    ];
+---
+<section id="services" class="py-20 md:py-28 px-6">
+  <div class="max-w-6xl mx-auto">
+    <h2 class="text-3xl md:text-4xl font-semibold tracking-tight mb-3">
+      {isEN ? 'Services' : 'Servicios'}<span class="text-primary"> {isEN ? 'I offer' : 'que ofrezco'}</span>
+    </h2>
+    <p class="max-w-2xl mb-10" style="color: var(--color-muted-foreground)">
+      {isEN
+        ? 'Four engagement shapes. Pick what matches the problem; the rate line tells you what to expect.'
+        : 'Cuatro formas de colaboración. Elige la que encaje con el problema; la línea de tarifa te dice qué esperar.'}
+    </p>
+    <div class="grid md:grid-cols-2 gap-5">
+      {services.map((s) => (
+        <article class={`card p-6 flex flex-col gap-4 ${s.muted ? 'opacity-90' : ''}`}>
+          <header>
+            <h3 class="text-lg font-semibold" style="color: var(--color-foreground)">{s.title}</h3>
+            <p class="text-sm mt-1 italic" style="color: var(--color-muted-foreground)">{s.audience}</p>
+          </header>
+          {s.bullets && (
+            <ul class="text-sm leading-relaxed list-disc pl-5 space-y-1.5" style="color: var(--color-foreground)">
+              {s.bullets.map((b) => <li>{b}</li>)}
+            </ul>
+          )}
+          {s.paragraph && (
+            <p class="text-sm leading-relaxed" style="color: var(--color-foreground)">{s.paragraph}</p>
+          )}
+          <div class="mt-auto pt-3 border-t border-token space-y-2">
+            {s.stackLine && (
+              <p class="text-xs font-mono-token" style="font-family: var(--font-mono); color: var(--color-muted-foreground)">{s.stackLine}</p>
+            )}
+            {s.footerLine && (
+              <p class="text-xs italic" style="color: var(--color-muted-foreground)">{s.footerLine}</p>
+            )}
+            <p class="text-sm font-mono-token font-semibold" style="font-family: var(--font-mono); color: var(--color-primary)">{s.priceLine}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

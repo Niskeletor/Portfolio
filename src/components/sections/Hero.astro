@@ -26,8 +26,11 @@ const metrics = [
         <p class="text-lg md:text-xl mb-2" style="color: var(--color-foreground)">
           {t('hero.role')} — <span class="text-primary">{t('hero.tagline')}</span>
         </p>
-        <p class="text-sm md:text-base mb-8 font-mono-token" style="font-family: var(--font-mono); color: var(--color-muted-foreground);">
+        <p class="text-sm md:text-base mb-1 font-mono-token" style="font-family: var(--font-mono); color: var(--color-muted-foreground);">
           {t('hero.location')}
+        </p>
+        <p class="text-sm md:text-base mb-8 font-mono-token" style="font-family: var(--font-mono); color: var(--color-muted-foreground);">
+          {t('hero.commerce')}
         </p>
 
         <div class="grid grid-cols-3 gap-4 md:gap-6 mb-10 max-w-xl">
@@ -39,7 +42,7 @@ const metrics = [
           ))}
         </div>
 
-        <div class="flex flex-wrap justify-center md:justify-start gap-3">
+        <div class="flex flex-wrap justify-center md:justify-start gap-3 mb-3">
           <a
             href="/cv.pdf"
             class="rounded-md px-5 py-2.5 text-sm font-medium transition-colors inline-flex items-center gap-2"
@@ -68,6 +71,9 @@ const metrics = [
             {t('hero.cta.contact')}
           </a>
         </div>
+        <p class="text-xs text-muted text-center md:text-left max-w-xl" style="color: var(--color-muted-foreground)">
+          {t('hero.recruiter')}
+        </p>
       </div>
     </div>
   </div>
