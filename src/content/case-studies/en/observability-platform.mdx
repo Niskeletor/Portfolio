@@ -36,7 +36,8 @@ as the common stack.
 
 <Mermaid
   title="Metrics ingestion → alert pipeline"
-  code={`flowchart LR
+  code={`%%{init: {'theme':'base','themeVariables':{'primaryColor':'#5CB6A7','primaryBorderColor':'#1F6E63','primaryTextColor':'#11161A','lineColor':'#A7B7B9','tertiaryColor':'#8FAE6E','fontFamily':'IBM Plex Sans, system-ui, sans-serif'}}}%%
+flowchart LR
     APP[Application workloads]
     VMA[vmagent · scrape]
     VM[("VictoriaMetrics<br/>storage")]

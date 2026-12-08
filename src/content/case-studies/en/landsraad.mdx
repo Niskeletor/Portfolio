@@ -56,7 +56,8 @@ Under Git since mid-2025.
 
 <Mermaid
   title="Landsraad — top-level architecture"
-  code={`flowchart TB
+  code={`%%{init: {'theme':'base','themeVariables':{'primaryColor':'#5CB6A7','primaryBorderColor':'#1F6E63','primaryTextColor':'#11161A','lineColor':'#A7B7B9','tertiaryColor':'#8FAE6E','fontFamily':'IBM Plex Sans, system-ui, sans-serif'}}}%%
+flowchart TB
     subgraph Edge["Edge / Public access"]
       CF[Cloudflare Tunnel]
       ISP1[ISP #1 primary]
@@ -189,7 +190,8 @@ Under Git since mid-2025.
 
 <Mermaid
   title="GitOps deployment flow — ArgoCD + manual approval gates"
-  code={`flowchart LR
+  code={`%%{init: {'theme':'base','themeVariables':{'primaryColor':'#5CB6A7','primaryBorderColor':'#1F6E63','primaryTextColor':'#11161A','lineColor':'#A7B7B9','tertiaryColor':'#8FAE6E','fontFamily':'IBM Plex Sans, system-ui, sans-serif'}}}%%
+flowchart LR
     DEV[Commit to Git]
     ARGO["ArgoCD<br/>detects drift"]
     GATE{{Manual sync gate}}
@@ -245,7 +247,8 @@ Automation:
 
 <Mermaid
   title="Landsraad observability stack — all components self-hosted"
-  code={`flowchart LR
+  code={`%%{init: {'theme':'base','themeVariables':{'primaryColor':'#5CB6A7','primaryBorderColor':'#1F6E63','primaryTextColor':'#11161A','lineColor':'#A7B7B9','tertiaryColor':'#8FAE6E','fontFamily':'IBM Plex Sans, system-ui, sans-serif'}}}%%
+flowchart LR
     SRC[Hosts · K3s · services]
     PROM[Prometheus]
     VM[("VictoriaMetrics<br/>long-term storage")]

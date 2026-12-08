@@ -23,7 +23,7 @@
   "about.p1": "Soy Pablo. Me dedico a operar plataformas Linux. En 2026 eso significa clústeres de Kubernetes (Rancher, K3s, AKS), stacks de observabilidad que mueven más de 2 millones de muestras ingestadas por minuto (tasa de ingestión de VictoriaMetrics), e infraestructura de agentes de IA integrada en la operación diaria mediante servidores MCP y Claude Code.",
   "about.p2": "Llegué a IT corporativo por el camino largo: seis años dentro, con los últimos tres en Linux, contenedores y automatización, con los más recientes centrados en DevOps / SRE puros. A mi homelab (Landsraad) lo trato como producción: versionado en Git, observable y con alta disponibilidad en los servicios críticos. Es donde rompo cosas a propósito para no romperlas sin querer después.",
   "about.p3": "Actualmente en Allenta Consulting (Zabbix, Grafana, AWS premium partner). Trabajo como escribo: en Git, con observabilidad desde el día uno, y con el postmortem escrito antes de que la historia se ordene.",
-  "stack.title": "Especialización técnica",
+  "stack.title": "Dominio técnico",
   "stack.subtitle": "",
   "stack.intro": "Agrupación honesta. Sin barras, sin porcentajes — con lo que trabajo de verdad.",
   "stack.group.ai": "IA aplicada a operaciones",
@@ -58,6 +58,7 @@
   "footer.impressum": "Aviso legal",
   "footer.legal": "Privacidad",
   "lang.switch": "EN",
+  "hero.status": "DISPONIBLE PARA PROYECTOS SELECCIONADOS",
   "kicker.hero": "01 / INGENIERO INDEPENDIENTE",
   "kicker.work": "01 / TRABAJO",
   "kicker.services": "02 / SERVICIOS",
@@ -68,5 +69,5 @@
   "kicker.contact": "07 / CONTACTO",
   "services.intro": "Cómo puedo ayudar. Elige la que encaje con el problema; la línea de tarifa te dice qué esperar.",
   "hero.sub1": "Sistemas fiables.",
-  "hero.sub2": "Diseñados para operarse."
+  "hero.sub2": "Hechos para operarse."
 }

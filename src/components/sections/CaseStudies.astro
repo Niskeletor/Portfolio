@@ -193,11 +193,17 @@ const rest     = studies.slice(3);
             {rest.map((study: Study) => {
               const slug = study.id.split('/').slice(1).join('/');
               const href = getLocalizedPath(`/case-studies/${slug}`, lang);
+              const isLandsraad = slug === 'landsraad';
               return (
                 <a href={href} class="card p-6 transition-all group hover:border-primary">
                   <h3 class="text-lg font-semibold mb-2 transition-colors group-hover:text-primary" style="color: var(--color-foreground)">
                     {study.data.title}
                   </h3>
+                  {isLandsraad && (
+                    <p class="text-[11px] font-mono-token mb-3" style="font-family: var(--font-mono); color: var(--color-primary); letter-spacing: 0.15em">
+                      PERSONAL / EXPERIMENTAL / GIT-VERSIONED
+                    </p>
+                  )}
                   <p class="text-sm mb-4 leading-relaxed" style="color: var(--color-muted-foreground)">
                     {study.data.oneLiner ?? study.data.description}
                   </p>
