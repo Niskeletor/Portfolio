@@ -37,7 +37,8 @@ against overlapping-but-distinct populations.
 
 <Mermaid
   title="ISO build → unattended rollout → first-boot registration"
-  code={`flowchart TB
+  code={`%%{init: {'theme':'base','themeVariables':{'primaryColor':'#5CB6A7','primaryBorderColor':'#1F6E63','primaryTextColor':'#11161A','lineColor':'#A7B7B9','tertiaryColor':'#8FAE6E','fontFamily':'IBM Plex Sans, system-ui, sans-serif'}}}%%
+flowchart TB
     ISO[Base Ubuntu ISO]
     REBUILD[xorriso rebuild · CI job]
     SEED[cloud-init + autoinstall seed]
