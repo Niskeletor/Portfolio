@@ -60,8 +60,9 @@ const groups = [
 ---
 <section id="stack" class="py-20 md:py-28 px-6 bg-surface">
   <div class="max-w-6xl mx-auto">
-    <h2 class="text-3xl md:text-4xl font-semibold tracking-tight mb-3">
-      {t('stack.title')} <span class="text-primary">{t('stack.subtitle')}</span>
+    <p class="text-xs font-mono-token mb-3" style="font-family: var(--font-mono); color: var(--color-primary); letter-spacing: 0.12em">{t('kicker.stack')}</p>
+    <h2 class="text-3xl md:text-4xl font-semibold tracking-tight mb-3" style="font-family: var(--font-display, var(--font-sans));">
+      {t('stack.title')}<span class="text-primary">{t('stack.subtitle') ? ` ${t('stack.subtitle')}` : ''}</span>
     </h2>
     <p class="mb-12 max-w-2xl" style="color: var(--color-muted-foreground)">
       {t('stack.intro')}
