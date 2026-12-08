@@ -161,6 +161,27 @@
   }
 }
 
+/* ------------------------------------------------------------------ */
+/*  Scroll-driven reveal — DESIGN.md §7                               */
+/*  Default state is VISIBLE: `.reveal` with no animation support     */
+/*  shows content immediately. Animation only applies when the UA     */
+/*  supports CSS scroll-driven animations AND the user has not asked  */
+/*  for reduced motion. Short (opacity + 12px translate), no parallax.*/
+/* ------------------------------------------------------------------ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes reveal-fade-up {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .reveal {
+      animation: reveal-fade-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
+
 @layer utilities {
   .card {
     background-color: var(--color-surface);

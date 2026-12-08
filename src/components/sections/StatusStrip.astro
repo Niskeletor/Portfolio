@@ -1,0 +1,49 @@
+---
+import { type Lang } from '../../i18n/utils';
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const isEN = lang === 'en';
+
+// Placeholder values until /api/status (see docs/plans/status-api.md) ships.
+// Markup reserves space so the final JS swap-in is zero-layout-shift.
+const label = {
+  status:    isEN ? 'LANDSRAAD STATUS'  : 'ESTADO DE LANDSRAAD',
+  slo:       isEN ? '30-day availability' : 'Disponibilidad 30 días',
+  nodes:     isEN ? 'Nodes ready'       : 'Nodos activos',
+  apps:      isEN ? 'Apps synced'       : 'Apps sincronizadas',
+  asof:      isEN ? 'As of'             : 'Datos de',
+  readmore:  isEN ? 'See the lab →'     : 'Ver el laboratorio →',
+};
+---
+<section id="status" aria-label={label.status} class="px-6 border-y border-token" style="background-color: var(--color-surface);">
+  <div class="max-w-6xl mx-auto py-5">
+    <div class="flex flex-wrap items-center gap-x-8 gap-y-3 text-sm">
+      <p class="text-[11px] font-mono-token flex items-center gap-2 shrink-0" style="font-family: var(--font-mono); color: var(--color-primary); letter-spacing: 0.12em">
+        <span class="inline-block w-1.5 h-1.5 rounded-full" style="background-color: var(--color-primary); box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-primary) 25%, transparent)"></span>
+        {label.status}
+      </p>
+
+      <dl class="flex flex-wrap items-baseline gap-x-6 gap-y-2 grow" data-status-fields>
+        <div class="flex items-baseline gap-2">
+          <dt class="text-xs" style="color: var(--color-muted-foreground)">{label.slo}</dt>
+          <dd class="font-mono-token font-semibold text-base" style="font-family: var(--font-mono); color: var(--color-foreground)" data-field="availability_30d">—</dd>
+        </div>
+        <div class="flex items-baseline gap-2">
+          <dt class="text-xs" style="color: var(--color-muted-foreground)">{label.nodes}</dt>
+          <dd class="font-mono-token font-semibold text-base" style="font-family: var(--font-mono); color: var(--color-foreground)" data-field="nodes">—</dd>
+        </div>
+        <div class="flex items-baseline gap-2">
+          <dt class="text-xs" style="color: var(--color-muted-foreground)">{label.apps}</dt>
+          <dd class="font-mono-token font-semibold text-base" style="font-family: var(--font-mono); color: var(--color-foreground)" data-field="apps">—</dd>
+        </div>
+      </dl>
+
+      <p class="text-[11px] font-mono-token shrink-0" style="font-family: var(--font-mono); color: var(--color-muted-foreground); letter-spacing: 0.06em">
+        <span>{label.asof}</span> <span data-field="generated_at">—</span>
+      </p>
+      <a href="#platform" class="text-xs shrink-0 transition-colors hover:text-primary" style="color: var(--color-muted-foreground)">
+        {label.readmore}
+      </a>
+    </div>
+  </div>
+</section>
