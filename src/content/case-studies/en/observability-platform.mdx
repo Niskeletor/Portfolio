@@ -25,12 +25,35 @@ metrics:
   - { label: "Clusters run solo", value: "3+3" }
 ---
 
+import Mermaid from '../../../components/Mermaid.astro';
+
 ## Context
 
 At Ozona Tech, as the **sole infrastructure engineer** for the OVERA
 AI/RAG platform — responsible for **3 on-premises Rancher clusters
 plus 3 AKS clusters**, with ArgoCD, Grafana, VictoriaMetrics and ELK
 as the common stack.
+
+<Mermaid
+  title="Metrics ingestion → alert pipeline"
+  code={`flowchart LR
+    APP[Application workloads]
+    VMA[vmagent · scrape]
+    VM[("VictoriaMetrics<br/>storage")]
+    GR[Grafana · dashboards]
+    VMR[vmalert · rules]
+    AM[Alertmanager]
+    TEAMS[Microsoft Teams]
+    APP --> VMA
+    VMA --> VM
+    VM --> GR
+    VM --> VMR
+    VMR --> AM
+    AM --> TEAMS
+    classDef hot fill:#E9A23B,stroke:#1F6E63,color:#11161A;
+    class VM,AM hot;
+`}
+/>
 
 ## Problem
 
