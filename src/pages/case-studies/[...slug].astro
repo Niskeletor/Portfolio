@@ -4,21 +4,17 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 
 export async function getStaticPaths() {
   const all = (await getCollection('case-studies')) || [];
-  const esSlugs = new Set(
-    all.filter(e => e.id.startsWith('es/') && !e.data.draft)
-       .map(e => e.id.replace(/^es\//, ''))
-  );
   const studies = all.filter(e => e.id.startsWith('en/') && !e.data.draft);
   return studies.map(study => {
     const slug = study.id.replace(/^en\//, '');
     return {
       params: { slug },
-      props: { study, altAvailable: esSlugs.has(slug) },
+      props: { study },
     };
   });
 }
 
-const { study, altAvailable } = Astro.props;
+const { study } = Astro.props;
 const { Content } = await render(study);
 const slug = study.id.replace(/^en\//, '');
 ---
@@ -27,7 +23,6 @@ const slug = study.id.replace(/^en\//, '');
   description={study.data.description}
   lang="en"
   altPath={`/es/case-studies/${slug}/`}
-  altAvailable={altAvailable}
 >
   <article class="min-h-screen pt-28 pb-24 px-6">
     <div class="max-w-3xl mx-auto">

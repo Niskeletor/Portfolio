@@ -5,14 +5,13 @@ const { lang } = Astro.props;
 const t = useTranslations(lang);
 const isEN = lang === 'en';
 
-const certs = [
+const obtainedCerts = [
   { name: 'Zabbix Certified Specialist (ZCS)', year: '2026' },
 ];
 
 const inProgress = [
-  'Zabbix Certified Professional (ZCP)',
-  'Certified Kubernetes Administrator (CKA)',
-  'DigiCert Trust Architecture (partner training)',
+  { name: 'Zabbix Certified Professional (ZCP)', eta: isEN ? 'expected 2027' : 'prevista 2027' },
+  { name: 'Certified Kubernetes Administrator (CKA)', eta: isEN ? 'expected 2027' : 'prevista 2027' },
 ];
 
 const education = [
@@ -22,12 +21,12 @@ const education = [
     period: isEN ? 'In progress · expected 2029' : 'En curso · previsto 2029',
   },
   {
-    degree: isEN ? 'HND Multiplatform Application Development' : 'FP superior en Desarrollo de Aplicaciones Multiplataforma',
+    degree: isEN ? 'Higher Technical Diploma (EQF level 5) in Multiplatform Application Development' : 'FP superior en Desarrollo de Aplicaciones Multiplataforma',
     school: 'Universidad Nebrija',
     period: '2024',
   },
   {
-    degree: isEN ? 'HND Telecommunications & IT Systems' : 'FP superior en Sistemas de Telecomunicaciones e Informáticos',
+    degree: isEN ? 'Higher Technical Diploma (EQF level 5) in Telecommunications & IT Systems' : 'FP superior en Sistemas de Telecomunicaciones e Informáticos',
     school: 'IES Xunqueira II',
     period: '2005',
   },
@@ -41,10 +40,10 @@ const education = [
     <div class="grid md:grid-cols-2 gap-6">
       <div class="card p-6">
         <h3 class="text-sm font-semibold uppercase tracking-wider mb-4" style="color: var(--color-muted-foreground); letter-spacing: 0.08em">
-          {isEN ? 'Certifications' : 'Certificaciones'}
+          {isEN ? 'Certifications — Obtained' : 'Certificaciones — Obtenidas'}
         </h3>
         <ul class="space-y-3">
-          {certs.map(c => (
+          {obtainedCerts.map(c => (
             <li class="flex items-baseline justify-between gap-4 text-sm">
               <span style="color: var(--color-foreground)">{c.name}</span>
               <span class="font-mono-token text-xs text-muted" style="font-family: var(--font-mono)">{c.year}</span>
@@ -53,11 +52,16 @@ const education = [
         </ul>
         {inProgress.length > 0 && (
           <div class="mt-5 pt-5 border-t border-token">
-            <p class="text-xs uppercase tracking-wider mb-2" style="color: var(--color-muted-foreground); letter-spacing: 0.08em">
+            <p class="text-xs uppercase tracking-wider mb-3" style="color: var(--color-muted-foreground); letter-spacing: 0.08em">
               {isEN ? 'In progress' : 'En curso'}
             </p>
-            <ul class="space-y-1.5 text-sm" style="color: var(--color-foreground)">
-              {inProgress.map(c => <li>› {c}</li>)}
+            <ul class="space-y-2 text-sm">
+              {inProgress.map(c => (
+                <li class="flex items-baseline justify-between gap-4">
+                  <span style="color: var(--color-foreground)">{c.name}</span>
+                  <span class="font-mono-token text-xs text-muted" style="font-family: var(--font-mono)">{c.eta}</span>
+                </li>
+              ))}
             </ul>
           </div>
         )}

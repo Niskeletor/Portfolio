@@ -56,7 +56,7 @@ Under Git since mid-2025.
 ## Architecture
 
 <Mermaid
-  title="Landsraad — top-level architecture (owner refines labels on the next pass)"
+  title="Landsraad — top-level architecture"
   code={`flowchart TB
     subgraph Edge["Edge / Public access"]
       CF[Cloudflare Tunnel]
@@ -379,7 +379,8 @@ fix.
 - **6-node** K3s cluster with a **3-member etcd** control plane (quorum of 2).
 - **~13 TB** of data on the NAS (media libraries, user files, backups).
 - **25** hosts with metrics, **21** synthetic probes, **12** alert
-  rules — *metrics debt: 0*.
+  rules — *metrics debt: 0*. (1 host of the 26 is a standalone Compose
+  box outside the main metric inventory, self-monitored.)
 - **270+ commits** across 5 infrastructure repositories since mid-2025,
   plus **~15** design documents and real-incident postmortems published.{/* TODO: split postmortems vs design docs — owner to fill X postmortems + Y design docs */}
 - DNS latency fix: **~3 s → ~4 ms** per lookup across the fleet.
