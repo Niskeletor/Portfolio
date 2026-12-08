@@ -33,3 +33,4 @@ cv/.fonts/
 .env
 .env.*
 !.env.example
+design-export/
