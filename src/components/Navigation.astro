@@ -15,10 +15,10 @@ const anchor = (id: string) => (isHome ? `#${id}` : `${homeHref}#${id}`);
 
 const navLinks = [
   { key: 'nav.about', href: anchor('about') },
+  { key: 'nav.projects', href: anchor('projects') },
+  { key: 'nav.services', href: anchor('services') },
   { key: 'nav.stack', href: anchor('stack') },
   { key: 'nav.experience', href: anchor('experience') },
-  { key: 'nav.platform', href: anchor('platform') },
-  { key: 'nav.projects', href: anchor('projects') },
   { key: 'nav.contact', href: anchor('contact') },
 ] as const;
 

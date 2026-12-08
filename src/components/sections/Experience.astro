@@ -91,6 +91,14 @@ const experiences = [
       : 'Soporte bilingüe ES/EN para telecomunicaciones.',
   },
 ];
+
+const mainExperiences = experiences.slice(0, 5);
+const earlierExperiences = experiences.slice(5);
+const earlierSummary = isEN
+  ? 'Earlier experience (field tech & telecom support, 2012–2020)'
+  : 'Experiencia anterior (técnico de campo y soporte telco, 2012–2020)';
+
+const renderEntry = (exp: any) => ({ period: localizePeriod(exp.period), title: exp.title, company: exp.company, bullets: exp.bullets, summary: exp.summary });
 ---
 <section id="experience" class="py-20 md:py-28 px-6 bg-surface">
   <div class="max-w-4xl mx-auto">
@@ -98,7 +106,7 @@ const experiences = [
       {t('experience.title')} <span class="text-primary">{t('experience.subtitle')}</span>
     </h2>
     <ol class="relative border-l border-token ml-3">
-      {experiences.map((exp: any) => (
+      {mainExperiences.map((exp: any) => (
         <li class="relative pl-6 pb-8">
           <span class="absolute -left-[5px] top-2 w-[9px] h-[9px] rounded-full" style="background-color: var(--color-primary)"></span>
           <p class="text-xs font-mono-token mb-1" style="font-family: var(--font-mono); color: var(--color-primary)">{localizePeriod(exp.period)}</p>
@@ -114,5 +122,24 @@ const experiences = [
         </li>
       ))}
     </ol>
+    {earlierExperiences.length > 0 && (
+      <details class="mt-2 ml-3 group">
+        <summary class="cursor-pointer text-sm font-mono-token py-2 list-none select-none inline-flex items-center gap-2" style="font-family: var(--font-mono); color: var(--color-muted-foreground)">
+          <svg class="transition-transform group-open:rotate-90" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+          {earlierSummary}
+        </summary>
+        <ol class="relative border-l border-token mt-3">
+          {earlierExperiences.map((exp: any) => (
+            <li class="relative pl-6 pb-6">
+              <span class="absolute -left-[5px] top-2 w-[9px] h-[9px] rounded-full" style="background-color: var(--color-muted-foreground); opacity: 0.5"></span>
+              <p class="text-xs font-mono-token mb-1" style="font-family: var(--font-mono); color: var(--color-muted-foreground)">{localizePeriod(exp.period)}</p>
+              <h3 class="text-sm font-semibold" style="color: var(--color-foreground)">{exp.title}</h3>
+              <p class="text-sm mb-1" style="color: var(--color-muted-foreground)">{exp.company}</p>
+              <p class="text-sm leading-relaxed" style="color: var(--color-foreground)">{exp.summary}</p>
+            </li>
+          ))}
+        </ol>
+      </details>
+    )}
   </div>
 </section>
