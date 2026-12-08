@@ -4,7 +4,7 @@ description: "A multi-node homelab run as production: Git-versioned, observable,
 oneLiner: "Where I rehearse the patterns I bring to work — and prove them before I propose them."
 impact: "~105 GB RAM across 4 hypervisors · 6-node K3s with 3-member etcd (quorum of 2) · 270+ commits + ~15 design docs & postmortems since mid-2025"
 pubDate: 2026-12-04
-order: 10
+order: 40
 stack:
   - "Proxmox VE 9.x"
   - "K3s v1.34"
@@ -193,16 +193,16 @@ Under Git since mid-2025.
     DEV[Commit to Git]
     ARGO["ArgoCD<br/>detects drift"]
     GATE{{Manual sync gate}}
-    KUBE[kubectl apply]
+    RECON["ArgoCD reconciles<br/>(apply + diff loop)"]
     POD["Pod rollout<br/>(healthz)"]
     SHIFT[Traffic shift]
     DEV --> ARGO
     ARGO --> GATE
-    GATE --> KUBE
-    KUBE --> POD
+    GATE --> RECON
+    RECON --> POD
     POD --> SHIFT
     classDef hot fill:#E9A23B,stroke:#1F6E63,color:#11161A;
-    class GATE hot;
+    class GATE,RECON hot;
 `}
 />
 
@@ -249,15 +249,14 @@ Automation:
     SRC[Hosts · K3s · services]
     PROM[Prometheus]
     VM[("VictoriaMetrics<br/>long-term storage")]
-    LOKI[Loki]
+    BB["Blackbox<br/>21 probes"]
     GRAF[Grafana · dashboards]
     AM[Alertmanager]
     NTFY[ntfy / Telegram bot]
     SRC --> PROM
-    SRC --> LOKI
+    BB --> PROM
     PROM --> VM
     VM --> GRAF
-    LOKI --> GRAF
     VM --> AM
     AM --> NTFY
     classDef hot fill:#E9A23B,stroke:#1F6E63,color:#11161A;

@@ -1,7 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <rect width="32" height="32" rx="6" fill="#11161A"/>
-  <text x="50%" y="58%" dominant-baseline="middle" text-anchor="middle"
-    font-family="'IBM Plex Mono', ui-monospace, Menlo, monospace"
-    font-size="18" font-weight="600" fill="#5CB6A7">n</text>
-  <circle cx="25" cy="23" r="1.6" fill="#E9A23B"/>
+  <!-- stylised "N" built from two uprights + diagonal -->
+  <g fill="none" stroke="#5CB6A7" stroke-width="2.4" stroke-linecap="round">
+    <line x1="8"  y1="7"  x2="8"  y2="22"/>
+    <line x1="21" y1="7"  x2="21" y2="22"/>
+    <line x1="8"  y1="7"  x2="21" y2="22"/>
+  </g>
+  <!-- downward arrow (amber) landing under the right upright -->
+  <g fill="none" stroke="#E9A23B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="21" y1="22" x2="21" y2="27"/>
+    <polyline points="18.5,24.5 21,27 23.5,24.5"/>
+  </g>
 </svg>

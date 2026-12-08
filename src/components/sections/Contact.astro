@@ -7,7 +7,8 @@ const isEN = lang === 'en';
 ---
 <section id="contact" class="py-20 md:py-28 px-6 bg-surface">
   <div class="max-w-3xl mx-auto">
-    <h2 class="text-3xl md:text-4xl font-semibold tracking-tight mb-4">
+    <p class="text-xs font-mono-token mb-3" style="font-family: var(--font-mono); color: var(--color-primary); letter-spacing: 0.12em">{t('kicker.contact')}</p>
+    <h2 class="text-3xl md:text-4xl font-semibold tracking-tight mb-4" style="font-family: var(--font-display, var(--font-sans));">
       {t('contact.title')} <span class="text-primary">{t('contact.subtitle')}</span>
     </h2>
     <p class="mb-2 text-base" style="color: var(--color-foreground)">{t('contact.availability')}</p>
