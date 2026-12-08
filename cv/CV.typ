@@ -54,7 +54,7 @@
 
 = Profile
 
-Systems Administrator and DevOps Engineer with #m[over 9 years] in corporate IT environments, the last 6 focused on Linux systems administration, container platforms and observability. I operate Kubernetes clusters managed with *Rancher*, K3s and AKS, automate infrastructure with Ansible, Terraform, Python and Bash, and design monitoring stacks on Zabbix, Prometheus, VictoriaMetrics and Grafana. Daily practitioner of *MCP (Model Context Protocol) servers* and *AI agent orchestration* through Claude Code --- integrating agents with Atlassian, Git, search providers and web automation under per-directory isolation and permission governance to prevent cross-client data leakage. Proven experience in demanding production environments, both on-premise and hybrid (Azure, AWS), and in operating large distributed fleets of Linux devices.
+Systems Administrator and DevOps Engineer with #m[over 6 years] in corporate IT environments, the last 4 focused on Linux systems administration, container platforms and observability. I operate Kubernetes clusters managed with *Rancher*, K3s and AKS, automate infrastructure with Ansible, Terraform, Python and Bash, and design monitoring stacks on Zabbix, Prometheus, VictoriaMetrics and Grafana. Daily practitioner of *MCP (Model Context Protocol) servers* and *AI agent orchestration* through Claude Code --- integrating agents with Atlassian, Git, search providers and web automation under per-directory isolation and permission governance to prevent cross-client data leakage. Proven experience in demanding production environments, both on-premise and hybrid (Azure, AWS), and in operating large distributed fleets of Linux devices.
 
 Spanish national (EU citizen). English at B1 level and actively improving (Official Language School). Open source enthusiast with a permanent homelab where I practise platform operations under realistic conditions.
 
@@ -139,6 +139,7 @@ A permanent, Git-versioned lab where I practise platform operations under realis
 - *Microsoft Certified: Azure Fundamentals (AZ-900):* Microsoft --- 2024
 - *PCEP --- Certified Entry-Level Python Programmer:* OpenEDG Python Institute --- 2023
 - *Linux Essentials:* Cisco Networking Academy --- 2023
+
 - #text(fill: accent)[*In progress:*] Zabbix Certified Professional (ZCP), CompTIA Network+, CKA (Certified Kubernetes Administrator)
 
 = Education
