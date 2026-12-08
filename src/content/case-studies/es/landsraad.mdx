@@ -39,7 +39,6 @@ metrics:
 ---
 
 import Mermaid from '../../../components/Mermaid.astro';
-import Figure from '../../../components/Figure.astro';
 
 > *Corro esto en casa porque producción no debería ser la primera vez que depuro algo.*
 
@@ -191,7 +190,24 @@ ensayo antes aquí. Bajo Git desde mediados de 2025.
 
 ## GitOps e IaC
 
-<Figure src="/todo/landsraad-argocd.png" alt="Vista de aplicaciones de ArgoCD — estado de sincronización, revisión" caption="Vista app-of-apps en ArgoCD — nombres de aplicación y hashes de revisión redactados." />
+<Mermaid
+  title="Flujo de despliegue GitOps — ArgoCD con puertas manuales"
+  code={`flowchart LR
+    DEV[Commit a Git]
+    ARGO["ArgoCD<br/>detecta deriva"]
+    GATE{{Sync manual}}
+    KUBE[kubectl apply]
+    POD["Rollout del pod<br/>(healthz)"]
+    SHIFT[Traspaso de tráfico]
+    DEV --> ARGO
+    ARGO --> GATE
+    GATE --> KUBE
+    KUBE --> POD
+    POD --> SHIFT
+    classDef hot fill:#E9A23B,stroke:#1F6E63,color:#11161A;
+    class GATE hot;
+`}
+/>
 
 Repositorios (Gitea autoalojado):
 
@@ -235,7 +251,27 @@ Automatización:
 
 ## Observabilidad
 
-<Figure src="/todo/landsraad-grafana-overview.png" alt="Grafana overview — hosts de Landsraad, clúster K3s, frescura de copias" caption="Panel Grafana overview — nombres de host y cualquier identificador de cliente enmascarados." />
+<Mermaid
+  title="Stack de observabilidad de Landsraad — todo autoalojado"
+  code={`flowchart LR
+    SRC[Hosts · K3s · servicios]
+    PROM[Prometheus]
+    VM[("VictoriaMetrics<br/>almacenamiento")]
+    LOKI[Loki]
+    GRAF[Grafana · paneles]
+    AM[Alertmanager]
+    NTFY[ntfy / bot Telegram]
+    SRC --> PROM
+    SRC --> LOKI
+    PROM --> VM
+    VM --> GRAF
+    LOKI --> GRAF
+    VM --> AM
+    AM --> NTFY
+    classDef hot fill:#E9A23B,stroke:#1F6E63,color:#11161A;
+    class VM,AM hot;
+`}
+/>
 
 Construida por fases, apostando por **estándares abiertos (PromQL,
 OTLP, SLOs)** más que por herramientas concretas:
@@ -306,7 +342,45 @@ OTLP, SLOs)** más que por herramientas concretas:
 
 ## Prácticas de fiabilidad
 
-<Figure src="/todo/landsraad-postmortem.png" alt="Fragmento de postmortem — cronología y acciones" caption="Una entrada de postmortem — cronología + acciones; hosts y fechas sensibles redactadas." />
+<p class="text-xs mb-3" style="color: var(--color-muted-foreground)">
+  Formato ilustrativo de postmortem usado en incidentes de Landsraad.
+</p>
+
+<article class="card p-5 my-6" style="border-left: 3px solid var(--color-accent)">
+  <header class="flex flex-wrap gap-x-6 gap-y-1 text-xs font-mono-token mb-4 pb-3" style="font-family: var(--font-mono); color: var(--color-muted-foreground); border-bottom: 1px solid var(--color-border)">
+    <span><strong style="color: var(--color-foreground)">Incidente:</strong> INC-2026-07</span>
+    <span><strong style="color: var(--color-foreground)">Fecha:</strong> 2026-10-14</span>
+    <span><strong style="color: var(--color-foreground)">Duración:</strong> 12 min</span>
+    <span><strong style="color: var(--color-foreground)">Severidad:</strong> SEV-3</span>
+  </header>
+
+  <h4 class="text-sm font-semibold uppercase tracking-wider mb-2" style="color: var(--color-muted-foreground); letter-spacing: 0.08em">Cronología</h4>
+  <dl class="font-mono-token text-sm mb-4" style="font-family: var(--font-mono)">
+    <div class="grid grid-cols-[4rem_1fr] gap-x-3 py-0.5"><dt style="color: var(--color-accent)">T+0</dt><dd>Primera alerta Prometheus (backoff de pod K3s)</dd></div>
+    <div class="grid grid-cols-[4rem_1fr] gap-x-3 py-0.5"><dt style="color: var(--color-accent)">T+2m</dt><dd>Guardia confirma el aviso (push por ntfy)</dd></div>
+    <div class="grid grid-cols-[4rem_1fr] gap-x-3 py-0.5"><dt style="color: var(--color-accent)">T+7m</dt><dd>Rollback aplicado (revisión Helm anterior)</dd></div>
+    <div class="grid grid-cols-[4rem_1fr] gap-x-3 py-0.5"><dt style="color: var(--color-accent)">T+12m</dt><dd>Servicio restaurado; sondas en verde</dd></div>
+  </dl>
+
+  <h4 class="text-sm font-semibold uppercase tracking-wider mb-2" style="color: var(--color-muted-foreground); letter-spacing: 0.08em">Impacto</h4>
+  <p class="text-sm mb-4">~6 usuarios afectados · ~12 min degradados en un servicio público (el camino alternativo no se vio afectado).</p>
+
+  <h4 class="text-sm font-semibold uppercase tracking-wider mb-2" style="color: var(--color-muted-foreground); letter-spacing: 0.08em">Causa raíz</h4>
+  <p class="text-sm mb-4">Agotamiento del pool de nodos tras deriva en la configuración del cluster autoscaler: un override en values de Helm redujo el tamaño máximo por debajo de la carga, y el siguiente rollout empujó la planificación al límite.</p>
+
+  <h4 class="text-sm font-semibold uppercase tracking-wider mb-2" style="color: var(--color-muted-foreground); letter-spacing: 0.08em">Lecciones</h4>
+  <ul class="text-sm list-disc pl-5 mb-4 space-y-1">
+    <li>Los límites del autoscaler deben vivir en un <em>values-base.yaml</em> que los overrides solo puedan subir, nunca bajar.</li>
+    <li>Los rollouts deben fallar rápido ante presión de scheduling, no degradarse en silencio.</li>
+  </ul>
+
+  <h4 class="text-sm font-semibold uppercase tracking-wider mb-2" style="color: var(--color-muted-foreground); letter-spacing: 0.08em">Acciones</h4>
+  <ul class="text-sm font-mono-token space-y-1" style="font-family: var(--font-mono)">
+    <li>Validación por esquema de los límites del autoscaler · <em>responsable: yo</em> · 2026-10-21 · <span style="color: var(--color-primary)">hecho</span></li>
+    <li>Alerta por presión de scheduling &gt; 2 min · <em>responsable: yo</em> · 2026-10-28 · <span style="color: var(--color-primary)">hecho</span></li>
+    <li>Documentar guardarraíles del autoscaler en runbook · <em>responsable: yo</em> · 2026-11-04 · <span style="color: var(--color-accent)">en curso</span></li>
+  </ul>
+</article>
 
 ### Copias de seguridad
 

@@ -29,6 +29,8 @@ const uid = `mermaid-${Math.random().toString(36).slice(2, 9)}`;
     const surface = root.getPropertyValue('--color-surface').trim() || '#171C21';
     const fg = root.getPropertyValue('--color-foreground').trim() || '#E2E8E6';
     const muted = root.getPropertyValue('--color-muted-foreground').trim() || '#9BA6AB';
+    const accent = root.getPropertyValue('--color-accent').trim() || '#E9A23B';
+    const moss = '#8FAE6E';
     mermaid.initialize({
       startOnLoad: false,
       securityLevel: 'strict',
@@ -40,16 +42,22 @@ const uid = `mermaid-${Math.random().toString(36).slice(2, 9)}`;
         primaryTextColor: fg,
         primaryBorderColor: primary,
         secondaryColor: surface,
-        tertiaryColor: surface,
+        secondaryBorderColor: primary,
+        secondaryTextColor: fg,
+        tertiaryColor: moss,
+        tertiaryBorderColor: moss,
+        tertiaryTextColor: fg,
         lineColor: primary,
         textColor: fg,
-        edgeLabelBackground: bg,
+        edgeLabelBackground: 'transparent',
         clusterBkg: 'transparent',
         clusterBorder: muted,
         titleColor: fg,
+        nodeBorder: primary,
       },
       flowchart: { htmlLabels: true, curve: 'basis' },
     });
+    (globalThis as any).__mermaidAccent = accent;
     nodes.forEach((n) => { n.removeAttribute('data-processed'); });
     await mermaid.run({ nodes: Array.from(nodes) as HTMLElement[] });
   }
