@@ -24,9 +24,9 @@ const buildDate = new Date().toISOString().slice(0, 10);
   <div class="max-w-6xl mx-auto mt-6 pt-6 border-t border-token text-xs text-muted flex flex-wrap gap-2 justify-between">
     <p>© {year} Pablo Alejandro Nistal del Río</p>
     <p>
-      Built with <a href="https://astro.build" target="_blank" rel="noopener" class="hover:text-primary">Astro</a>
-      · Self-hosted fonts (IBM Plex, OFL)
-      · No trackers
+      {t('footer.builtwith')} <a href="https://astro.build" target="_blank" rel="noopener" class="hover:text-primary">Astro</a>
+      · {t('footer.fonts')}
+      · {t('footer.notrackers')}
     </p>
   </div>
 </footer>

@@ -2,7 +2,7 @@
 import '../styles/global.css';
 import Navigation from '../components/Navigation.astro';
 import Footer from '../components/Footer.astro';
-import { getLangFromUrl } from '../i18n/utils';
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
 
 interface Props {
   title?: string;
@@ -31,6 +31,7 @@ const altUrl = new URL(altPath ?? altFallback, siteUrl).toString();
 const enUrl = lang === 'en' ? canonical : altUrl;
 const esUrl = lang === 'es' ? canonical : altUrl;
 const emitHreflang = altAvailable;
+const t = useTranslations(lang);
 
 const personJsonLd = {
   '@context': 'https://schema.org',
@@ -110,7 +111,7 @@ const personJsonLd = {
   </head>
   <body>
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:px-3 focus:py-2 focus:rounded focus:bg-surface focus:text-foreground">
-      Skip to content
+      {t('a11y.skip')}
     </a>
     <Navigation lang={lang} altPath={altPath} altAvailable={altAvailable} />
     <main id="main">

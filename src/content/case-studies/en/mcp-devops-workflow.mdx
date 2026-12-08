@@ -54,7 +54,9 @@ The three failure modes that matter:
   client / product lives in its own workspace, with its own MCP
   server set, its own permission profile, and its own memory file.
   Cross-client data leakage is **structurally prevented, not politely
-  requested**.
+  requested**. This is an operational boundary (CLAUDE.md scoping +
+  permission profiles + secret filtering on reads), not a kernel-level
+  sandbox. High-impact actions require human review.
 - An **MCP integration layer** wiring Claude Code into real operations
   tooling: Atlassian (Jira / Confluence), Git, Context7 (library
   docs), Perplexity (research), Puppeteer (web automation),

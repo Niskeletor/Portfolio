@@ -56,7 +56,7 @@ ensayo antes aquí. Bajo Git desde mediados de 2025.
 ## Arquitectura
 
 <Mermaid
-  title="Landsraad — arquitectura general (el dueño refina las etiquetas en la siguiente pasada)"
+  title="Landsraad — arquitectura de alto nivel"
   code={`flowchart TB
     subgraph Edge["Edge / Acceso público"]
       CF[Cloudflare Tunnel]
@@ -401,7 +401,8 @@ regla, una sonda o un playbook, no solo en un arreglo.
 - **~13 TB** de datos en el NAS (bibliotecas multimedia, ficheros de
   usuarios, copias).
 - **25** hosts con métricas, **21** sondas sintéticas, **12** reglas
-  de alerta: *deuda de métricas: 0*.
+  de alerta: *deuda de métricas: 0*. (1 host de los 26 es un Compose
+  aislado fuera del inventario principal, automonitorizado.)
 - **Más de 270 commits** en 5 repositorios de infraestructura desde
   mediados de 2025, más **~15** documentos de diseño y postmortems de
   incidentes reales publicados.{/* TODO: separar postmortems vs documentos de diseño — pendiente de X postmortems + Y diseños */}
