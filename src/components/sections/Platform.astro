@@ -56,16 +56,8 @@ const observed = [
 ---
 <section id="platform" aria-label="Landsraad" style="background-color: var(--color-background);">
   <div class="mx-auto px-6 section-rhythm" style="max-width: 1200px;">
-    <div class="flex items-center gap-3">
-      <span class="kicker">{t('kicker.platform')}</span>
-      <span aria-hidden="true" class="flex-1 h-px" style="background-color: var(--color-border);"></span>
-    </div>
-    <h2 class="mt-4 font-semibold tracking-tight" style="font-size: clamp(32px, 4vw, 40px); line-height: 1.12; letter-spacing: -0.025em; color: var(--color-foreground);">
-      {t('platform.title')}
-    </h2>
-    <p class="mt-3 max-w-xl" style="font-size: 17px; line-height: 1.6; color: var(--color-muted-foreground);">
-      {t('platform.intro')}
-    </p>
+    <h2 class="section-title">{t('platform.title')}</h2>
+    <p class="section-intro">{t('platform.intro')}</p>
 
     <!-- GitOps 3-step strip -->
     <div class="mt-6" style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 4px;">
