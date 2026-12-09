@@ -1,514 +1,489 @@
 ---
 title: "Landsraad — infraestructura homelab autogestionada"
-description: "Un homelab multinodo operado como si fuera producción: versionado, observable, documentado con postmortems y con servicios reales para usuarios reales."
-oneLiner: "Donde ensayo los patrones que llevo al trabajo — y los pruebo antes de proponerlos."
-impact: "~105 GB de RAM en 4 hipervisores · K3s de 6 nodos con etcd de 3 miembros (quórum de 2) · 270+ commits + ~15 docs de diseño y postmortems desde mediados de 2025"
-pubDate: 2026-12-04
+description: "Un laboratorio Proxmox de 4+1 nodos operado como producción: K3s de 6 nodos, 9 hosts Docker, DNS HA sin estado, observabilidad sobre VictoriaMetrics, GitOps con ArgoCD. Honesto sobre dónde está el riesgo."
+oneLiner: "Operado como producción. Honesto sobre dónde está el riesgo."
+impact: "6 nodos K3s · quorum etcd de 2 (de 3) · 25 hosts monitorizados · 26 gestionados con Ansible · 21 sondas blackbox · 13 reglas de alertado"
+pubDate: 2026-12-09
 order: 40
 stack:
   - "Proxmox VE 9.x"
   - "K3s v1.34"
   - "TrueNAS (ZFS)"
-  - "Traefik"
-  - "Cloudflare Tunnels"
-  - "WireGuard / Netbird"
+  - "Traefik v3"
+  - "Cloudflare Tunnel"
+  - "Netbird (WireGuard self-hosted)"
   - "Tailscale"
   - "Ansible"
   - "ArgoCD"
   - "Helm"
   - "OpenTofu"
   - "VictoriaMetrics"
+  - "vmagent · vmalert"
   - "Grafana"
   - "Alertmanager"
   - "Blackbox exporter"
   - "ntfy"
+  - "Sealed Secrets"
+  - "cert-manager (CA privada)"
   - "HashiCorp Vault"
   - "Teleport"
-  - "Sealed Secrets"
   - "CrowdSec"
-  - "Authentik"
-  - "Authelia"
   - "Gitea"
   - "n8n"
 tags: ["homelab", "platform-engineering", "observabilidad", "gitops", "alta-disponibilidad"]
 metrics:
-  - { label: "Hipervisores (+GPU)", value: "4+1" }
-  - { label: "RAM total",           value: "~105 GB" }
-  - { label: "K3s / etcd",          value: "6 / 3" }
-  - { label: "Commits desde 2025",  value: "270+" }
+  - { label: "Nodos K3s",            value: "6" }
+  - { label: "Quorum etcd",          value: "2 de 3" }
+  - { label: "Hosts monitorizados",  value: "25" }
+  - { label: "Gestionados Ansible",  value: "26" }
+  - { label: "Sondas blackbox",      value: "21" }
+  - { label: "Reglas de alertado",   value: "13" }
 ---
 
 import Mermaid from '../../../components/Mermaid.astro';
 
-> *Corro esto en casa porque producción no debería ser la primera vez que depuro algo.*
-
-<figure aria-label="FIG 01 — Topología del sistema Landsraad (simplificada)" className="not-prose my-8" style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: '4px', padding: '20px', maxWidth: '520px' }}>
-  <figcaption className="font-mono-token" style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--color-muted-foreground)', marginBottom: '14px' }}>FIG 01 / TOPOLOGÍA DEL SISTEMA</figcaption>
-  <svg viewBox="0 0 420 300" width="100%" role="img" aria-hidden="true" style={{ display: 'block', fontFamily: 'var(--font-mono)' }}>
-    <g fill="none" stroke="var(--color-border-strong)" stroke-width="1"><path d="M210 44 L90 100" /><path d="M210 44 L210 100" /><path d="M210 44 L330 100" /><path d="M90 134 L210 200" /><path d="M210 134 L210 200" /><path d="M330 134 L210 200" /></g>
-    <g fill="var(--color-surface)" stroke="#5CB6A7" stroke-width="1.5"><rect x="150" y="14" width="120" height="30" rx="2" /><rect x="38" y="104" width="104" height="30" rx="2" /><rect x="158" y="104" width="104" height="30" rx="2" /><rect x="278" y="104" width="104" height="30" rx="2" /></g>
-    <rect x="120" y="200" width="180" height="36" rx="2" fill="var(--color-surface)" stroke="var(--color-accent)" stroke-width="1.5" />
-    <g text-anchor="middle" style={{ fontSize: '11px', fill: 'var(--color-foreground)' }}><text x="210" y="33">git + argo cd</text><text x="90" y="123">node 01</text><text x="210" y="123">node 02</text><text x="330" y="123">node 03</text><text x="210" y="223"><tspan fill="var(--color-accent)">★</tspan> observabilidad</text></g>
-    <g style={{ fontSize: '10px', letterSpacing: '0.12em', fill: 'var(--color-muted-foreground)' }}><text x="0" y="30">GIT · IaC</text><text x="0" y="120">NODES</text><text x="0" y="220">OBSERVED</text><text x="0" y="276">TLM</text><text x="210" y="276" text-anchor="middle">slo 30d · ≈99.9 % · 6/6 · 12/12</text></g>
-  </svg>
-</figure>
+> *Corro esto en casa porque producción no debería ser la primera vez que lo depuro.*
 
 ## Resumen
 
-Landsraad es un homelab multinodo que opero como si fuera producción:
-versionado, observable, documentado con postmortems y con servicios
-reales para usuarios reales, entre ellos una asociación sin ánimo de
-lucro y familiares en el extranjero. Es mi laboratorio de *platform
-engineering*: cada patrón que llevo al trabajo (GitOps, observabilidad
-primero, alta disponibilidad en lo crítico, gestión de cambios) lo
-ensayo antes aquí. Bajo Git desde mediados de 2025.
+Landsraad es un laboratorio Proxmox de **4+1 nodos** que opero como si
+fuera producción. Corre **6 nodos K3s** con **quorum etcd de 2 de 3**,
+**9 hosts Docker** (Compose, versionados en `landsraad-docker`), DNS en
+alta disponibilidad con **tres resolvers Blocky sin estado**, y una pila
+de observabilidad construida sobre **VictoriaMetrics** — no Prometheus,
+no Telegram. El clúster está concentrado deliberadamente en un
+hipervisor; ese es el punto único de fallo principal, y es la siguiente
+inversión del roadmap.
 
-## Arquitectura
+También es el sustrato del flujo de trabajo MCP / agentes IA que opero
+contra mi propia infraestructura, documentado en su propio
+[caso de estudio](/es/case-studies/mcp-devops-workflow/).
+
+<aside class="card p-5 my-6" style="border-left: 3px solid var(--color-primary)">
+  <h3 class="text-sm font-semibold uppercase tracking-wider mb-2" style="color: var(--color-muted-foreground); letter-spacing: 0.08em">Dónde encaja Rancher</h3>
+  <p class="text-sm mb-0">Landsraad empezó con <strong>Rancher</strong> como capa de gestión visual mientras yo aprendía Kubernetes. Hoy el clúster es <strong>K3s</strong>, la distribución ligera de Rancher Labs, gobernado por <strong>Git y ArgoCD en lugar de una consola</strong>. Rancher como producto lo opero a escala en el trabajo: en <strong>Ozona Tech</strong> fui el único ingeniero de infraestructura en tres clústeres Rancher on-prem más tres AKS, sosteniendo la plataforma OVERA (IA/RAG) al 99,9 % de disponibilidad.</p>
+</aside>
+
+## Por qué lo monto
+
+Dos razones, en este orden:
+
+1. **Producción no debería ser la primera vez que lo depuro.** Cada
+   patrón que llevo al trabajo — GitOps, observabilidad primero, HA en
+   lo que importa, gestión del cambio, postmortems — se ensaya aquí
+   primero. Cuando Teleport, VictoriaMetrics o Netbird tuvieron que
+   proponerse en cliente, ya los había levantado en casa y sabía por
+   dónde fallan.
+2. **Es el sustrato del flujo con MCP / IA.** El homelab es donde
+   Claude Code toca infraestructura real a través de servidores MCP
+   que construí, y donde el coste de un error lo pago yo, no un cliente.
+
+El laboratorio también aloja servicios reales — una asociación sin
+ánimo de lucro, familia en el extranjero — así que la disciplina
+operativa tiene que aguantar a usuarios reales, no solo a mi paciencia.
+
+## Topología — y la concentración en Orion
 
 <Mermaid
-  title="Landsraad — arquitectura de alto nivel"
-  code={`%%{init: {'theme':'base','themeVariables':{'primaryColor':'#5CB6A7','primaryBorderColor':'#1F6E63','primaryTextColor':'#11161A','lineColor':'#A7B7B9','tertiaryColor':'#8FAE6E','fontFamily':'IBM Plex Sans, system-ui, sans-serif'}}}%%
+  title="Topología de Landsraad — 4+1 hipervisores Proxmox"
+  code={`%%{init: {'theme':'base','themeVariables':{'primaryColor':'#5CB6A7','primaryBorderColor':'#1F6E63','primaryTextColor':'#11161A','lineColor':'#A7B7B9','fontFamily':'IBM Plex Sans, system-ui, sans-serif'}}}%%
 flowchart TB
-    subgraph Edge["Edge / Acceso público"]
-      CF[Cloudflare Tunnel]
-      ISP1[ISP #1 primario]
-      ISP2[ISP #2 secundario]
+    subgraph EDGE["Entrada pública"]
+      ISP1["ISP #1 · principal"]
+      ISP2["ISP #2 · DDNS (DIGI)"]
+      CF["Cloudflare Tunnel + Access"]
+      REMOTE["Sitio remoto · Pi 4<br/>Traefik + Netbird (WireGuard)"]
     end
-    subgraph HV["Hipervisores Proxmox (4+1)"]
-      P1[pve-01]
-      P2[pve-02]
-      P3[pve-03]
-      P4[pve-04]
-      PGPU[pve-gpu]
+    subgraph HV["Proxmox VE 9 · 4+1 hipervisores (sin clúster)"]
+      direction LR
+      P1["pve-01 · 62 GB<br/>NAS + 5 de 6 K3s + servicios"]
+      P2["pve-02 · 15,5 GB<br/>Traefik de borde + Docker + copia"]
+      P3["pve-03 · 12 GB<br/>Docker media"]
+      P4["pve-04 · N100 QuickSync<br/>LXC Jellyfin"]
+      PG["pve-gpu · RTX 5060 Ti<br/>⏸ en reposo desde ~mayo 2026"]
     end
-    subgraph K3s["Clúster K3s v1.34"]
-      CP1["control-plane 1<br/>etcd"]
-      CP2["control-plane 2<br/>etcd"]
-      CP3["control-plane 3<br/>etcd"]
-      W1[workers · apps]
-      W2[workers · media]
-      W3[workers · monitoring]
+    subgraph K3S["K3s v1.34 · 6 nodos · etcd ×3"]
+      CP12["control-plane 1 + 2<br/>(en pve-01)"]
+      CP3["control-plane 3<br/>(en pve-02)"]
+      W["workers: apps · media · monitoring<br/>(los 3 en pve-01)"]
     end
-    subgraph Data["Almacenamiento y copias"]
-      NAS[("NAS<br/>~13 TB ZFS")]
-      RST[restic + SFTP]
+    subgraph DNS["DNS HA · Blocky ×3 (LXC, sin VIP)"]
+      D1["resolver 1 · pve-01"]
+      D2["resolver 2 · pve-02"]
+      D3["resolver 3 · pve-03"]
     end
-    subgraph Obs["Observabilidad"]
-      VM[VictoriaMetrics]
-      GR[Grafana]
-      AM[Alertmanager]
-      BB["Blackbox<br/>21 sondas"]
-      NT[ntfy]
+    subgraph STO["Almacenamiento y copias"]
+      NAS["TrueNAS (VM en pve-01)<br/>ZFS · NFS · CSI"]
+      BK["OpenMediaVault (VM en pve-02)<br/>destino restic independiente"]
     end
-    subgraph DNS["DNS en HA (3× stateless)"]
-      D1[resolvedor 1]
-      D2[resolvedor 2]
-      D3[resolvedor 3]
-    end
-    CF --> P1
-    CF --> P2
-    ISP1 --> Edge
-    ISP2 --> Edge
-    P1 --> CP1
-    P2 --> CP2
-    P3 --> CP3
-    P1 --> W1
-    P2 --> W2
-    P3 --> W3
-    PGPU -.cargas GPU.-> W2
-    W1 --> NAS
-    W2 --> NAS
-    W3 --> NAS
-    NAS --> RST
-    W3 --> VM
-    BB --> VM
-    VM --> GR
-    VM --> AM
-    AM --> NT
-    CP1 -.sirve DNS.-> D1
-    CP2 -.sirve DNS.-> D2
-    CP3 -.sirve DNS.-> D3
+    ISP1 --> CF
+    CF --> W
+    ISP2 -.->|plan B| P2
+    REMOTE -.->|túnel Netbird| P1
+    P1 --> CP12 & W & D1 & NAS
+    P2 --> CP3 & D2 & BK
+    P3 --> D3
+    W --> NAS
+    P1 & P3 -->|vzdump| NAS
+    P1 -->|restic| BK
+    classDef hot fill:#E9A23B,stroke:#1F6E63,color:#140A02;
+    class P1,CP12,W hot;
 `}
 />
 
-### Hardware
+**4+1 nodos físicos**, ~105 GB de RAM en total:
 
-- 4 nodos físicos Proxmox activos con ~105 GB de RAM en total: un
-  nodo principal de clase Xeon (62 GB, plataforma X79), dos nodos de
-  propósito general más pequeños y un mini-PC Intel N100 dedicado a
-  transcodificación multimedia (Quick Sync).
-- 1 nodo GPU (Xeon 12c/24t, 251 GB de RAM, RTX 5060 Ti 16 GB por
-  VFIO) para inferencia LLM local; ahora apagado para ahorrar energía.
-- Almacenamiento: TrueNAS virtualizado (ZFS, discos en passthrough)
-  que sirve NFS a los hipervisores; una segunda VM de almacenamiento
-  con discos USB como destino de copia independiente.
-- Red: LAN doméstica plana más un segmento aislado para terceros;
-  **dos operadores de salida** (uno se usa como camino alternativo
-  para los servicios públicos). Un sitio remoto (placa en otra
-  ubicación) hace de pasarela sobre una malla WireGuard autoalojada.
+- **Orion** — Xeon E5-2630L, 62 GB RAM. Aloja la VM TrueNAS, **5 de los
+  6 nodos K3s** (cp1, cp2 y los tres workers), el segmento aislado del
+  tenant, mailcow, Immich, Teleport, Vault y uno de los tres resolvers
+  Blocky.
+- **Andromeda** — i5-7500, 15,5 GB. Aloja la VM de Traefik de borde
+  (foldspace), el host Docker `harkonnen`, OpenMediaVault, el
+  control-plane 3 y el resolver 2. La RAM está al límite (~14 GB
+  asignados).
+- **Triangulum** — Ryzen 5 5560U, 12 GB. Corre el host Docker `DUNE` y
+  el resolver 3. **Ningún nodo K3s.**
+- **Dorado** — mini-PC Intel N100 con QuickSync, 15 GB. Un LXC con
+  Jellyfin 12.4 (futuro NISFLIX) y otro de desarrollo.
+- **Perseus (+1)** — Xeon E5-2678 v3, 251 GB RAM, RTX 5060 Ti 16 GB por
+  VFIO. **En reposo desde ~mayo 2026** (ver *La capa de IA* más abajo).
 
-### Virtualización
+**La concentración en Orion es deliberada y es el punto único de fallo
+principal.** 5 de 6 nodos K3s viven allí; 2 de 3 miembros de etcd viven
+allí; el NAS vive allí. Si Orion cae, el clúster pierde quorum de etcd
+y se para. Lo hice así porque Orion es el único nodo con RAM suficiente
+para las cargas, y repartirlas finamente entre nodos famélicos cambiaría
+una concentración conocida por una ristra de incidentes OOM
+desconocidos. Reconocer el SPOF vende más que esconderlo; la siguiente
+inversión del roadmap es repartir cp3 y los workers fuera de Orion.
 
-- Proxmox VE 9.x (kernel 7.0), **nodos independientes gestionados
-  como flota**: no es un clúster Proxmox, así que cada nodo falla por
-  separado.
-- Almacenamiento: LVM-thin en SSD locales para los discos de sistema;
-  ZFS en TrueNAS por NFS para datos y copias. Los montajes NFS están
-  afinados para detectar fallos rápido (`soft`/`timeo`/`retrans`) tras
-  un incidente en el que un reinicio del NAS congeló un hipervisor —
-  asumiendo el trade-off de que `soft` puede devolver errores de E/S a
-  la aplicación en lugar de bloquearla, aceptable para las cargas
-  afectadas (multimedia, copias) que toleran reintentos mejor que
-  cuelgues.
-- Plantilla de VM UEFI con cloud-init idéntica en todos los nodos →
-  las VMs nuevas se reproducen con una sola secuencia de comandos.
-- **Arranque ordenado por dependencias**: en el nodo principal solo
-  arrancan solos el NAS y la VM de gestión; lo que necesita NFS lo
-  levanta una unidad systemd cuando comprueba que el almacenamiento
-  está sano. Probado en un corte de luz real.
+**Sin clúster Proxmox.** Cada hipervisor es independiente — sin
+`qm migrate`, sin estado compartido en vivo — así que el radio de
+explosión de una mala actualización de hipervisor es un nodo, no cuatro.
 
-### Contenedores y orquestación
-
-- **K3s v1.34**, 6 nodos: 3 servidores de control con etcd embebido
-  (quórum de 2) + 3 workers por función (aplicaciones, multimedia,
-  monitorización).
-- Hosts Docker Compose para cargas con estado o heredadas (más de 50
-  contenedores en total).
-- LXC para servicios ligeros sin estado (DNS) y para cargas con iGPU
-  (regla: iGPU → LXC con el dispositivo enlazado; GPU dedicada → VM
-  con VFIO).
-- **Traefik** como ingress: dentro de K3s (expuesto por ServiceLB en
-  cada nodo) y un Traefik v3 de borde con certificado comodín de una
-  CA interna.
-
-### Red
-
-- **Cloudflare Tunnels** para la mayoría de servicios públicos:
-  ningún puerto de entrada abierto en el router.
-- **Tailscale** como router de subred para administración + **Netbird
-  autoalojado** (WireGuard) para enlazar el sitio remoto.
-- **Red aislada para terceros**, enrutada por un hipervisor con
-  reenvío denegado por defecto: el inquilino nunca puede iniciar
-  conexiones hacia la LAN; las únicas excepciones de entrada son el
-  *scrape* de métricas y el proxy de publicación, cada una con su
-  regla explícita de respuesta (conntrack).
-- **DNS en HA**: 3 resolvedores Blocky sin estado (bloqueo de
-  anuncios + zona local), un LXC por nodo físico. El *failover* lo
-  hace la lista de resolvedores del cliente, no una VIP (ver
-  *Fiabilidad*).
-- **Seguridad de borde**: CrowdSec como IPS leyendo los logs del
-  proxy, Teleport para acceso auditado, HashiCorp Vault y SSO
-  (Authentik / Authelia) delante de las aplicaciones de usuario.
-
-## GitOps e IaC
+## Cómo entra el tráfico al clúster
 
 <Mermaid
-  title="Flujo de despliegue GitOps — ArgoCD con puertas manuales"
-  code={`%%{init: {'theme':'base','themeVariables':{'primaryColor':'#5CB6A7','primaryBorderColor':'#1F6E63','primaryTextColor':'#11161A','lineColor':'#A7B7B9','tertiaryColor':'#8FAE6E','fontFamily':'IBM Plex Sans, system-ui, sans-serif'}}}%%
+  title="Tres caminos — Cloudflare principal, dos vías que esquivan el bloqueo LaLiga"
+  code={`%%{init: {'theme':'base','themeVariables':{'primaryColor':'#5CB6A7','primaryBorderColor':'#1F6E63','primaryTextColor':'#11161A','lineColor':'#A7B7B9','fontFamily':'IBM Plex Sans, system-ui, sans-serif'}}}%%
 flowchart LR
-    DEV[Commit a Git]
-    ARGO["ArgoCD<br/>detecta deriva"]
-    GATE{{Sync manual}}
-    RECON["ArgoCD reconcilia<br/>(apply + diff loop)"]
-    POD["Rollout del pod<br/>(healthz)"]
-    SHIFT[Traspaso de tráfico]
-    DEV --> ARGO
-    ARGO --> GATE
-    GATE --> RECON
-    RECON --> POD
-    POD --> SHIFT
-    classDef hot fill:#E9A23B,stroke:#1F6E63,color:#11161A;
-    class GATE,RECON hot;
+    V["Visitante desde España"] --> Q{"¿Hay partido?<br/>¿Cloudflare bloqueado?"}
+    Q -->|No| CF["Cloudflare Tunnel"] --> K["cloudflared en K3s"] --> S["Servicio"]
+    Q -->|Sí| A["Vía 1 — sitio remoto<br/>IP pública en Betanzos"]
+    Q -->|Sí| B["Vía 2 — ISP secundario<br/>DDNS (DIGI)"]
+    A --> T["Traefik en la Pi 4"] -->|túnel Netbird| S
+    B --> N["Proxy inverso NPM en DUNE"] --> S
+    BB["blackbox · sonda TLS"] -.->|cert ajeno = bloqueo| AL["Alerta LaLigaBloqueando<br/>inhibe las demás"]
+    classDef hot fill:#E9A23B,stroke:#1F6E63,color:#140A02;
+    class A,B hot;
 `}
 />
 
-Repositorios (Gitea autoalojado):
+Cloudflare Tunnel es la entrada principal: NISFLIX, KCloud, Parody
+Critics y la puerta RDP de KC (tras Teleport) salen por `cloudflared`
+dentro de K3s (y un `cloudflared` en el host Docker DUNE para Parody
+Critics). No se abren puertos entrantes para esta vía.
 
-- **Ansible**: el inventario es *la* fuente de verdad de cada máquina
-  (26 hosts gestionados, incluido uno Windows por OpenSSH), con roles
-  (`common`, `security`, `monitoring`, `backup`, `docker`, `k3s`) y
-  playbooks: corrección de DNS en toda la flota, parches de seguridad
-  automáticos, exporters de nodo y de Windows, copias restic de hosts
-  Docker y rutas del segmento aislado. Un script **genera** la tabla
-  de máquinas legible a partir del inventario, y un detector de
-  deriva compara inventario ↔ hipervisores ↔ objetivos de
-  monitorización.
-- **Helm / ArgoCD**: todo el stack de monitorización, Sealed Secrets
-  y aplicaciones de soporte como Applications de ArgoCD definidas en
-  Git. La sincronización es *manual* a propósito: un push es una
-  propuesta; un sync, un cambio.
-- **Stacks Docker**: un directorio por host con sus Compose (secretos
-  en ficheros `.env`, nunca en Git).
-- **OpenTofu** (provider bpg/proxmox): laboratorio IaC con un token
-  encerrado en un pool de recursos dedicado y un *plan-guard*.
-- **Workspace de infraestructura**: runbooks, documentos de diseño,
-  postmortems y herramientas pequeñas (sonda de salud NFS, arranque
-  ordenado, cápsula de rescate, scripts de mantenimiento).
+Existen **dos caminos alternativos** por el bloqueo de LaLiga — los
+operadores españoles bloquean por orden judicial rangos de IP de
+Cloudflare en horario de partido, así que todo lo que pasa por Cloudflare
+deja de verse desde España:
 
-Qué se versiona: configuraciones, Compose, valores de Helm, reglas de
-alerta, inventario Ansible, plantillas y procedimientos de VMs,
-diseños e informes de incidentes. **Nunca:** secretos. En Kubernetes
-solo se suben como SealedSecrets; lo demás vive en ficheros de entorno
-o en Vault.
+1. **Sitio remoto (junction)** — una Raspberry Pi 4 en una segunda
+   ubicación física en Betanzos, con su propia IP pública (sin CGNAT),
+   corriendo Traefik y **Netbird self-hosted** (WireGuard,
+   `vpn.nistall.es`) que la une a Landsraad por un túnel. El público
+   entra por Betanzos y el tráfico viaja por Netbird hasta las VMs.
+   *Caída desde el 2-dic*; Odisea sale provisionalmente por el ISP
+   secundario.
+2. **ISP secundario directo** — la línea DIGI expone `woke.nistall.es`
+   por Nginx Proxy Manager en DUNE: NISFLIX plan B, la puerta
+   provisional de Odisea, mailcow (993/465/587 por DNAT).
 
-Automatización:
+La sonda TLS que detecta el bloqueo lee el certificado que sirven: cuando
+la respuesta trae `CN=core1.netops.test` en lugar del nuestro, la alerta
+`LaLigaBloqueando` se dispara e **inhibe** todo lo que depende de
+Cloudflare, para que la guardia vea una alerta útil en vez de veinte.
 
-- Herramientas en Bash/Python: una sonda NFS por *textfile collector*
-  (lectura real cada minuto, publicada como métricas Prometheus),
-  arranque ordenado por dependencias, un guardián de disco que se
-  autorrepara en la pasarela remota y un SSH de rescate que vive en
-  RAM.
-- **n8n** para flujos de automatización (p. ej. el alta automática de
-  socios de la asociación, en diseño, disparada desde su aplicación
-  Django).
+Nota honesta: desde el 2-dic la línea DIGI expone a Internet el 443 y
+los puertos de correo, así que **la frase "sin puertos entrantes" ya no
+vale** — era cierta para los días solo-Cloudflare, no para hoy.
 
-## Observabilidad
+## GitOps — Gitea → ArgoCD, sync manual a propósito
 
 <Mermaid
-  title="Stack de observabilidad de Landsraad — todo autoalojado"
-  code={`%%{init: {'theme':'base','themeVariables':{'primaryColor':'#5CB6A7','primaryBorderColor':'#1F6E63','primaryTextColor':'#11161A','lineColor':'#A7B7B9','tertiaryColor':'#8FAE6E','fontFamily':'IBM Plex Sans, system-ui, sans-serif'}}}%%
+  title="Del commit al clúster — sync manual para la plataforma, auto para dos apps"
+  code={`%%{init: {'theme':'base','themeVariables':{'primaryColor':'#5CB6A7','primaryBorderColor':'#1F6E63','primaryTextColor':'#11161A','lineColor':'#A7B7B9','fontFamily':'IBM Plex Sans, system-ui, sans-serif'}}}%%
 flowchart LR
-    SRC[Hosts · K3s · servicios]
-    PROM[Prometheus]
-    VM[("VictoriaMetrics<br/>almacenamiento")]
-    BB["Blackbox<br/>21 sondas"]
-    GRAF[Grafana · paneles]
-    AM[Alertmanager]
-    NTFY[ntfy / bot Telegram]
-    SRC --> PROM
-    BB --> PROM
-    PROM --> VM
-    VM --> GRAF
-    VM --> AM
-    AM --> NTFY
-    classDef hot fill:#E9A23B,stroke:#1F6E63,color:#11161A;
-    class VM,AM hot;
+    C["Commit en Gitea"] --> D["ArgoCD detecta diferencia"]
+    D --> G{"Sync — manual para la plataforma<br/>auto-sync en cloudflared + kavita"}
+    G --> R["ArgoCD aplica<br/>y compara"]
+    R --> P["Rollout de pods<br/>(health checks)"]
+    SS["Sealed Secrets"] -.-> R
+    CM["cert-manager<br/>(CA privada)"] -.-> R
+    AN["Ansible: máquinas<br/>OpenTofu: VMs"] -.->|crean los nodos| R
+    classDef hot fill:#E9A23B,stroke:#1F6E63,color:#140A02;
+    class G hot;
 `}
 />
 
-Construida por fases, apostando por **estándares abiertos (PromQL,
-OTLP, SLOs)** más que por herramientas concretas:
+Todo lo que toca el clúster está en Git. **Gitea** self-hosted es el
+servidor Git; **ArgoCD** reconcilia el clúster contra él. Hay
+**11 Applications** (10 Synced, 1 Unknown — `kavita`). El sync es
+**manual a propósito** para la plataforma: un push es una propuesta, un
+sync es un cambio. Dos apps van en auto-sync con `selfHeal` a conciencia
+— `cloudflared-tunnel` y `kavita` — porque una edición accidental del
+clúster en cualquiera de ellos es una forma fiable de perder el túnel o
+un endpoint, y reafirmar Git es el valor por defecto seguro.
 
-- **Métricas:** vmagent → **VictoriaMetrics** (compatible con
-  Prometheus, PromQL); node_exporter en cada host Linux,
-  windows_exporter en el Windows y kube-state-metrics en K3s. Los 25
-  hosts gestionados tienen métricas o un motivo documentado para no
-  tenerlas (*deuda de métricas: 0*).
-- **Monitorización sintética:** Blackbox exporter con **21 sondas**
-  que validan contenido (la aplicación debe responder "Healthy",
-  Nextcloud debe estar *instalado y fuera de mantenimiento*),
-  etiquetadas por **camino** (principal / túnel / segundo operador /
-  interno) para distinguir un camino alternativo degradado de una
-  caída real.
-- **Alertas:** vmalert → **Alertmanager** → notificaciones push por
-  **ntfy**, en dos canales: *urgente* (despierta, repite cada 4 h) y
-  *resumen* (como mucho una vez al día). **12 reglas** escritas una a
-  una: servicio público caído, camino alternativo caído, disco casi
-  lleno / lleno, NAS caído, sonda NFS sin datos, host caído, copia
-  fallida / antigua / sin datos, Watchdog y un **detector de bloqueos
-  del operador** que inspecciona el certificado TLS que realmente nos
-  sirven: si no es el nuestro, hay interceptación aguas arriba.
-- **Inhibición:** "NAS caído" silencia toda alerta etiquetada
-  `depende_de=nas`; "bloqueo del operador" silencia los servicios de
-  ese camino → un aviso con sentido en lugar de veinte.
-- **Paneles:** Grafana (recursos de nodos, cargas de K3s, resultados
-  de sondas).
-- **Validación antes de desplegar:** las reglas pasan por *dry-run*
-  (`vmalert -dryRun`, `amtool check-config`, pruebas de rutas) *con
-  contraprueba*, para demostrar que el validador realmente falla ante
-  una entrada errónea.
+Repositorios:
 
-## Servicios autoalojados
+- **`landsraad-ansible`** — el inventario es *la* fuente de la verdad
+  de cada máquina (26 hosts gestionados incluyendo uno Windows por
+  OpenSSH), roles y playbooks. Un script genera la tabla legible de
+  máquinas a partir del inventario; `deriva-inventario` compara
+  inventario ↔ Proxmox ↔ objetivos de vmagent y se queja cuando
+  divergen.
+- **`landsraad-helm`** — la pila entera de monitorización, Sealed
+  Secrets y apps de soporte como Applications de ArgoCD definidas en
+  Git.
+- **`landsraad-docker`** — un directorio por host Docker (DUNE,
+  harkonnen, indie, correo, kcita, immich, sietch, teleport-auth,
+  erasmus, servidor-cosmico) con sus Compose.
+- **`landsraad-tofu`** — OpenTofu con `bpg/proxmox`, limitado a un pool
+  de recursos dedicado y con un wrapper plan-guard. El laboratorio de
+  creación de VMs vive en Dorado.
 
-- **Jellyfin**: servidor multimedia familiar con transcodificación por
-  hardware (Quick Sync), publicado por dos caminos independientes.
-- **Immich**: biblioteca de fotos sobre el almacenamiento del NAS.
-- **Nextcloud**: dos instancias, una para una asociación sin ánimo de
-  lucro y otra para una familiar en el extranjero (1,3 TB, subida
-  troceada ajustada a los límites del túnel).
-- **Vaultwarden**: gestor de contraseñas de la asociación.
-- **mailcow**: correo de la asociación (IMAP y webmail, conservando
-  la IP real del cliente para el bloqueo de fuerza bruta).
-- **Authentik / Authelia**: SSO delante de las aplicaciones de
-  usuario.
-- **Gitea + ArgoCD**: alojamiento Git y entrega GitOps.
-- **Grafana / VictoriaMetrics / Alertmanager / Blackbox**: stack de
-  observabilidad.
-- **HashiCorp Vault, Teleport, Sealed Secrets, CrowdSec**: secretos,
-  acceso y seguridad de borde.
-- **Home Assistant**: domótica.
-- **n8n**: automatización de flujos.
-- **Sonarr / Radarr / Jellyseerr**: automatización y peticiones de la
-  biblioteca multimedia.
-- **Navidrome**: streaming de música.
-- **Actual Budget**: finanzas personales.
-- **Linkding / Linkwarden**: marcadores y archivo web.
-- **LibreTranslate**: API de traducción autoalojada.
-- **Ollama / Open WebUI / ComfyUI**: LLM y generación de imágenes
-  locales en el nodo GPU.
-- **Parody Critics**: aplicación FastAPI que desarrollo yo, servida
-  en público desde el laboratorio.
-- Además, el servidor de un amigo (~35 contenedores: Immich,
-  Vaultwarden, Paperless, Odoo, Nextcloud…) que gestiono con los
-  mismos estándares: inventario, métricas, sondas y copias con
-  restauración probada.
+Secretos: los de Kubernetes solo se commitean como **SealedSecrets**;
+los de máquinas viven en `.env` o Vault; el TLS viene de **cert-manager**
+respaldado por una CA privada válida hasta 2036.
+
+## Observabilidad — vmagent → VictoriaMetrics → ntfy
+
+<Mermaid
+  title="Métricas, sondas blackbox, 13 reglas, dos canales ntfy"
+  code={`%%{init: {'theme':'base','themeVariables':{'primaryColor':'#5CB6A7','primaryBorderColor':'#1F6E63','primaryTextColor':'#11161A','lineColor':'#A7B7B9','fontFamily':'IBM Plex Sans, system-ui, sans-serif'}}}%%
+flowchart LR
+    H["25 hosts<br/>node_exporter / windows_exporter"] --> VA["vmagent"]
+    BB["blackbox · 21 sondas<br/>etiquetadas por camino"] --> VA
+    NFS["sonda-nfs (textfile)"] --> VA
+    VA --> VM["VictoriaMetrics"]
+    VM --> GF["Grafana"]
+    VM --> VMA["vmalert · 13 reglas"] --> AM["Alertmanager<br/>inhibiciones"]
+    AM -->|urgente| N1["ntfy 🚨"]
+    AM -->|resumen| N2["ntfy 📋"]
+`}
+/>
+
+- **Métricas**: `vmagent` → **VictoriaMetrics** (compatible PromQL,
+  single-node). Ningún Prometheus en el clúster.
+- **Sondas sintéticas**: blackbox con **21 sondas** que validan contenido
+  (la app tiene que responder "Healthy"; Nextcloud tiene que reportar
+  *installed y no en mantenimiento*) y etiquetadas por **camino**
+  (túnel / DIGI / junction / interno), para distinguir una vía
+  degradada de una caída real.
+- **Alertado**: `vmalert` → Alertmanager → **ntfy**, dos canales:
+  *urgente* (paginador, repite cada 4 h) y *resumen* (máximo una vez al
+  día). **13 reglas** escritas una a una: servicio público caído,
+  camino caído, disco casi lleno / lleno, NAS caído, sonda NFS en
+  silencio, host caído, copia fallida / vieja / sin datos, Watchdog,
+  `DiscoWindowsCasiLleno` (añadida 30-nov) y el detector
+  `LaLigaBloqueando`.
+- **Inhibición**: *NAS caído* silencia todo lo etiquetado
+  `depends_on=nas`; *LaLigaBloqueando* silencia los servicios detrás de
+  ese camino. Una alerta útil, no veinte.
+- **Dashboards**: Grafana (recursos de nodo, cargas K3s, resultado de
+  sondas).
+- **Validación antes de desplegar**: las reglas se dry-run
+  (`vmalert -dryRun`, `amtool check-config`, pruebas de rutas) incluida
+  una **prueba negativa** que demuestra que el validador falla con
+  entradas malas.
+
+**Ni Prometheus, ni bot de Telegram.** Revisiones anteriores de esta
+página decían lo contrario y estaban mal.
+
+Pendiente (fase 5): Loki + Alloy para logs, un Watchdog externo como
+dead-man para el camino de métricas, y SLOs para los servicios que
+importan. **Hoy no reivindico ningún SLO ni error budget.**
+
+## La capa de IA — Perseus + Omnius, en reposo
+
+**Estado: en reposo desde ~mayo 2026** — apagado por decisión de coste,
+no por avería. El hardware y la pila están intactos y se encienden bajo
+demanda.
+
+<Mermaid
+  title="Perseus / Omnius — LLM local + generación de imagen (en reposo)"
+  code={`%%{init: {'theme':'base','themeVariables':{'primaryColor':'#5CB6A7','primaryBorderColor':'#1F6E63','primaryTextColor':'#11161A','lineColor':'#A7B7B9','fontFamily':'IBM Plex Sans, system-ui, sans-serif'}}}%%
+flowchart LR
+    U["Usuario<br/>(LAN o Tailscale)"] --> OW["Open WebUI"]
+    U --> CU["ComfyUI"]
+    APP["Apps propias"] -->|API :11434| OL["Ollama"]
+    OW --> OL
+    subgraph PERSEUS["⏸ Perseus · Proxmox · 251 GB RAM · en reposo"]
+      subgraph OMNIUS["VM Omnius"]
+        OL
+        OW
+        CU
+      end
+      GPU["RTX 5060 Ti 16 GB"] -.->|VFIO passthrough| OMNIUS
+    end
+`}
+/>
+
+- **Perseus** — Proxmox VE, Xeon E5-2678 v3 (12c/24t), **251 GB RAM**,
+  NVMe de 232 GB. Vive en un segmento 192.168.2.x aparte; no migró a la
+  LAN principal.
+- **Omnius** (VM 200) — Ollama (`:11434`), Open WebUI (`:8080`), ComfyUI
+  (`:8188`). Modelos: `mistral-small3.1:24b` (principal), `qwen3:14b`,
+  `gemma3:27b`, `qwen3.5:35b`.
+- **GPU** — RTX 5060 Ti 16 GB por **VFIO passthrough** a Omnius. **No
+  se pasa a workers K3s** — corrección a una revisión anterior de esta
+  página que decía lo contrario.
+- **Por qué en reposo** — 251 GB de RAM y una GPU encendidos 24/7 no
+  compensan el uso real. Decisión de coste, no caída. Se enciende bajo
+  demanda.
+- **Por qué local** — privacidad y control: las conversaciones y las
+  imágenes no salen de casa.
 
 ## Prácticas de fiabilidad
 
 <p class="text-xs mb-3" style="color: var(--color-muted-foreground)">
-  Formato ilustrativo de postmortem usado en incidentes de Landsraad.
+  Formato ilustrativo de postmortem usado en Landsraad.
 </p>
 
 <article class="card p-5 my-6" style="border-left: 3px solid var(--color-accent)">
   <header class="flex flex-wrap gap-x-6 gap-y-1 text-xs font-mono-token mb-4 pb-3" style="font-family: var(--font-mono); color: var(--color-muted-foreground); border-bottom: 1px solid var(--color-border)">
     <span><strong style="color: var(--color-foreground)">Incidente:</strong> INC-2026-07</span>
-    <span><strong style="color: var(--color-foreground)">Fecha:</strong> 2026-10-14</span>
-    <span><strong style="color: var(--color-foreground)">Duración:</strong> 12 min</span>
+    <span><strong style="color: var(--color-foreground)">Fecha:</strong> 2026-11-29</span>
+    <span><strong style="color: var(--color-foreground)">Duración:</strong> ~1 día de DNS degradado</span>
     <span><strong style="color: var(--color-foreground)">Severidad:</strong> SEV-3</span>
   </header>
 
   <h4 class="text-sm font-semibold uppercase tracking-wider mb-2" style="color: var(--color-muted-foreground); letter-spacing: 0.08em">Cronología</h4>
   <dl class="font-mono-token text-sm mb-4" style="font-family: var(--font-mono)">
-    <div class="grid grid-cols-[4rem_1fr] gap-x-3 py-0.5"><dt style="color: var(--color-accent)">T+0</dt><dd>Primera alerta Prometheus (backoff de pod K3s)</dd></div>
-    <div class="grid grid-cols-[4rem_1fr] gap-x-3 py-0.5"><dt style="color: var(--color-accent)">T+2m</dt><dd>Guardia confirma el aviso (push por ntfy)</dd></div>
-    <div class="grid grid-cols-[4rem_1fr] gap-x-3 py-0.5"><dt style="color: var(--color-accent)">T+7m</dt><dd>Rollback aplicado (revisión Helm anterior)</dd></div>
-    <div class="grid grid-cols-[4rem_1fr] gap-x-3 py-0.5"><dt style="color: var(--color-accent)">T+12m</dt><dd>Servicio restaurado; sondas en verde</dd></div>
+    <div class="grid grid-cols-[4rem_1fr] gap-x-3 py-0.5"><dt style="color: var(--color-accent)">T+0</dt><dd>Consultas en toda la flota promediando ~3 s; los playbooks `ansible` lentos</dd></div>
+    <div class="grid grid-cols-[4rem_1fr] gap-x-3 py-0.5"><dt style="color: var(--color-accent)">T+2h</dt><dd>Causa raíz: media flota con un primary resolver inexistente heredado de cloud-init</dd></div>
+    <div class="grid grid-cols-[4rem_1fr] gap-x-3 py-0.5"><dt style="color: var(--color-accent)">T+1d</dt><dd>Arreglo Ansible fleet-wide; lista de resolvers apuntando a los tres LXCs Blocky</dd></div>
+    <div class="grid grid-cols-[4rem_1fr] gap-x-3 py-0.5"><dt style="color: var(--color-accent)">Después</dt><dd>Consultas a ~4 ms; alerta añadida para lookup &gt; 200 ms</dd></div>
   </dl>
 
-  <h4 class="text-sm font-semibold uppercase tracking-wider mb-2" style="color: var(--color-muted-foreground); letter-spacing: 0.08em">Impacto</h4>
-  <p class="text-sm mb-4">~6 usuarios afectados · ~12 min degradados en un servicio público (el camino alternativo no se vio afectado).</p>
-
-  <h4 class="text-sm font-semibold uppercase tracking-wider mb-2" style="color: var(--color-muted-foreground); letter-spacing: 0.08em">Causa raíz</h4>
-  <p class="text-sm mb-4">Agotamiento del pool de nodos tras deriva en la configuración del cluster autoscaler: un override en values de Helm redujo el tamaño máximo por debajo de la carga, y el siguiente rollout empujó la planificación al límite.</p>
-
   <h4 class="text-sm font-semibold uppercase tracking-wider mb-2" style="color: var(--color-muted-foreground); letter-spacing: 0.08em">Lecciones</h4>
-  <ul class="text-sm list-disc pl-5 mb-4 space-y-1">
-    <li>Los límites del autoscaler deben vivir en un <em>values-base.yaml</em> que los overrides solo puedan subir, nunca bajar.</li>
-    <li>Los rollouts deben fallar rápido ante presión de scheduling, no degradarse en silencio.</li>
-  </ul>
-
-  <h4 class="text-sm font-semibold uppercase tracking-wider mb-2" style="color: var(--color-muted-foreground); letter-spacing: 0.08em">Acciones</h4>
-  <ul class="text-sm font-mono-token space-y-1" style="font-family: var(--font-mono)">
-    <li>Validación por esquema de los límites del autoscaler · <em>responsable: yo</em> · 2026-10-21 · <span style="color: var(--color-primary)">hecho</span></li>
-    <li>Alerta por presión de scheduling &gt; 2 min · <em>responsable: yo</em> · 2026-10-28 · <span style="color: var(--color-primary)">hecho</span></li>
-    <li>Documentar guardarraíles del autoscaler en runbook · <em>responsable: yo</em> · 2026-11-04 · <span style="color: var(--color-accent)">en curso</span></li>
+  <ul class="text-sm list-disc pl-5 mb-0 space-y-1">
+    <li>Un VIP documentado que no has verificado es un mito; demuéstralo con una captura antes de depender de él.</li>
+    <li>Ansible es la herramienta cuando hay que tocar todos los hosts; "arreglarlo una vez en todos lados" le gana a "arreglarlo en caliente donde más duele".</li>
   </ul>
 </article>
 
-### Copias de seguridad
+### Copias
 
-- `vzdump` de Proxmox cada noche al NAS; el dataset de copias está
-  protegido por **snapshots ZFS de 7 días**, así que un hipervisor
-  comprometido no puede destruir sus propias copias. Los snapshots
-  protegen frente a un cliente comprometido que intente borrar sus
-  propias copias; no protegen frente a un NAS comprometido o una
-  cuenta de administración del NAS comprometida — ahí entra la copia
-  fuera de casa pendiente.
-- Hosts Docker: volcado de las bases de datos *dentro* de cada
-  contenedor + **restic** (7 diarias + 4 semanales).
-- Datos críticos de usuarios replicados con restic, por una cuenta
-  restringida solo-SFTP, a una segunda máquina de almacenamiento
-  independiente.
-- **Una copia solo cuenta cuando se ha probado su restauración**:
-  la restauración forma parte del checklist de alta de cada host.
-- Estado real: dos copias en dos máquinas independientes; la
-  tercera, fuera de casa, es el siguiente paso para completar el
-  3-2-1.
+- Proxmox `vzdump` nocturno a **TrueNAS** + **snapshots ZFS de 7 días**
+  en el dataset de copias, para que un hipervisor comprometido no pueda
+  destruir sus propias copias.
+- Hosts Docker: dumps de base de datos *dentro* de cada contenedor +
+  **restic** (7 diarios + 4 semanales). `kcita` y `correo` empujan por
+  SFTP a **OpenMediaVault** (una VM distinta, no el NAS);
+  `servidor-cosmico` empuja a TrueNAS.
+- Los restores son **parte del checklist de alta de host**; una copia
+  solo cuenta cuando se ha probado el restore.
+- Estado honesto: **3-2-1 incompleto** — la copia fuera de casa sigue
+  siendo el siguiente paso. Los 8 pools ZFS de un solo disco en
+  TrueNAS también necesitan moverse a mirror.
 
 ### Disponibilidad y HA
 
-- **Monitorización de disponibilidad:** sondas sintéticas que validan
-  contenido por camino, `HostCaido`, alertas de frescura de copias y
-  un Watchdog (*dead-man's switch*; latido externo en curso).
-- **DNS en HA sin keepalived, por diseño:** tres resolvedores sin
-  estado en tres nodos físicos distintos, y los tres configurados en
-  todos los clientes. Si cae un nodo, el cliente pasa solo al
-  siguiente servidor: no hay estado que replicar ni VRRP que depurar.
-  Una auditoría de toda la flota con Ansible descubrió que la mitad
-  de las máquinas tenía como DNS primario un resolvedor inexistente,
-  heredado de cloud-init (~3 s por búsqueda y un punto único de fallo
-  accidental). Corregido en toda la flota: las búsquedas bajaron a
-  **~4 ms**.
-- **HA de Kubernetes:** plano de control etcd de 3 miembros (quórum de 2). Se reconstruyó un
-  nodo de control en caliente (snapshot de etcd antes, baja del
-  miembro, sustitución y verificación del quórum). El ingress
-  responde en todos los nodos y el DNS devuelve todas sus
-  direcciones, tras descubrir que una "VIP" documentada nunca había
-  existido.
+- **DNS HA sin `keepalived` — por diseño.** Tres resolvers Blocky sin
+  estado, un LXC por hipervisor (Orion, Andromeda, Triangulum), los
+  tres repartidos a cada cliente. No hay VIP (el `.100` de la
+  documentación resultó no haber existido nunca — ver el incidente
+  arriba).
+- **etcd de Kubernetes**: control-plane de 3 miembros, **quorum de 2**.
+  Un nodo de control-plane se reconstruyó en vivo (snapshot etcd
+  primero, miembro eliminado, nodo recreado, quorum verificado).
+  Ingress alcanzable en todos los nodos vía Klipper ServiceLB; el DNS
+  devuelve todas las IPs.
+- **Matiz honesto**: 2 de los 3 miembros de etcd viven en Orion. Si
+  Orion cae, el clúster pierde quorum. "etcd HA en un solo hipervisor"
+  es HA de nombre — y es el primer punto del roadmap.
 
-### Gestión de cambios
+### Gestión del cambio
 
-- **"Definición de terminado" para dar de alta un host** (6 puntos):
-  inventario → métricas → sonda y alerta → copia *con restauración
-  probada* → parches de seguridad automáticos → Wake-on-LAN,
-  verificación de la huella SSH por un canal independiente y DNS
-  correcto.
-- Copia de cada configuración antes de tocarla, vuelta atrás
-  documentada en cada cambio, validación en seco, sincronización
-  GitOps manual como puerta y postmortems de los incidentes reales.
+- **"Definition of done" para alta de host** (6 puntos): inventario →
+  métricas → sonda y alerta → copia *con restore probado* → parches
+  automáticos → Wake-on-LAN, verificación out-of-band de huella SSH y
+  DNS correcto.
+- Copia de cada config antes de tocarla, rollback documentado para cada
+  cambio, dry-run antes de desplegar, gates de sync manual en GitOps,
+  postmortems en los incidentes reales.
 
-### Modelo mental de recuperación ante desastres
+## Lecciones
 
-*Suponer que cada capa falla y saber qué se rompe después.* Los
-hipervisores son independientes (si cae uno, los demás siguen); un
-fallo del NAS se detecta en menos de un minuto y silencia el ruido
-que provoca aguas abajo; el orden de arranque garantiza que nada
-arranca sobre un almacenamiento ausente; las VMs se reproducen con
-plantilla + Git; los datos se recuperan de copias que ya se han
-restaurado antes; y los nodos remotos tienen un SSH de rescate en
-RAM y encendido remoto (Wake-on-LAN).
+- **La concentración deliberada le gana a la HA de mentira.** Tres
+  control-planes repartidos entre nodos famélicos habrían sido HA en
+  el diagrama y no en el comportamiento. Concentrar en Orion es un
+  riesgo conocido — uno que puedo planificar — en lugar de un modo de
+  fallo sorpresa.
+- **El sync manual de GitOps es una feature.** Para una plataforma de
+  una persona, el sync es el punto en el que pienso. Auto-sync con
+  `selfHeal` queda reservado a las dos apps en las que una edición en
+  el clúster es la vía rápida a perder el servicio.
+- **El DNS a 3 s se midió y se arregló.** El reparto de resolvers
+  parecía correcto y no lo era. Un VIP en la documentación que nunca
+  existió lo complicaba. Verificar el comportamiento real le gana a
+  confiar en la documentación.
+- **Reconocer el SPOF vende senior.** Un homelab se vende fácil en
+  exceso. En el momento en que eres honesto sobre dónde se rompe el
+  sistema, lo demás puede leerse sin descuento.
+- **3-2-1 sigue incompleto.** Dos copias en dos máquinas; falta la
+  externa. Lo digo en alto para que el roadmap sea honesto.
+- **TrueNAS necesita mirrors.** 8 pools de un solo disco no es una
+  feature: es un item pendiente.
 
-## Lecciones aprendidas / técnicas llevadas al trabajo
+## Qué viene
 
-El homelab es donde ensayo antes de tocar el sistema de un cliente.
-En **Ozona** fui el único ingeniero de infraestructura de 3 clústeres
-Rancher on-prem y 3 en AKS, con ArgoCD, Grafana, VictoriaMetrics y
-ELK: las mismas piezas que tengo en casa, así que llegué sabiendo ya
-cómo fallan. En **Allenta** validé Teleport de principio a fin en
-Landsraad antes de proponerlo para la gestión de accesos corporativa.
-El hábito es el mismo en ambos sentidos: **demostrarlo en el
-laboratorio y proponerlo con pruebas.**
+- Repartir **control-plane 1 o 2** y al menos un worker fuera de
+  Orion, para que la caída de un hipervisor deje de tumbar el clúster.
+- Completar **3-2-1** con un destino restic fuera de casa.
+- Cablear **SLOs** en el puñado de servicios que importan (NISFLIX,
+  KCloud, Odisea, esta web) — fase 5 pendiente; **hoy no reivindico
+  ningún SLO**.
+- Montar **Loki + Alloy** para logs y un **Watchdog externo** como
+  dead-man del camino de métricas.
+- Pasar TrueNAS a mirrors.
 
-Los patrones que más se han trasladado: **observabilidad primero**
-(alertas diseñadas por *caminos* y *dependencias*, con inhibición
-para que la guardia vea causas y no síntomas); **Git como única
-fuente de verdad** (cuando el clúster y Git divergen, primero se
-corrige Git para que refleje la realidad); **HA solo donde compensa**
-(DNS sin estado ×3 en lugar de una VIP frágil); **verificar antes de
-atribuir** (leer la fuente cruda antes de fiarse de un panel o de un
-diagnóstico); y **postmortems sin culpables** que terminan en una
-regla, una sonda o un playbook, no solo en un arreglo.
+## Números / verificados
 
-## Números / métricas
-
-- **4** hipervisores físicos activos (+1 nodo GPU), **~105 GB** de
-  RAM, **38** máquinas inventariadas, **26** gestionadas con Ansible.
-- Clúster K3s de **6 nodos** con plano de control etcd de **3 miembros
-  (quórum de 2)**.
-- **~13 TB** de datos en el NAS (bibliotecas multimedia, ficheros de
-  usuarios, copias).
-- **25** hosts con métricas, **21** sondas sintéticas, **12** reglas
-  de alerta: *deuda de métricas: 0*. (1 host de los 26 es un Compose
-  aislado fuera del inventario principal, automonitorizado.)
-- **Más de 270 commits** en 5 repositorios de infraestructura desde
-  mediados de 2025, más **~15** documentos de diseño y postmortems de
-  incidentes reales publicados.{/* TODO: separar postmortems vs documentos de diseño — pendiente de X postmortems + Y diseños */}
-- Corrección de DNS: **~3 s → ~4 ms** por búsqueda en toda la flota.
+- **4** hipervisores físicos activos + Perseus en reposo; ~105 GB RAM en
+  total; **38** máquinas inventariadas, **26** gestionadas por Ansible.
+- Clúster **K3s de 6 nodos** · **quorum etcd de 2 de 3**.
+- **25** hosts con métricas · **21** sondas blackbox · **13** reglas de
+  alertado.
+- **11** Applications de ArgoCD (10 Synced, 1 Unknown — `kavita`).
+- **9** hosts Docker: DUNE, harkonnen, indie, correo, kcita, immich,
+  sietch, teleport-auth, erasmus (más `servidor-cosmico`, la máquina
+  de un amigo gestionada bajo los mismos estándares).
+- Almacenamiento: decenas de TB sobre ZFS repartidos entre los pools
+  de TrueNAS; **mirrors pendientes**.
+- **DNS**: ~3 s → ~4 ms por consulta tras el arreglo Ansible
+  fleet-wide.
+- **270+ commits** entre los repos de Landsraad desde mediados de 2025.
 
 ## Qué lo hace diferente
 
-No es una Raspberry Pi con Pi-hole. Landsraad tiene **usuarios
-reales** (una asociación sin ánimo de lucro, familia en el
-extranjero), así que se opera con disciplina de producción: todo está
-**en Git**; las máquinas se definen en un **inventario que genera la
-documentación**, y un detector de deriva avisa cuando la realidad se
-separa; la **observabilidad es real**, con sondas que validan
-contenido por camino de red, alertas en dos niveles, inhibición y
-reglas validadas con contraprueba; los **componentes críticos son
-redundantes** (etcd de 3 nodos, 3 resolvedores DNS en 3 máquinas
-físicas, dos operadores para los servicios públicos); y cada cambio
-pasa por **comprobaciones previas, copia y vuelta atrás documentada**,
-con **postmortem** cuando algo se rompe. Además es honesto con sus
-huecos: la copia fuera de casa, la agregación de logs (Loki + Alloy)
-y los SLOs formales están en una hoja de ruta publicada en lugar de
-darse por hechos.
+Esto no es una Raspberry Pi con Pi-hole. Landsraad tiene **usuarios
+reales** — una asociación sin ánimo de lucro, familia en el extranjero —
+así que se opera con disciplina de producción: todo está en Git; las
+máquinas se definen desde un **inventario que genera su propia
+documentación** y un verificador de deriva que avisa cuando la realidad
+diverge; **la observabilidad es real** — sondas etiquetadas por camino,
+alertado en dos niveles, inhibiciones, reglas validadas con pruebas
+negativas; los componentes críticos son redundantes (**etcd de 3,
+3 resolvers DNS**, dos vías públicas para los servicios que tienen que
+seguir visibles durante el bloqueo de LaLiga); cada cambio pasa por
+**pre-checks, copia y rollback documentado**, y hay postmortems cuando
+algo se rompe.
+
+También es honesto con sus huecos — **la concentración en Orion, la
+copia externa que falta, los SLOs todavía pendientes (fase 5)** —
+porque los huecos que se nombran se pueden planificar, y los huecos
+que se esconden no.

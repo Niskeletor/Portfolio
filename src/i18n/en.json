@@ -16,7 +16,7 @@
   "hero.metrics.metrics": "samples per minute in production",
   "hero.metrics.fleet": "of remote updates hands-off",
   "hero.shipped.prose": "Shipped via <a href=\"https://github.com/Niskeletor/Portfolio/actions\" target=\"_blank\" rel=\"noopener noreferrer\">GitHub Actions</a>. Lighthouse ≥ 95. 0 trackers. Fonts self-hosted.",
-  "trust.landsraad.prose": "<strong>Landsraad</strong>, the owner's self-managed homelab infrastructure: 6 K3s nodes with an etcd quorum of 2, 25 hosts monitored, 26 managed with Ansible (2 standalone Compose hosts), 21 synthetic probes and 12 alert rules. 270+ commits so far. <a href=\"/case-studies/landsraad/\" class=\"trust-link\">Open the architecture</a>. <span class=\"trust-meta\">Snapshot, December 2026 — live telemetry wiring in progress.</span>",
+  "trust.landsraad.prose": "<strong>Landsraad</strong>, the owner's self-managed homelab infrastructure: 6 K3s nodes with an etcd quorum of 2 (of 3), 25 hosts monitored, 26 managed with Ansible, 9 Docker hosts (Compose, versioned), 21 blackbox probes and 13 alert rules. 270+ commits so far. <a href=\"/case-studies/landsraad/\" class=\"trust-link\">Open the architecture</a>. <span class=\"trust-meta\">Snapshot, December 2026 — SLOs pending (phase 5).</span>",
   "about.title": "About me",
   "about.intro": "The person behind the platform: how I got here and how I work.",
   "about.p1": "I'm Pablo. I run Linux platforms for a living. These days that means Kubernetes clusters (Rancher, K3s, AKS), observability stacks ingesting over 2 million samples per minute (VictoriaMetrics, in production), and AI-agent infrastructure wired into day-to-day operations through MCP servers and Claude Code.",
