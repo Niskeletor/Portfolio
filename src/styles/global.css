@@ -46,22 +46,25 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* Space Grotesk — self-hosted (OFL). Variable font, one file per subset. */
+/* Fraunces — self-hosted variable (OFL). Variable axes: opsz/wght/SOFT/WONK.
+   Used for display H1 + section titles (italic axis). Latin1 subset. */
 @font-face {
-  font-family: 'Space Grotesk';
+  font-family: 'Fraunces';
   font-style: normal;
-  font-weight: 500 700;
+  font-weight: 100 900;
   font-display: swap;
-  src: url('/fonts/SpaceGrotesk-Variable-Latin.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  src: url('/fonts/Fraunces-VariableRoman-Latin1.woff2') format('woff2-variations'),
+       url('/fonts/Fraunces-VariableRoman-Latin1.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: 'Space Grotesk';
-  font-style: normal;
-  font-weight: 500 700;
+  font-family: 'Fraunces';
+  font-style: italic;
+  font-weight: 100 900;
   font-display: swap;
-  src: url('/fonts/SpaceGrotesk-Variable-LatinExt.woff2') format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  src: url('/fonts/Fraunces-VariableItalic-Latin1.woff2') format('woff2-variations'),
+       url('/fonts/Fraunces-VariableItalic-Latin1.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 /* ------------------------------------------------------------------ */
@@ -70,25 +73,24 @@
 /*  Amber is accent only; neutrals carry structure.                   */
 /* ------------------------------------------------------------------ */
 @theme {
-  /* Typography */
+  /* Typography — R7: Fraunces display serif + IBM Plex Sans body. */
   --font-sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
   --font-mono: 'IBM Plex Mono', 'JetBrains Mono', ui-monospace, monospace;
-  --font-display: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-display: 'Fraunces', 'Newsreader', Georgia, serif;
 
   /* Geometry */
   --radius-card: 4px;
   --radius-button: 4px;
 
   /* Semantic (shared across themes) */
-  --color-success:  #86b88c;   /* operational dot */
-  --color-degraded: #b48ee0;   /* violet diamond, never used as fill elsewhere */
+  --color-success:  #86b88c;
+  --color-degraded: #b48ee0;
   --color-warning:  #d69a67;
-  --color-danger:   #d97878;
   --color-info:     #7ea6c9;
 
-  /* R6.3: sea-green is the quiet structural accent (strokes, rules, focus
-     rings, downgraded non-CTA links). Amber stays reserved for the single
-     primary CTA + the one diagram highlight. */
+  /* R7 Atlantic sea-green remains available as --color-sea-green for
+     consistency with earlier rounds; new code should prefer
+     var(--color-primary). */
   --color-sea-green: #5CB6A7;
 
   /* Grid background (24px cells, 1px lines) */
@@ -99,56 +101,58 @@
 :root {
   color-scheme: dark;
 
-  --color-background:     #0f1215;
-  --color-background-alt: #192226;
-  --color-surface:        #192226;
-  --color-border:         #283037;
-  --color-border-strong:  #3a444c;
+  /* R7 Atlantic palette — dark (Abyssal slate on warm paper). */
+  --color-background:     #0F1418;
+  --color-background-alt: #171C22;
+  --color-surface:        #171C22;
+  --color-border:         #232C34;
+  --color-border-strong:  #323B44;
 
-  --color-foreground:        #e6e8e7;
-  --color-muted-foreground:  #a3acb1;
-  --color-faint:             #5b666e;
+  --color-foreground:        #EDE6D8;
+  --color-muted-foreground:  #8A9199;
+  --color-faint:             #5A626A;
 
-  --color-primary:       #e9a23b;   /* amber accent only */
-  --color-primary-hover: #f2b65a;
-  --color-primary-ink:   #16110a;   /* text on amber buttons */
-  --color-accent:        #e9a23b;
-  --color-highlight:     #e9a23b;
-  --color-secondary:     #86b88c;
+  --color-primary:        #5CB6A7;   /* sea-green = structural accent */
+  --color-primary-hover:  #74C2B4;
+  --color-primary-strong: #2F7F74;   /* sea mid for strokes */
+  --color-primary-ink:    #0F1418;
+  --color-accent:         #D97A2B;   /* Hércules amber — once per viewport */
+  --color-accent-hover:   #E38A42;
+  --color-accent-ink:     #140A02;
+  --color-highlight:      #D97A2B;
+  --color-secondary:      #86b88c;
+  --color-danger:         #8B1D1D;
 
-  /* Moss — compact tech pills, R6.3 Fix H. */
-  --color-moss-surface:  rgba(143, 174, 110, 0.18);
-  --color-moss-fg:       #9CB77A;
-
-  --grid-line: rgba(230, 232, 231, 0.045);
+  --grid-line: rgba(237, 230, 216, 0.045);
 }
 
 /* Light — paper on a working surface. */
 :root[data-theme="light"] {
   color-scheme: light;
 
-  --color-background:     #f6f4ef;
-  --color-background-alt: #EEEBE3;
-  --color-surface:        #EEEBE3;
-  --color-border:         #d9d3c6;
-  --color-border-strong:  #b7b0a0;
+  /* R7 Atlantic palette — light (Lighthouse paper). */
+  --color-background:     #F4EFE4;
+  --color-background-alt: #EBE4D5;
+  --color-surface:        #EBE4D5;
+  --color-border:         #C7BFAF;
+  --color-border-strong:  #A89F8E;
 
-  --color-foreground:        #16181a;
-  --color-muted-foreground:  #5a6469;
-  --color-faint:             #8a9096;
+  --color-foreground:        #121820;
+  --color-muted-foreground:  #4D5560;
+  --color-faint:             #7A8290;
 
-  --color-primary:       #9a5b16;
-  --color-primary-hover: #b06d1f;
-  --color-primary-ink:   #fbf5e8;
-  --color-accent:        #9a5b16;
-  --color-highlight:     #9a5b16;
-  --color-secondary:     #4e6b3a;
+  --color-primary:        #1F6E63;
+  --color-primary-hover:  #2A8779;
+  --color-primary-strong: #124A42;
+  --color-primary-ink:    #F4EFE4;
+  --color-accent:         #9A5B16;
+  --color-accent-hover:   #B06D1F;
+  --color-accent-ink:     #FBF5E8;
+  --color-highlight:      #9A5B16;
+  --color-secondary:      #4e6b3a;
+  --color-danger:         #6B1414;
 
-  /* Moss — light-mode tech pills. */
-  --color-moss-surface:  rgba(143, 174, 110, 0.20);
-  --color-moss-fg:       #4E6B3A;
-
-  --grid-line: rgba(20, 22, 24, 0.055);
+  --grid-line: rgba(18, 24, 32, 0.055);
 }
 
 /* Honour prefers-color-scheme when no explicit override set. */
@@ -156,27 +160,28 @@
   :root:not([data-theme="dark"]):not([data-theme="light"]) {
     color-scheme: light;
 
-    --color-background:     #f6f4ef;
-    --color-background-alt: #EEEBE3;
-    --color-surface:        #EEEBE3;
-    --color-border:         #d9d3c6;
-    --color-border-strong:  #b7b0a0;
+    --color-background:     #F4EFE4;
+    --color-background-alt: #EBE4D5;
+    --color-surface:        #EBE4D5;
+    --color-border:         #C7BFAF;
+    --color-border-strong:  #A89F8E;
 
-    --color-foreground:        #16181a;
-    --color-muted-foreground:  #5a6469;
-    --color-faint:             #8a9096;
+    --color-foreground:        #121820;
+    --color-muted-foreground:  #4D5560;
+    --color-faint:             #7A8290;
 
-    --color-primary:       #9a5b16;
-    --color-primary-hover: #b06d1f;
-    --color-primary-ink:   #fbf5e8;
-    --color-accent:        #9a5b16;
-    --color-highlight:     #9a5b16;
-    --color-secondary:     #4e6b3a;
+    --color-primary:        #1F6E63;
+    --color-primary-hover:  #2A8779;
+    --color-primary-strong: #124A42;
+    --color-primary-ink:    #F4EFE4;
+    --color-accent:         #9A5B16;
+    --color-accent-hover:   #B06D1F;
+    --color-accent-ink:     #FBF5E8;
+    --color-highlight:      #9A5B16;
+    --color-secondary:      #4e6b3a;
+    --color-danger:         #6B1414;
 
-    --color-moss-surface:  rgba(143, 174, 110, 0.20);
-    --color-moss-fg:       #4E6B3A;
-
-    --grid-line: rgba(20, 22, 24, 0.055);
+    --grid-line: rgba(18, 24, 32, 0.055);
   }
 }
 
@@ -409,19 +414,175 @@
     border-radius: 3px;
   }
 
-  /* R6.3 Fix H — compact mono tech pill (moss, no border). Reused for
-     tech-tag and case-study stacks. */
+  /* R7 — compact mono tech pill, now sea-green on a translucent surface
+     (moss removed). Reused for tech-tag and case-study stacks. */
   .chip-mono, .tech-tag {
     display: inline-block;
     padding: 4px 10px;
     border-radius: 999px;
-    background: var(--color-moss-surface);
-    color: var(--color-moss-fg);
+    background: color-mix(in oklab, var(--color-primary) 14%, transparent);
+    color: var(--color-primary);
     font-family: var(--font-mono);
     font-size: 11px;
     line-height: 16px;
     letter-spacing: 0;
     border: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  R7 Atlantic editorial — display type + hero + trust zone           */
+/* ------------------------------------------------------------------ */
+@layer base {
+  /* Every section H2 is a Fraunces italic display line. Scoped to the
+     explicit `.section-title` class so prose bodies in case studies keep
+     their sans-serif H2s. */
+  .section-title {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-variation-settings: 'opsz' 48, 'SOFT' 60, 'wght' 500;
+    font-weight: 500;
+    font-size: clamp(36px, 4vw, 56px);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    color: var(--color-foreground);
+    margin: 0 0 20px;
+  }
+  .section-intro {
+    font-family: var(--font-sans);
+    font-size: 18px;
+    line-height: 1.6;
+    color: var(--color-muted-foreground);
+    max-width: 56ch;
+    margin: 0 0 48px;
+  }
+
+  /* Hero editorial structure (R7 Part C). Single-column, max 720px. */
+  .hero-name {
+    font-family: var(--font-display);
+    font-variation-settings: 'opsz' 144, 'SOFT' 60, 'wght' 500, 'WONK' 0;
+    font-weight: 500;
+    font-style: normal;
+    font-size: clamp(72px, 10vw, 128px);
+    letter-spacing: -0.025em;
+    line-height: 1.02;
+    color: var(--color-foreground);
+    margin: 0;
+  }
+  .hero-intro {
+    font-family: var(--font-sans);
+    font-weight: 400;
+    font-size: clamp(18px, 1.5vw, 22px);
+    line-height: 1.6;
+    color: var(--color-muted-foreground);
+    max-width: 56ch;
+    margin: 32px 0 0;
+  }
+  .hero-coords {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    color: var(--color-muted-foreground);
+    margin: 32px 0 0;
+  }
+  .hero-rule {
+    border: 0;
+    border-top: 1px solid var(--color-border);
+    width: 320px;
+    max-width: 100%;
+    margin: 40px 0;
+  }
+  .hero-status {
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--color-foreground);
+    max-width: 56ch;
+    margin: 0;
+  }
+  .hero-status strong {
+    font-weight: 600;
+    color: var(--color-foreground);
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+  }
+
+  /* Buttons — R7 primary (amber, one per viewport) + ghost. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    height: 48px;
+    padding: 0 20px;
+    border-radius: 4px;
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+  }
+  .btn-primary {
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+    border-color: var(--color-accent);
+  }
+  .btn-primary:hover {
+    background: var(--color-accent-hover);
+    border-color: var(--color-accent-hover);
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--color-primary);
+    border-color: var(--color-border);
+  }
+  .btn-ghost:hover {
+    border-color: var(--color-primary);
+  }
+
+  /* Trust zone — stat row + shipped sentence + status strip, below hero. */
+  .trust-zone {
+    border-top: 1px solid var(--color-border);
+    padding-block: clamp(64px, 8vw, 96px);
+  }
+  .trust-stat-label {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-variation-settings: 'opsz' 30, 'SOFT' 60, 'wght' 500;
+    font-weight: 500;
+    font-size: 14px;
+    letter-spacing: 0;
+    color: var(--color-muted-foreground);
+    text-transform: lowercase;
+  }
+  .trust-stat-value {
+    font-family: var(--font-mono);
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--color-foreground);
+    line-height: 1.1;
+  }
+  .trust-shipped {
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--color-muted-foreground);
+    max-width: 68ch;
+  }
+  .trust-shipped .bullet {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-primary);
+    margin: 0 10px;
+    vertical-align: middle;
   }
 }
 

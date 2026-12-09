@@ -124,23 +124,15 @@ const services: ServiceCard[] = isEN
 ---
 <section id="services" aria-label={isEN ? 'Services' : 'Servicios'} style="background-color: var(--color-background);">
   <div class="mx-auto px-6 section-rhythm" style="max-width: 1200px;">
-    <div class="flex items-center gap-3">
-      <span class="kicker">{t('kicker.services')}</span>
-      <span aria-hidden="true" class="flex-1 h-px" style="background-color: var(--color-border);"></span>
-    </div>
-    <h2 class="mt-4 font-semibold tracking-tight" style="font-size: clamp(32px, 4vw, 40px); line-height: 1.12; letter-spacing: -0.025em; color: var(--color-foreground); font-family: var(--font-sans);">
-      {isEN ? 'How I can help' : 'Cómo puedo ayudar'}
-    </h2>
-    <p class="mt-3 max-w-xl" style="font-size: 17px; line-height: 1.6; color: var(--color-muted-foreground);">
-      {t('services.intro')}
-    </p>
+    <h2 class="section-title">{isEN ? 'Services' : 'Servicios'}</h2>
+    <p class="section-intro">{t('services.intro')}</p>
 
     <aside aria-label={isEN ? 'Services at a glance' : 'Servicios de un vistazo'}
            class="mt-8 hidden md:block"
            style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 4px;">
       <div class="px-5 py-3" style="border-bottom: 1px solid var(--color-border);">
-        <span class="kicker" style="color: var(--color-muted-foreground);">
-          {isEN ? 'SERVICES AT A GLANCE' : 'SERVICIOS DE UN VISTAZO'}
+        <span class="font-mono-token" style="font-family: var(--font-mono); font-size: 11px; color: var(--color-muted-foreground);">
+          {isEN ? 'Services at a glance' : 'Servicios de un vistazo'}
         </span>
       </div>
       <ul class="list-none m-0 p-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
@@ -173,7 +165,7 @@ const services: ServiceCard[] = isEN
             <ul class="list-none mt-4 p-0 flex flex-col gap-2">
               {s.bullets.map((b) => (
                 <li class="flex gap-2.5" style="font-size: 15px; line-height: 1.5; color: var(--color-foreground);">
-                  <span aria-hidden="true" style="color: var(--color-faint);">→</span>{b}
+                  <span aria-hidden="true" style="color: var(--color-primary);">·</span>{b}
                 </li>
               ))}
             </ul>
