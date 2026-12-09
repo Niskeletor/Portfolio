@@ -19,31 +19,18 @@ Fuente de verdad del diseño del portfolio. Cualquier agente (Claude Design, Cla
 4. **Movimiento con propósito**: las animaciones guían la lectura; ninguna oculta contenido si falla o si el usuario pide menos movimiento.
 5. **Honestidad operacional**: el estado del homelab se muestra como SLO de 30 días, no como semáforo en tiempo real.
 
-## 3. Referencias y dirección elegida
-
-### Dirección elegida — **B — Mission control ligero** (2026-12-09)
-
-De las direcciones exploradas en Claude Design (A, B, C), la elegida es **B — Mission control ligero**. Viva como fuente: `design-export/` (handoff local, no versionado).
-
-Qué define la dirección:
-- **Densidad informativa controlada**: cada sección trabaja como un panel de telemetría (kickers mono `SYS-nn`, tablas compactas, grid de 24 px, bordes finos de 1 px).
-- **Tipografía única IBM Plex** (Sans + Mono). Sin tipografías de display adicionales; Space Grotesk sigue autoalojada pero ya no entra en `--font-display`.
-- **Ámbar como acento puro**: `--color-accent: #e9a23b`, usado solo en CTA, nodo activo del diagrama, bordes amarillos en recuadros de énfasis y la flecha del isotipo. Nunca para fondos amplios ni texto largo.
-- **Verde operacional** `#86b88c` y **violeta "Degraded"** `#b48ee0` (diamante) reservados a estados de fiabilidad.
-- **Tono monocromo**: iconos del stack vía Simple Icons inline en SVG con `currentColor` (nada multicolor).
-- **Franja de estado** fina (64 px) como pulso visible sobre el fold.
-- **Placeholders honestos**: números de estado y diagrama se marcan `[VERIFICAR]` hasta que exista `/api/status` (ver `docs/plans/status-api.md`).
+## 3. Referencias
 
 ### Referencia principal — anthonypaulruiz.com
-Trasladado:
-- El portfolio como proyecto de ingeniería (pipeline y despliegue visibles en el footer "How this site ships").
-- Diagrama interactivo de infraestructura con calidad visual alta (React Flow, no Mermaid — ver §9).
-- Integración de métricas reales de monitorización (StatusStrip + Observed-30-days, en placeholder hasta §9/`/api/status`).
-- Iconos del stack monocromos vía Simple Icons.
-- Aparición progresiva de secciones al hacer scroll (ver §7).
+Trasladar:
+- El portfolio como proyecto de ingeniería (pipeline y despliegue visibles).
+- Diagrama interactivo de infraestructura con calidad visual alta (React Flow, no Mermaid).
+- Integración de métricas reales de monitorización.
+- Iconos del stack.
+- Aparición progresiva de secciones al hacer scroll.
 - Conexión explícita homelab ↔ experiencia profesional.
 
-No trasladado:
+No trasladar:
 - La terminal interactiva (xterm.js) ni los titulares tipo `$ whoami` / `$ ls -la`.
 - Convertir la web en un dashboard.
 - La ausencia de servicios y precios: aquí los servicios son el centro.
@@ -74,37 +61,18 @@ Orden propuesto (cambio respecto al actual: Landsraad sube y aparece una franja 
 7. **Stack & edge** con iconos.
 8. Work history, certificaciones, contacto.
 
-## 6. Tokens visuales — finales (dirección B)
+## 6. Tokens visuales
 
-Fijados en `src/styles/global.css` (`@theme` + `:root`/`:root[data-theme="light"]`). No cambiar aquí sin actualizar los dos sitios.
+Valores de partida, a validar en la exploración visual. Una vez elegidos, se fijan aquí y en la config de Tailwind 4 (`@theme`).
 
-**Tema oscuro (por defecto)**
-- Fondos: `--color-background: #0f1215`, `--color-background-alt: #12161a`, `--color-surface: #151a1e`.
-- Bordes: `--color-border: #283037`, `--color-border-strong: #3a444c`.
-- Texto: `--color-foreground: #e6e8e7`, `--color-muted-foreground: #a3acb1`, `--color-faint: #5b666e`.
-- Acento ámbar (solo): `--color-accent: --color-primary: #e9a23b` (tinta sobre ámbar: `--color-primary-ink: #16110a`).
-- Semánticos: `--color-success: #86b88c`, **`--color-degraded: #b48ee0`** (diamante violeta, ver §StatusStrip / Observed), `--color-warning: #d69a67`, `--color-danger: #d97878`, `--color-info: #7ea6c9`.
-
-**Tema claro (`[data-theme="light"]` + fallback `prefers-color-scheme`)**
-- Fondos: `#f6f4ef` / `#efede6` / `#faf9f5`.
-- Bordes: `#d9d3c6` / `#b7b0a0`.
-- Texto: `#16181a` / `#5a6469` / `#8a9096`.
-- Acento: `--color-accent: #9a5b16` (tinta `#fbf5e8`).
-- Secundario (verdor operativo): `#4e6b3a`. Verde y violeta de estado se mantienen.
-
-**Geometría**
-- `--radius-card: 4px`, `--radius-button: 4px`. Sin píldoras.
-- Rejilla decorativa: `--grid-size: 24px`; líneas `--grid-line` con opacidad ~0.045 en oscuro, ~0.055 en claro.
-
-**Tipografía**
-- `--font-sans: 'IBM Plex Sans'`, `--font-mono: 'IBM Plex Mono'`. `--font-display` apunta a Plex Sans (Space Grotesk queda autoalojada pero fuera de la cascada activa).
-- Escalas: H1 `clamp(36px, 5vw, 52px)` / H2 `clamp(32px, 4vw, 40px)` / H3 20–22 px; cuerpo 17 px; mono 11–13 px; kickers 11 px con `letter-spacing: 0.16em`.
-
-**Reglas de uso**
-- **Ámbar solo como acento**: CTAs, nodo activo del diagrama, borde de recuadros destacados ("Not sure which one fits?", tarjeta Calendly en Contact), flecha del isotipo. Jamás como fondo amplio ni para texto corrido.
-- **Colores de estado reservados**: verde = operativo, violeta diamante = degradado, hueco sin relleno = sin datos. Nunca decorativos.
-- **Sombras**: ninguna. La jerarquía se construye con espaciado, borde 1 px y contraste tonal.
-- **Contraste**: AA mínimo en ambos temas (cuerpo 17 px sobre fondo pasa holgado; mono 11 px solo para kickers en muted).
+- **Tema**: oscuro por defecto, claro disponible (respeta `prefers-color-scheme`).
+- **Neutros**: escala grafito (no negro puro), fondo de superficies con diferencia sutil de luminosidad, sin glassmorphism.
+- **Acento**: un solo color de marca, usado con moderación (CTA, enlaces, nodo activo del diagrama).
+- **Colores semánticos reservados**: verde / ámbar / rojo **solo** para estado operacional. Nunca decorativos.
+- **Tipografía**: IBM Plex Sans (texto), IBM Plex Mono (cifras, métricas, etiquetas técnicas). Escala modular, cuerpo ≥ 16 px.
+- **Radios**: pequeños y consistentes (4–8 px). Sin píldoras gigantes.
+- **Sombras**: mínimas o ninguna; la jerarquía se construye con espaciado, borde y contraste.
+- **Contraste**: WCAG 2.1 AA como mínimo en ambos temas.
 
 ## 7. Movimiento
 
