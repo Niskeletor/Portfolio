@@ -41,6 +41,11 @@ metrics:
 ---
 
 import Mermaid from '../../../components/Mermaid.astro';
+import LandsraadTopology from '../../../components/diagrams/LandsraadTopology.tsx';
+import LaLigaWorkaround from '../../../components/diagrams/LaLigaWorkaround.tsx';
+import GitOpsPipeline from '../../../components/diagrams/GitOpsPipeline.tsx';
+import ObservabilityFlow from '../../../components/diagrams/ObservabilityFlow.tsx';
+import OmniusArchitecture from '../../../components/diagrams/OmniusArchitecture.tsx';
 
 > *Corro esto en casa porque producción no debería ser la primera vez que lo depuro.*
 
@@ -84,52 +89,20 @@ operativa tiene que aguantar a usuarios reales, no solo a mi paciencia.
 
 ## Topología — y la concentración en Orion
 
-<Mermaid
-  title="Topología de Landsraad — 4+1 hipervisores Proxmox"
-  code={`%%{init: {'theme':'base','themeVariables':{'primaryColor':'#5CB6A7','primaryBorderColor':'#1F6E63','primaryTextColor':'#11161A','lineColor':'#A7B7B9','fontFamily':'IBM Plex Sans, system-ui, sans-serif'}}}%%
-flowchart TB
-    subgraph EDGE["Entrada pública"]
-      ISP1["ISP #1 · principal"]
-      ISP2["ISP #2 · DDNS (DIGI)"]
-      CF["Cloudflare Tunnel + Access"]
-      REMOTE["Sitio remoto · Pi 4<br/>Traefik + Netbird (WireGuard)"]
-    end
-    subgraph HV["Proxmox VE 9 · 4+1 hipervisores (sin clúster)"]
-      direction LR
-      P1["pve-01 · 62 GB<br/>NAS + 5 de 6 K3s + servicios"]
-      P2["pve-02 · 15,5 GB<br/>Traefik de borde + Docker + copia"]
-      P3["pve-03 · 12 GB<br/>Docker media"]
-      P4["pve-04 · N100 QuickSync<br/>LXC Jellyfin"]
-      PG["pve-gpu · RTX 5060 Ti<br/>⏸ en reposo desde ~mayo 2026"]
-    end
-    subgraph K3S["K3s v1.34 · 6 nodos · etcd ×3"]
-      CP12["control-plane 1 + 2<br/>(en pve-01)"]
-      CP3["control-plane 3<br/>(en pve-02)"]
-      W["workers: apps · media · monitoring<br/>(los 3 en pve-01)"]
-    end
-    subgraph DNS["DNS HA · Blocky ×3 (LXC, sin VIP)"]
-      D1["resolver 1 · pve-01"]
-      D2["resolver 2 · pve-02"]
-      D3["resolver 3 · pve-03"]
-    end
-    subgraph STO["Almacenamiento y copias"]
-      NAS["TrueNAS (VM en pve-01)<br/>ZFS · NFS · CSI"]
-      BK["OpenMediaVault (VM en pve-02)<br/>destino restic independiente"]
-    end
-    ISP1 --> CF
-    CF --> W
-    ISP2 -.->|plan B| P2
-    REMOTE -.->|túnel Netbird| P1
-    P1 --> CP12 & W & D1 & NAS
-    P2 --> CP3 & D2 & BK
-    P3 --> D3
-    W --> NAS
-    P1 & P3 -->|vzdump| NAS
-    P1 -->|restic| BK
-    classDef hot fill:#E9A23B,stroke:#1F6E63,color:#140A02;
-    class P1,CP12,W hot;
-`}
-/>
+<figure class="diagram-wrap">
+  <div class="diagram-title">Topología de Landsraad — 4+1 hipervisores Proxmox</div>
+  <div class="diagram-shell">
+    <LandsraadTopology client:visible />
+  </div>
+  <figcaption>
+    Cuatro hipervisores (más uno en reposo). Cinco de seis nodos K3s y
+    la VM TrueNAS viven en Orion — el badge SPOF marca esa concentración
+    como una decisión deliberada, motivada por la RAM. Las aristas
+    verdes llevan tráfico real; las ámbar son los dos bypass (DIGI y
+    junction) cuando Cloudflare está bloqueado; las grises discontinuas
+    son estructurales (NFS, restic).
+  </figcaption>
+</figure>
 
 **4+1 nodos físicos**, ~105 GB de RAM en total:
 
@@ -163,21 +136,19 @@ explosión de una mala actualización de hipervisor es un nodo, no cuatro.
 
 ## Cómo entra el tráfico al clúster
 
-<Mermaid
-  title="Tres caminos — Cloudflare principal, dos vías que esquivan el bloqueo LaLiga"
-  code={`%%{init: {'theme':'base','themeVariables':{'primaryColor':'#5CB6A7','primaryBorderColor':'#1F6E63','primaryTextColor':'#11161A','lineColor':'#A7B7B9','fontFamily':'IBM Plex Sans, system-ui, sans-serif'}}}%%
-flowchart LR
-    V["Visitante desde España"] --> Q{"¿Hay partido?<br/>¿Cloudflare bloqueado?"}
-    Q -->|No| CF["Cloudflare Tunnel"] --> K["cloudflared en K3s"] --> S["Servicio"]
-    Q -->|Sí| A["Vía 1 — sitio remoto<br/>IP pública en Betanzos"]
-    Q -->|Sí| B["Vía 2 — ISP secundario<br/>DDNS (DIGI)"]
-    A --> T["Traefik en la Pi 4"] -->|túnel Netbird| S
-    B --> N["Proxy inverso NPM en DUNE"] --> S
-    BB["blackbox · sonda TLS"] -.->|cert ajeno = bloqueo| AL["Alerta LaLigaBloqueando<br/>inhibe las demás"]
-    classDef hot fill:#E9A23B,stroke:#1F6E63,color:#140A02;
-    class A,B hot;
-`}
-/>
+<figure class="diagram-wrap">
+  <div class="diagram-title">Tres caminos — Cloudflare principal, dos vías que esquivan el bloqueo LaLiga</div>
+  <div class="diagram-shell">
+    <LaLigaWorkaround client:visible />
+  </div>
+  <figcaption>
+    La vía 0 (verde) es Cloudflare Tunnel por defecto. Cuando la sonda
+    TLS ve un certificado ajeno dispara la alerta
+    <code>LaLigaBloqueando</code> y las dos vías ámbar toman el tráfico:
+    una Raspberry Pi remota por Netbird, o el ISP secundario DIGI
+    exponiendo NPM en DUNE.
+  </figcaption>
+</figure>
 
 Cloudflare Tunnel es la entrada principal: NISFLIX, KCloud, Parody
 Critics y la puerta RDP de KC (tras Teleport) salen por `cloudflared`
@@ -211,21 +182,18 @@ vale** — era cierta para los días solo-Cloudflare, no para hoy.
 
 ## GitOps — Gitea → ArgoCD, sync manual a propósito
 
-<Mermaid
-  title="Del commit al clúster — sync manual para la plataforma, auto para dos apps"
-  code={`%%{init: {'theme':'base','themeVariables':{'primaryColor':'#5CB6A7','primaryBorderColor':'#1F6E63','primaryTextColor':'#11161A','lineColor':'#A7B7B9','fontFamily':'IBM Plex Sans, system-ui, sans-serif'}}}%%
-flowchart LR
-    C["Commit en Gitea"] --> D["ArgoCD detecta diferencia"]
-    D --> G{"Sync — manual para la plataforma<br/>auto-sync en cloudflared + kavita"}
-    G --> R["ArgoCD aplica<br/>y compara"]
-    R --> P["Rollout de pods<br/>(health checks)"]
-    SS["Sealed Secrets"] -.-> R
-    CM["cert-manager<br/>(CA privada)"] -.-> R
-    AN["Ansible: máquinas<br/>OpenTofu: VMs"] -.->|crean los nodos| R
-    classDef hot fill:#E9A23B,stroke:#1F6E63,color:#140A02;
-    class G hot;
-`}
-/>
+<figure class="diagram-wrap">
+  <div class="diagram-title">Del commit al clúster — sync manual para la plataforma, auto para dos apps</div>
+  <div class="diagram-shell">
+    <GitOpsPipeline client:visible />
+  </div>
+  <figcaption>
+    Gitea → ArgoCD → sync → apply → rollout de pods. El sync es manual
+    a propósito para 9 de las 11 Applications; <code>cloudflared</code>
+    y <code>kavita</code> van en auto-sync. SealedSecrets y
+    Ansible/OpenTofu proveen las dependencias (gris discontinuo).
+  </figcaption>
+</figure>
 
 Todo lo que toca el clúster está en Git. **Gitea** self-hosted es el
 servidor Git; **ArgoCD** reconcilia el clúster contra él. Hay
@@ -260,20 +228,19 @@ respaldado por una CA privada válida hasta 2036.
 
 ## Observabilidad — vmagent → VictoriaMetrics → ntfy
 
-<Mermaid
-  title="Métricas, sondas blackbox, 13 reglas, dos canales ntfy"
-  code={`%%{init: {'theme':'base','themeVariables':{'primaryColor':'#5CB6A7','primaryBorderColor':'#1F6E63','primaryTextColor':'#11161A','lineColor':'#A7B7B9','fontFamily':'IBM Plex Sans, system-ui, sans-serif'}}}%%
-flowchart LR
-    H["25 hosts<br/>node_exporter / windows_exporter"] --> VA["vmagent"]
-    BB["blackbox · 21 sondas<br/>etiquetadas por camino"] --> VA
-    NFS["sonda-nfs (textfile)"] --> VA
-    VA --> VM["VictoriaMetrics"]
-    VM --> GF["Grafana"]
-    VM --> VMA["vmalert · 13 reglas"] --> AM["Alertmanager<br/>inhibiciones"]
-    AM -->|urgente| N1["ntfy 🚨"]
-    AM -->|resumen| N2["ntfy 📋"]
-`}
-/>
+<figure class="diagram-wrap">
+  <div class="diagram-title">Métricas, sondas blackbox, 13 reglas, dos canales ntfy</div>
+  <div class="diagram-shell">
+    <ObservabilityFlow client:visible />
+  </div>
+  <figcaption>
+    Fan-in desde 25 hosts, 21 sondas blackbox y el textfile NFS hasta
+    <code>vmagent</code>, después VictoriaMetrics se divide en Grafana
+    (dashboards, estructural) y <code>vmalert</code> con 13 reglas →
+    Alertmanager → dos canales ntfy (urgente y resumen). Ni Prometheus,
+    ni bot de Telegram.
+  </figcaption>
+</figure>
 
 - **Métricas**: `vmagent` → **VictoriaMetrics** (compatible PromQL,
   single-node). Ningún Prometheus en el clúster.
@@ -312,24 +279,18 @@ importan. **Hoy no reivindico ningún SLO ni error budget.**
 no por avería. El hardware y la pila están intactos y se encienden bajo
 demanda.
 
-<Mermaid
-  title="Perseus / Omnius — LLM local + generación de imagen (en reposo)"
-  code={`%%{init: {'theme':'base','themeVariables':{'primaryColor':'#5CB6A7','primaryBorderColor':'#1F6E63','primaryTextColor':'#11161A','lineColor':'#A7B7B9','fontFamily':'IBM Plex Sans, system-ui, sans-serif'}}}%%
-flowchart LR
-    U["Usuario<br/>(LAN o Tailscale)"] --> OW["Open WebUI"]
-    U --> CU["ComfyUI"]
-    APP["Apps propias"] -->|API :11434| OL["Ollama"]
-    OW --> OL
-    subgraph PERSEUS["⏸ Perseus · Proxmox · 251 GB RAM · en reposo"]
-      subgraph OMNIUS["VM Omnius"]
-        OL
-        OW
-        CU
-      end
-      GPU["RTX 5060 Ti 16 GB"] -.->|VFIO passthrough| OMNIUS
-    end
-`}
-/>
+<figure class="diagram-wrap">
+  <div class="diagram-title">Perseus / Omnius — LLM local + generación de imagen (en reposo)</div>
+  <div class="diagram-shell">
+    <OmniusArchitecture client:visible />
+  </div>
+  <figcaption>
+    Perseus es un hipervisor Proxmox dedicado con 251 GB de RAM y una
+    RTX 5060 Ti 16 GB que entra por VFIO en la VM Omnius (Ollama,
+    Open WebUI, ComfyUI). Todo el subflow se dibuja atenuado con un
+    marcador ⏸ — en reposo desde ~mayo 2026.
+  </figcaption>
+</figure>
 
 - **Perseus** — Proxmox VE, Xeon E5-2678 v3 (12c/24t), **251 GB RAM**,
   NVMe de 232 GB. Vive en un segmento 192.168.2.x aparte; no migró a la

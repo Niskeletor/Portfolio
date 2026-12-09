@@ -41,6 +41,11 @@ metrics:
 ---
 
 import Mermaid from '../../../components/Mermaid.astro';
+import LandsraadTopology from '../../../components/diagrams/LandsraadTopology.tsx';
+import LaLigaWorkaround from '../../../components/diagrams/LaLigaWorkaround.tsx';
+import GitOpsPipeline from '../../../components/diagrams/GitOpsPipeline.tsx';
+import ObservabilityFlow from '../../../components/diagrams/ObservabilityFlow.tsx';
+import OmniusArchitecture from '../../../components/diagrams/OmniusArchitecture.tsx';
 
 > *I run this at home because production shouldn't be the first time I debug it.*
 
@@ -82,52 +87,19 @@ just to my own patience.
 
 ## Topology — and the concentration on Orion
 
-<Mermaid
-  title="Landsraad topology — 4+1 Proxmox hypervisors"
-  code={`%%{init: {'theme':'base','themeVariables':{'primaryColor':'#5CB6A7','primaryBorderColor':'#1F6E63','primaryTextColor':'#11161A','lineColor':'#A7B7B9','fontFamily':'IBM Plex Sans, system-ui, sans-serif'}}}%%
-flowchart TB
-    subgraph EDGE["Public entry"]
-      ISP1["ISP #1 · primary"]
-      ISP2["ISP #2 · DDNS (DIGI)"]
-      CF["Cloudflare Tunnel + Access"]
-      REMOTE["Remote site · Pi 4<br/>Traefik + Netbird (WireGuard)"]
-    end
-    subgraph HV["Proxmox VE 9 · 4+1 hypervisors (no cluster)"]
-      direction LR
-      P1["pve-01 · 62 GB<br/>NAS + 5 of 6 K3s + services"]
-      P2["pve-02 · 15.5 GB<br/>Edge Traefik + Docker + backup"]
-      P3["pve-03 · 12 GB<br/>Docker media"]
-      P4["pve-04 · N100 QuickSync<br/>LXC Jellyfin"]
-      PG["pve-gpu · RTX 5060 Ti<br/>⏸ dormant since ~May 2026"]
-    end
-    subgraph K3S["K3s v1.34 · 6 nodes · etcd ×3"]
-      CP12["control-plane 1 + 2<br/>(on pve-01)"]
-      CP3["control-plane 3<br/>(on pve-02)"]
-      W["workers: apps · media · monitoring<br/>(all 3 on pve-01)"]
-    end
-    subgraph DNS["DNS HA · Blocky ×3 (LXC, no VIP)"]
-      D1["resolver 1 · pve-01"]
-      D2["resolver 2 · pve-02"]
-      D3["resolver 3 · pve-03"]
-    end
-    subgraph STO["Storage & backup"]
-      NAS["TrueNAS (VM on pve-01)<br/>ZFS · NFS · CSI"]
-      BK["OpenMediaVault (VM on pve-02)<br/>independent restic target"]
-    end
-    ISP1 --> CF
-    CF --> W
-    ISP2 -.->|plan B| P2
-    REMOTE -.->|Netbird tunnel| P1
-    P1 --> CP12 & W & D1 & NAS
-    P2 --> CP3 & D2 & BK
-    P3 --> D3
-    W --> NAS
-    P1 & P3 -->|vzdump| NAS
-    P1 -->|restic| BK
-    classDef hot fill:#E9A23B,stroke:#1F6E63,color:#140A02;
-    class P1,CP12,W hot;
-`}
-/>
+<figure class="diagram-wrap">
+  <div class="diagram-title">Landsraad topology — 4+1 Proxmox hypervisors</div>
+  <div class="diagram-shell">
+    <LandsraadTopology client:visible />
+  </div>
+  <figcaption>
+    Four hypervisors (plus one dormant). Five of six K3s nodes and the
+    TrueNAS VM live on Orion — the SPOF badge marks it as a deliberate,
+    RAM-driven choice. Sea-green edges carry real traffic; amber edges
+    are bypass paths (DIGI + junction) used when Cloudflare is blocked;
+    gray dashed edges are structural (NFS, restic).
+  </figcaption>
+</figure>
 
 **4+1 physical nodes**, ~105 GB RAM in total:
 
@@ -161,21 +133,19 @@ one node, not four.
 
 ## How traffic reaches the cluster
 
-<Mermaid
-  title="Three paths in — Cloudflare primary, two bypass paths for the LaLiga block"
-  code={`%%{init: {'theme':'base','themeVariables':{'primaryColor':'#5CB6A7','primaryBorderColor':'#1F6E63','primaryTextColor':'#11161A','lineColor':'#A7B7B9','fontFamily':'IBM Plex Sans, system-ui, sans-serif'}}}%%
-flowchart LR
-    V["Visitor (Spain)"] --> Q{"Match on TV?<br/>Cloudflare blocked?"}
-    Q -->|No| CF["Cloudflare Tunnel"] --> K["cloudflared in K3s"] --> S["Service"]
-    Q -->|Yes| A["Path 1 — remote site<br/>public IP in Betanzos"]
-    Q -->|Yes| B["Path 2 — secondary ISP<br/>DDNS (DIGI)"]
-    A --> T["Traefik on Pi 4"] -->|Netbird tunnel| S
-    B --> N["NPM reverse proxy on DUNE"] --> S
-    BB["blackbox · TLS probe"] -.->|foreign cert = block| AL["Alert: LaLigaBloqueando<br/>inhibits the rest"]
-    classDef hot fill:#E9A23B,stroke:#1F6E63,color:#140A02;
-    class A,B hot;
-`}
-/>
+<figure class="diagram-wrap">
+  <div class="diagram-title">Three paths in — Cloudflare primary, two bypass paths for the LaLiga block</div>
+  <div class="diagram-shell">
+    <LaLigaWorkaround client:visible />
+  </div>
+  <figcaption>
+    Path 0 (sea-green) is the default Cloudflare Tunnel. When the TLS
+    probe sees a foreign cert it fires the <code>LaLigaBloqueando</code>
+    alert and the two bypass paths (amber) carry traffic: a remote
+    Raspberry Pi over Netbird, or the DIGI secondary ISP exposing NPM
+    on DUNE.
+  </figcaption>
+</figure>
 
 Cloudflare Tunnel is the primary way in: NISFLIX, KCloud, Parody Critics
 and the Teleport-fronted RDP gateway all exit through `cloudflared`
@@ -208,21 +178,18 @@ holds** — it was true for Cloudflare-only days, not today.
 
 ## GitOps — Gitea → ArgoCD, sync manual on purpose
 
-<Mermaid
-  title="From commit to cluster — manual sync for the platform, auto for two apps"
-  code={`%%{init: {'theme':'base','themeVariables':{'primaryColor':'#5CB6A7','primaryBorderColor':'#1F6E63','primaryTextColor':'#11161A','lineColor':'#A7B7B9','fontFamily':'IBM Plex Sans, system-ui, sans-serif'}}}%%
-flowchart LR
-    C["Commit in Gitea"] --> D["ArgoCD detects drift"]
-    D --> G{"Sync — manual for platform<br/>auto-sync for cloudflared + kavita"}
-    G --> R["ArgoCD applies<br/>and compares"]
-    R --> P["Pod rollout<br/>(health checks)"]
-    SS["Sealed Secrets"] -.-> R
-    CM["cert-manager<br/>(private CA)"] -.-> R
-    AN["Ansible: machines<br/>OpenTofu: VMs"] -.->|provision the nodes| R
-    classDef hot fill:#E9A23B,stroke:#1F6E63,color:#140A02;
-    class G hot;
-`}
-/>
+<figure class="diagram-wrap">
+  <div class="diagram-title">From commit to cluster — manual sync for the platform, auto for two apps</div>
+  <div class="diagram-shell">
+    <GitOpsPipeline client:visible />
+  </div>
+  <figcaption>
+    Gitea → ArgoCD → sync → apply → pod rollout. Sync is intentionally
+    manual for 9 of 11 Applications; <code>cloudflared</code> and
+    <code>kavita</code> ride on auto-sync. SealedSecrets and
+    Ansible/OpenTofu provision the dependencies (gray dashed).
+  </figcaption>
+</figure>
 
 Everything that touches the cluster is in Git. Self-hosted **Gitea** is
 the Git server; **ArgoCD** reconciles the cluster from it. There are
@@ -255,20 +222,19 @@ machine-side secrets live in `.env` files or Vault; TLS comes from
 
 ## Observability — vmagent → VictoriaMetrics → ntfy
 
-<Mermaid
-  title="Metrics, blackbox probes, 13 alert rules, two ntfy channels"
-  code={`%%{init: {'theme':'base','themeVariables':{'primaryColor':'#5CB6A7','primaryBorderColor':'#1F6E63','primaryTextColor':'#11161A','lineColor':'#A7B7B9','fontFamily':'IBM Plex Sans, system-ui, sans-serif'}}}%%
-flowchart LR
-    H["25 hosts<br/>node_exporter / windows_exporter"] --> VA["vmagent"]
-    BB["blackbox · 21 probes<br/>labelled by path"] --> VA
-    NFS["sonda-nfs (textfile)"] --> VA
-    VA --> VM["VictoriaMetrics"]
-    VM --> GF["Grafana"]
-    VM --> VMA["vmalert · 13 rules"] --> AM["Alertmanager<br/>inhibitions"]
-    AM -->|urgent| N1["ntfy 🚨"]
-    AM -->|digest| N2["ntfy 📋"]
-`}
-/>
+<figure class="diagram-wrap">
+  <div class="diagram-title">Metrics, blackbox probes, 13 alert rules, two ntfy channels</div>
+  <div class="diagram-shell">
+    <ObservabilityFlow client:visible />
+  </div>
+  <figcaption>
+    Fan-in from 25 hosts, 21 blackbox probes and the NFS textfile into
+    <code>vmagent</code>, then VictoriaMetrics splits into Grafana
+    (dashboards, structural) and <code>vmalert</code> with 13 rules →
+    Alertmanager → two ntfy channels (urgent and digest). No Prometheus.
+    No Telegram bot.
+  </figcaption>
+</figure>
 
 - **Metrics**: `vmagent` → **VictoriaMetrics** (PromQL-compatible,
   single-node). No Prometheus in the cluster.
@@ -305,24 +271,18 @@ an SLO or an error budget today.
 not failure. The hardware and the stack are intact and come back on
 demand.
 
-<Mermaid
-  title="Perseus / Omnius — local LLM + image generation (dormant)"
-  code={`%%{init: {'theme':'base','themeVariables':{'primaryColor':'#5CB6A7','primaryBorderColor':'#1F6E63','primaryTextColor':'#11161A','lineColor':'#A7B7B9','fontFamily':'IBM Plex Sans, system-ui, sans-serif'}}}%%
-flowchart LR
-    U["User<br/>(LAN or Tailscale)"] --> OW["Open WebUI"]
-    U --> CU["ComfyUI"]
-    APP["Own apps"] -->|API :11434| OL["Ollama"]
-    OW --> OL
-    subgraph PERSEUS["⏸ Perseus · Proxmox · 251 GB RAM · dormant"]
-      subgraph OMNIUS["VM Omnius"]
-        OL
-        OW
-        CU
-      end
-      GPU["RTX 5060 Ti 16 GB"] -.->|VFIO passthrough| OMNIUS
-    end
-`}
-/>
+<figure class="diagram-wrap">
+  <div class="diagram-title">Perseus / Omnius — local LLM + image generation (dormant)</div>
+  <div class="diagram-shell">
+    <OmniusArchitecture client:visible />
+  </div>
+  <figcaption>
+    Perseus is a dedicated Proxmox hypervisor with 251 GB RAM and an
+    RTX 5060 Ti 16 GB passed through via VFIO to the Omnius VM (Ollama,
+    Open WebUI, ComfyUI). The whole subflow renders dimmed with a
+    ⏸ marker — in reposo since ~May 2026.
+  </figcaption>
+</figure>
 
 - **Perseus** — Proxmox VE, Xeon E5-2678 v3 (12c/24t), **251 GB RAM**,
   232 GB NVMe. Lives on a separate 192.168.2.x segment; never migrated
