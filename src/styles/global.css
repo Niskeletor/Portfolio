@@ -209,6 +209,79 @@
     padding-block: clamp(80px, 10vw, 128px);
   }
 
+  /* R6.4 — hero texture: subtle sea-green dot grid, scoped to .hero only. */
+  .hero {
+    background-image:
+      radial-gradient(circle at 1px 1px,
+                      rgba(92, 182, 167, 0.06) 1px,
+                      transparent 0);
+    background-size: 24px 24px;
+  }
+  :root[data-theme="light"] .hero,
+  :root:not([data-theme="dark"]) .hero {
+    background-image:
+      radial-gradient(circle at 1px 1px,
+                      rgba(31, 110, 99, 0.08) 1px,
+                      transparent 0);
+  }
+
+  /* R6.4 Part C — hero divider separating message from evidence. */
+  .hero-divider {
+    border: 0;
+    border-top: 1px solid color-mix(in oklab, var(--color-sea-green) 50%, transparent);
+    margin: 48px 0 24px;
+  }
+
+  /* R6.4 Part A — terminal widget. */
+  .terminal-card {
+    background: #0F1013;
+    border-radius: 8px;
+    max-width: 520px;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+  }
+  :root[data-theme="light"] .terminal-card,
+  :root:not([data-theme="dark"]) .terminal-card {
+    background: #11161A;
+  }
+  .terminal-chrome {
+    display: grid;
+    grid-template-columns: auto auto auto 1fr auto;
+    gap: 6px;
+    align-items: center;
+    height: 36px;
+    padding: 0 14px;
+    background: #1A1D22;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .terminal-chrome .dot {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+  .terminal-chrome .terminal-title {
+    justify-self: center;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: #8a9096;
+  }
+  .terminal-body {
+    padding: 20px 24px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.6;
+    color: #E6E8E7;
+    white-space: pre;
+    overflow-x: auto;
+  }
+  .terminal-prompt {
+    color: var(--color-sea-green);
+  }
+  .terminal-out {
+    color: #8a9096;
+  }
+
   /* R6.3 Fix N — Experience timeline rail: 1px sea-green line on the date
      column edge, with a small dot per role. */
   .exp-rail .exp-date {
