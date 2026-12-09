@@ -4,6 +4,7 @@ import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
+import react from '@astrojs/react';
 
 const EXCLUDED = [
   /\/blog(\/.*)?$/,
@@ -33,5 +34,6 @@ export default defineConfig({
         },
       },
     }),
-  ]
+    react(),
+  ],
 });
