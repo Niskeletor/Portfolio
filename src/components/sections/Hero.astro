@@ -4,9 +4,20 @@ interface Props { lang: Lang; }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const isEN = lang === 'en';
+
+// R6.4: terminal content — snapshot, no cursor. The digit "6" on the
+// last line renders in sea-green as the anchor for "real infrastructure".
+const prompt = (c: string) => c;
 ---
-<section id="hero" aria-label={isEN ? 'Introduction' : 'Introducción'} class="grid-bg" style="background-color: var(--color-background);">
-  <div class="mx-auto px-6 pt-16" style="max-width: 1200px;">
+<section id="hero" class="hero" aria-label={isEN ? 'Introduction' : 'Introducción'} style="background-color: var(--color-background); position: relative; overflow: hidden;">
+  <!-- Signature diagonal — one subtle 1px sea-green mark in the left margin -->
+  <svg aria-hidden="true" width="140" height="140" viewBox="0 0 140 140"
+       style="position: absolute; top: 160px; left: 24px; pointer-events: none; opacity: 0.6;">
+    <line x1="0" y1="120" x2="120" y2="0"
+          stroke="var(--color-sea-green)" stroke-width="1" stroke-opacity="0.25" />
+  </svg>
+
+  <div class="mx-auto px-6 pt-16 relative" style="max-width: 1200px;">
     <div class="flex items-center justify-between pb-3 mb-10 border-b" style="border-color: var(--color-border);">
       <span class="kicker" style="color: var(--color-muted-foreground);">{t('kicker.hero')}</span>
       <div class="flex items-center gap-2.5" style="flex-wrap: nowrap; white-space: nowrap;">
@@ -16,20 +27,20 @@ const isEN = lang === 'en';
       </div>
     </div>
 
-    <div class="grid lg:grid-cols-[minmax(0,1fr)_420px] gap-10 lg:gap-14 items-start">
+    <div class="grid lg:grid-cols-[minmax(0,1fr)_480px] gap-10 lg:gap-14 items-start">
       <div class="flex flex-col min-w-0">
-        <span class="font-mono-token" style="font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-sea-green);">
-          {t('hero.greeting')}
-        </span>
-        <h1 class="m-0 mt-2 font-semibold tracking-tight" style="font-size: clamp(42px, 6vw, 72px); line-height: 1.02; letter-spacing: -0.045em; color: var(--color-foreground); font-family: var(--font-sans);">
+        <h1 class="m-0 font-semibold tracking-tight" style="font-size: clamp(42px, 6vw, 72px); line-height: 1.02; letter-spacing: -0.045em; color: var(--color-foreground); font-family: var(--font-sans);">
           {t('hero.slogan1')}<br>
           {t('hero.slogan2')}
         </h1>
-        <p class="mt-5" style="font-size: clamp(18px, 2vw, 21px); line-height: 1.45; color: var(--color-muted-foreground);">
-          {t('hero.role')} — {t('hero.tagline')}
+        <p class="mt-5 italic" style="font-size: clamp(17px, 1.7vw, 19px); line-height: 1.5; color: var(--color-muted-foreground);">
+          {t('hero.outcome')}
+        </p>
+        <p class="mt-3 font-mono-token" style="font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.05em; color: var(--color-sea-green);">
+          {t('hero.tools')}
         </p>
         <p class="mt-5 font-mono-token" style="font-family: var(--font-mono); font-size: 13px; line-height: 22px; color: var(--color-muted-foreground);">
-          {t('hero.location')}<br>{t('hero.commerce')}
+          {t('hero.meta')}
         </p>
 
         <div class="flex flex-wrap gap-3 mt-7">
@@ -49,75 +60,60 @@ const isEN = lang === 'en';
 
         <p class="mt-5" style="font-size: 15px; line-height: 1.5;">
           <a href="#contact" style="color: var(--color-foreground); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--color-border-strong);">
-            {t('hero.cta.contact')}
+            {t('hero.open')}
           </a>
         </p>
-        <p class="mt-1.5" style="font-size: 14px; line-height: 1.5; color: var(--color-muted-foreground);">{t('hero.recruiter')}</p>
+
+        <!-- Mobile compressed terminal (F) — sits below CTAs/open-to on <md -->
+        <div class="md:hidden mt-7 terminal-card" aria-label={isEN ? 'Terminal snapshot' : 'Instantánea de terminal'}>
+          <div class="terminal-chrome">
+            <span class="dot" style="background: #EF4444;"></span>
+            <span class="dot" style="background: #F59E0B;"></span>
+            <span class="dot" style="background: #10B981;"></span>
+            <span class="terminal-title">pablo@landsraad ~</span>
+            <span></span>
+          </div>
+          <pre class="terminal-body" style="margin: 0;"><span class="terminal-prompt">$</span> kubectl get nodes
+<span class="terminal-out"><span style="color: var(--color-sea-green);">6</span> · all Ready</span></pre>
+        </div>
       </div>
 
-      <figure aria-label={isEN ? 'FIG 01 — Landsraad system topology (simplified)' : 'FIG 01 — Topología del sistema Landsraad (simplificada)'}
-              class="hidden md:block self-start m-0"
-              style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 4px; padding: 20px;">
-        <figcaption class="font-mono-token"
-                    style="font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--color-muted-foreground); margin-bottom: 14px;">
-          FIG 01 / {isEN ? 'SYSTEM TOPOLOGY' : 'TOPOLOGÍA DEL SISTEMA'}
-        </figcaption>
-        <svg viewBox="0 0 420 300" width="100%" role="img" aria-hidden="true"
-             style="display: block; font-family: var(--font-mono);">
-          <g fill="none" stroke="var(--color-border-strong)" stroke-width="1">
-            <path d="M210 44 L90 100" />
-            <path d="M210 44 L210 100" />
-            <path d="M210 44 L330 100" />
-            <path d="M90 134 L210 200" />
-            <path d="M210 134 L210 200" />
-            <path d="M330 134 L210 200" />
-          </g>
+      <!-- Desktop terminal widget (A) — replaces former FIG 01. -->
+      <aside class="hidden md:block terminal-card" aria-label={isEN ? 'Terminal snapshot' : 'Instantánea de terminal'}>
+        <div class="terminal-chrome">
+          <span class="dot" style="background: #EF4444;"></span>
+          <span class="dot" style="background: #F59E0B;"></span>
+          <span class="dot" style="background: #10B981;"></span>
+          <span class="terminal-title">pablo@landsraad ~ zsh</span>
+          <span></span>
+        </div>
+        <pre class="terminal-body" style="margin: 0;"><span class="terminal-prompt">$</span> whoami
+<span class="terminal-out">pablo nistal · A Coruña, EU</span>
 
-          <g fill="var(--color-surface)" stroke="#5CB6A7" stroke-width="1.5">
-            <rect x="150" y="14"  width="120" height="30" rx="2" />
-            <rect x="38"  y="104" width="104" height="30" rx="2" />
-            <rect x="158" y="104" width="104" height="30" rx="2" />
-            <rect x="278" y="104" width="104" height="30" rx="2" />
-          </g>
-          <rect x="120" y="200" width="180" height="36" rx="2"
-                fill="var(--color-surface)" stroke="var(--color-accent)" stroke-width="1.5" />
+<span class="terminal-prompt">$</span> cat role.txt
+<span class="terminal-out">DevOps / SRE · Observability · MCP / AI agents</span>
 
-          <g text-anchor="middle" style="font-size: 11px; fill: var(--color-foreground);">
-            <text x="210" y="33">git + argo cd</text>
-            <text x="90"  y="123">node 01</text>
-            <text x="210" y="123">node 02</text>
-            <text x="330" y="123">node 03</text>
-            <text x="210" y="223">
-              <tspan fill="var(--color-accent)">★</tspan> observability
-            </text>
-          </g>
-
-          <g style="font-size: 10px; letter-spacing: 0.12em; fill: var(--color-muted-foreground);">
-            <text x="0" y="30">GIT · IaC</text>
-            <text x="0" y="120">NODES</text>
-            <text x="0" y="220">OBSERVED</text>
-            <text x="0" y="276">TLM</text>
-            <text x="210" y="276" text-anchor="middle">slo 30d · ≈99.9 % · 6/6 · 12/12</text>
-          </g>
-        </svg>
-      </figure>
+<span class="terminal-prompt">$</span> kubectl get nodes --no-headers | wc -l
+<span class="terminal-out"><span style="color: var(--color-sea-green);">6</span> · landsraad cluster · all Ready</span></pre>
+      </aside>
     </div>
 
-    <div class="mt-14">
-      <div class="border-t py-5" style="border-color: var(--color-border);">
-        <div class="grid grid-cols-3">
-          <div class="min-w-0 py-3.5 px-4" style="border-left: 1px solid var(--color-border-strong);">
-            <div class="font-mono-token font-medium" style="font-family: var(--font-mono); font-size: 32px; color: var(--color-foreground); line-height: 1.2;">6+</div>
-            <div class="mt-1.5" style="font-size: 13px; line-height: 1.4; color: var(--color-muted-foreground);">{t('hero.metrics.years')}</div>
-          </div>
-          <div class="min-w-0 py-3.5 px-4" style="border-left: 1px solid var(--color-border-strong);">
-            <div class="font-mono-token font-medium" style="font-family: var(--font-mono); font-size: 32px; color: var(--color-foreground); line-height: 1.2;">2M+</div>
-            <div class="mt-1.5" style="font-size: 13px; line-height: 1.4; color: var(--color-muted-foreground);">{t('hero.metrics.metrics')}</div>
-          </div>
-          <div class="min-w-0 py-3.5 px-4" style="border-left: 1px solid var(--color-border-strong);">
-            <div class="font-mono-token font-medium" style="font-family: var(--font-mono); font-size: 32px; color: var(--color-foreground); line-height: 1.2;">≈98 %</div>
-            <div class="mt-1.5" style="font-size: 13px; line-height: 1.4; color: var(--color-muted-foreground);">{t('hero.metrics.fleet')}</div>
-          </div>
+    <!-- R6.4 Part C — sea-green divider separates "message" above from "evidence" below -->
+    <hr class="hero-divider" aria-hidden="true" />
+
+    <div class="hero-evidence">
+      <div class="grid grid-cols-3">
+        <div class="min-w-0 py-3.5 px-4" style="border-left: 1px solid var(--color-border-strong);">
+          <div class="font-mono-token font-medium" style="font-family: var(--font-mono); font-size: 32px; color: var(--color-foreground); line-height: 1.2;">6+</div>
+          <div class="mt-1.5" style="font-size: 13px; line-height: 1.4; color: var(--color-muted-foreground);">{t('hero.metrics.years')}</div>
+        </div>
+        <div class="min-w-0 py-3.5 px-4" style="border-left: 1px solid var(--color-border-strong);">
+          <div class="font-mono-token font-medium" style="font-family: var(--font-mono); font-size: 32px; color: var(--color-foreground); line-height: 1.2;">2M+</div>
+          <div class="mt-1.5" style="font-size: 13px; line-height: 1.4; color: var(--color-muted-foreground);">{t('hero.metrics.metrics')}</div>
+        </div>
+        <div class="min-w-0 py-3.5 px-4" style="border-left: 1px solid var(--color-border-strong);">
+          <div class="font-mono-token font-medium" style="font-family: var(--font-mono); font-size: 32px; color: var(--color-foreground); line-height: 1.2;">≈98 %</div>
+          <div class="mt-1.5" style="font-size: 13px; line-height: 1.4; color: var(--color-muted-foreground);">{t('hero.metrics.fleet')}</div>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-3 font-mono-token"

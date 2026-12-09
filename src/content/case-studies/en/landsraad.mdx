@@ -42,6 +42,17 @@ import Mermaid from '../../../components/Mermaid.astro';
 
 > *I run this at home because production shouldn't be the first time I debug it.*
 
+<figure aria-label="FIG 01 — Landsraad system topology (simplified)" className="not-prose my-8" style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: '4px', padding: '20px', maxWidth: '520px' }}>
+  <figcaption className="font-mono-token" style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--color-muted-foreground)', marginBottom: '14px' }}>FIG 01 / SYSTEM TOPOLOGY</figcaption>
+  <svg viewBox="0 0 420 300" width="100%" role="img" aria-hidden="true" style={{ display: 'block', fontFamily: 'var(--font-mono)' }}>
+    <g fill="none" stroke="var(--color-border-strong)" stroke-width="1"><path d="M210 44 L90 100" /><path d="M210 44 L210 100" /><path d="M210 44 L330 100" /><path d="M90 134 L210 200" /><path d="M210 134 L210 200" /><path d="M330 134 L210 200" /></g>
+    <g fill="var(--color-surface)" stroke="#5CB6A7" stroke-width="1.5"><rect x="150" y="14" width="120" height="30" rx="2" /><rect x="38" y="104" width="104" height="30" rx="2" /><rect x="158" y="104" width="104" height="30" rx="2" /><rect x="278" y="104" width="104" height="30" rx="2" /></g>
+    <rect x="120" y="200" width="180" height="36" rx="2" fill="var(--color-surface)" stroke="var(--color-accent)" stroke-width="1.5" />
+    <g text-anchor="middle" style={{ fontSize: '11px', fill: 'var(--color-foreground)' }}><text x="210" y="33">git + argo cd</text><text x="90" y="123">node 01</text><text x="210" y="123">node 02</text><text x="330" y="123">node 03</text><text x="210" y="223"><tspan fill="var(--color-accent)">★</tspan> observability</text></g>
+    <g style={{ fontSize: '10px', letterSpacing: '0.12em', fill: 'var(--color-muted-foreground)' }}><text x="0" y="30">GIT · IaC</text><text x="0" y="120">NODES</text><text x="0" y="220">OBSERVED</text><text x="0" y="276">TLM</text><text x="210" y="276" text-anchor="middle">slo 30d · ≈99.9 % · 6/6 · 12/12</text></g>
+  </svg>
+</figure>
+
 ## Overview
 
 Landsraad is a multi-node homelab I run as if it were production:
