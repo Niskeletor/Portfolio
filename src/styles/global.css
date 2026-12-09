@@ -546,6 +546,41 @@
     border-color: var(--color-primary);
   }
 
+  /* R8 — hero CTAs: CV primary (sea-green), Calendly secondary (bordered). */
+  .cta-primary,
+  .cta-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px 22px;
+    border-radius: 6px;
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    border: 1px solid transparent;
+    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+  }
+  .cta-primary {
+    background: var(--color-primary);
+    color: var(--color-background);
+    border-color: var(--color-primary);
+  }
+  .cta-primary:hover {
+    background: var(--color-primary-strong);
+    border-color: var(--color-primary-strong);
+  }
+  .cta-secondary {
+    background: transparent;
+    color: var(--color-primary);
+    border-color: var(--color-primary);
+  }
+  .cta-secondary:hover {
+    background: color-mix(in oklab, var(--color-primary) 10%, transparent);
+  }
+
   /* Trust zone — stat row + shipped sentence + status strip, below hero. */
   .trust-zone {
     border-top: 1px solid var(--color-border);
@@ -748,4 +783,80 @@
 }
 ::-webkit-scrollbar-thumb:hover {
   background: color-mix(in oklab, var(--color-primary) 60%, var(--color-border));
+}
+
+/* R8 — legal / impressum pages (editorial, same reading line as the hero). */
+.legal-page {
+  padding-top: clamp(96px, 10vw, 144px);
+  padding-bottom: clamp(64px, 8vw, 96px);
+  background-color: var(--color-background);
+}
+.legal-inner {
+  max-width: 720px;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+  color: var(--color-foreground);
+}
+.legal-back {
+  display: inline-block;
+  margin-bottom: 2rem;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  color: var(--color-muted-foreground);
+  text-decoration: none;
+  transition: color 120ms ease;
+}
+.legal-back:hover { color: var(--color-primary); }
+.legal-title {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-variation-settings: 'opsz' 48, 'SOFT' 60, 'wght' 500;
+  font-weight: 500;
+  font-size: clamp(36px, 4vw, 56px);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  margin: 0 0 1rem;
+}
+.legal-lede {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--color-muted-foreground);
+  margin: 0 0 2.5rem;
+  max-width: 56ch;
+}
+.legal-inner h2 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 16px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--color-foreground);
+  margin: 2rem 0 0.75rem;
+}
+.legal-inner p,
+.legal-inner li {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--color-foreground);
+}
+.legal-inner p { margin: 0 0 1rem; }
+.legal-list {
+  list-style: disc;
+  padding-left: 1.25rem;
+  margin: 0 0 1.5rem;
+}
+.legal-list li { margin-bottom: 0.75rem; }
+.legal-inner a {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.legal-inner a:hover { color: var(--color-primary-strong); }
+.legal-meta {
+  margin-top: 2.5rem !important;
+  font-family: var(--font-mono);
+  font-size: 13px !important;
+  color: var(--color-muted-foreground) !important;
 }

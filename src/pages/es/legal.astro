@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+<BaseLayout
+  title="Privacidad y aviso legal — Pablo Nistal"
+  description="Privacidad y aviso legal. Sin analíticas, sin cookies, sin rastreadores de terceros."
+  lang="es"
+  altPath="/legal"
+  noindex={true}
+>
+  <article class="legal-page">
+    <div class="legal-inner">
+      <a href="/es/" class="legal-back">← Volver al inicio</a>
+      <h1 class="legal-title">Privacidad y aviso legal</h1>
+      <p class="legal-lede">Este sitio no recoge datos personales de quienes lo visitan.</p>
+
+      <ul class="legal-list">
+        <li>
+          Sin analíticas (ni Google Analytics, ni Plausible, ni Umami,
+          ni píxeles de seguimiento propios o de terceros).
+        </li>
+        <li>El sitio no instala cookies.</li>
+        <li>
+          Las tipografías (Fraunces, IBM Plex Sans, IBM Plex Mono) se sirven
+          en WOFF2 desde el propio dominio; no se realizan peticiones a Google
+          Fonts ni a otras CDNs para cargarlas.
+        </li>
+        <li>
+          El sitio se sirve desde Cloudflare Pages. Cloudflare puede registrar
+          metadatos de la petición (dirección IP, user agent, marca temporal)
+          con fines de prevención de abusos y caché. Puedes consultar su
+          política en
+          <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">cloudflare.com/privacypolicy</a>.
+        </li>
+        <li>
+          Enlaces externos: el botón "Reservar llamada de 30 min" abre
+          <a href="https://calendly.com/nistall" target="_blank" rel="noopener noreferrer">Calendly</a>.
+          Cualquier dato que envíes a Calendly queda regido por la política
+          de privacidad de Calendly.
+        </li>
+      </ul>
+
+      <h2>Contacto para solicitudes de privacidad</h2>
+      <p><a href="mailto:pnistalrio@gmail.com">pnistalrio@gmail.com</a></p>
+
+      <p class="legal-meta">Última actualización: 2026-12-09.</p>
+    </div>
+  </article>
+</BaseLayout>

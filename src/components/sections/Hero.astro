@@ -4,7 +4,7 @@ interface Props { lang: Lang; }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const isEN = lang === 'en';
-// R7 — Atlantic editorial hero. Single column, max-width 720px.
+// R7 — Atlantic editorial hero. R8 — 1200px outer grid, 720px inner column.
 // Owner's name is protagonist; cartographic bearing-lines background is
 // scoped to .hero only; no SYS-NN kicker, no terminal, no arrows.
 ---
@@ -53,29 +53,30 @@ const isEN = lang === 'en';
     </g>
   </svg>
 
-  <div class="mx-auto px-6 relative" style="max-width: 720px; z-index: 1;">
-    <h1 class="hero-name">Pablo Nistal</h1>
+  <!-- R8 — outer container anchors to the 1200px grid shared with the rest of
+       the page; inner column keeps the 720px editorial reading line. -->
+  <div class="mx-auto px-6 relative" style="max-width: 1200px; z-index: 1;">
+    <div style="max-width: 720px;">
+      <h1 class="hero-name">Pablo Nistal</h1>
 
-    <p class="hero-intro">{t('hero.intro')}</p>
+      <p class="hero-intro">{t('hero.intro')}</p>
 
-    <p class="hero-coords">43.3851° N · 8.4007° W</p>
+      <p class="hero-coords">43.3851° N · 8.4007° W</p>
 
-    <hr class="hero-rule" />
+      <hr class="hero-rule" />
 
-    <p class="hero-status" set:html={t('hero.status.prose')}></p>
+      <p class="hero-status" set:html={t('hero.status.prose')}></p>
 
-    <div class="hero-actions">
-      <a href="https://calendly.com/nistall" target="_blank" rel="noopener noreferrer"
-         class="btn btn-primary">
-        {t('hero.cta.call')}
-      </a>
-      <a href="mailto:pablo@nistall.dev" class="btn btn-ghost">
-        Email
-      </a>
-      <a href="/cv/Pablo-Nistal-CV.pdf" target="_blank" rel="noopener noreferrer"
-         class="btn btn-ghost">
-        CV
-      </a>
+      <!-- R8 — CV first (primary, sea-green), Calendly second (secondary). -->
+      <div class="hero-ctas" style="margin-top: 2rem; display: flex; gap: 1rem; flex-wrap: wrap;">
+        <a href="/cv.pdf?v=2026-12" class="cta-primary" download>
+          {isEN ? 'Download CV (PDF)' : 'Descargar CV (PDF)'}
+        </a>
+        <a href="https://calendly.com/nistall/30min" class="cta-secondary"
+           target="_blank" rel="noopener noreferrer">
+          {isEN ? 'Book a 30-min call' : 'Reservar llamada de 30 min'}
+        </a>
+      </div>
     </div>
   </div>
 </section>

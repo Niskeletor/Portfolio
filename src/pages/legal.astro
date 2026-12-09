@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout
+  title="Privacy & legal — Pablo Nistal"
+  description="Privacy and legal notice. No analytics, no cookies, no third-party trackers."
+  lang="en"
+  altPath="/es/legal"
+  noindex={true}
+>
+  <article class="legal-page">
+    <div class="legal-inner">
+      <a href="/" class="legal-back">← Back home</a>
+      <h1 class="legal-title">Privacy &amp; legal</h1>
+      <p class="legal-lede">This site collects no personal data about visitors.</p>
+
+      <ul class="legal-list">
+        <li>
+          No analytics (no Google Analytics, no Plausible, no Umami, no
+          first- or third-party tracking pixels).
+        </li>
+        <li>No cookies set by this site.</li>
+        <li>
+          Fonts (Fraunces, IBM Plex Sans, IBM Plex Mono) are self-hosted as
+          WOFF2; no requests are made to Google Fonts or other CDNs for them.
+        </li>
+        <li>
+          The site is served by Cloudflare Pages. Cloudflare may log request
+          metadata (IP address, user agent, timestamp) for abuse prevention
+          and caching. See
+          <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">cloudflare.com/privacypolicy</a>
+          for their policy.
+        </li>
+        <li>
+          External links: the "Book a 30-min call" button opens
+          <a href="https://calendly.com/nistall" target="_blank" rel="noopener noreferrer">Calendly</a>.
+          Any data you submit to Calendly is governed by Calendly's own
+          privacy policy.
+        </li>
+      </ul>
+
+      <h2>Contact for privacy requests</h2>
+      <p><a href="mailto:pnistalrio@gmail.com">pnistalrio@gmail.com</a></p>
+
+      <p class="legal-meta">Last updated: 2026-12-09.</p>
+    </div>
+  </article>
+</BaseLayout>
