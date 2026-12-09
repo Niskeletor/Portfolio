@@ -25,11 +25,6 @@ const experiences: ExpEntry[] = [
     title: isEN ? 'DevOps Engineer / Sysadmin' : 'Ingeniero DevOps / Sysadmin',
     company: 'Allenta Consulting',
     period: isEN ? 'Jan 2026 — Present' : 'Ene 2026 — Presente',
-    tiles: [
-      { value: '700+',          label: isEN ? 'IoT terminals upgraded fully remotely' : 'endpoints IoT actualizados en remoto' },
-      { value: '≈98 %',         label: isEN ? 'of them with no on-site intervention' : 'de ellos sin intervención en sitio' },
-      { value: '20.04 → 24.04', label: isEN ? 'Ubuntu LTS fleet migration' : 'migración de flota Ubuntu LTS' },
-    ],
     bullets: isEN ? [
       'Container-platform operations, automation and observability for large corporate clients. Allenta is a Zabbix training partner and a Grafana / Elastic / Splunk / Cribl / VictoriaMetrics / AWS premium partner.',
       'Provisioned and upgraded more than 700 IoT endpoints fully remotely for a major European out-of-home media operator, Ubuntu 20.04 → 24.04 LTS, via a hands-off autoinstall ISO + Ansible — ≈98 % success without on-site intervention.',
@@ -52,7 +47,7 @@ const experiences: ExpEntry[] = [
     tiles: [
       { value: '99.9 %', label: isEN ? 'availability on production Kubernetes' : 'disponibilidad en Kubernetes de producción' },
       { value: '2M+',    label: isEN ? 'samples per minute ingested' : 'muestras por minuto ingestadas' },
-      { value: '',        label: isEN ? 'deploy-time reduction after CI/CD automation' : 'reducción de tiempo de deploy tras automatización CI/CD' },
+      { value: '80 %',  label: isEN ? 'deploy-time reduction after CI/CD automation' : 'reducción de tiempo de deploy tras automatización CI/CD' },
     ],
     bullets: isEN ? [
       'Sole infrastructure engineer for OVERA, an AI/RAG software-development platform, sustaining 99.9 % availability on 6 production Kubernetes clusters.',
@@ -100,11 +95,13 @@ const experiences: ExpEntry[] = [
     summary: isEN ? 'Bilingual ES/EN telecom support.' : 'Soporte bilingüe ES/EN para telecomunicaciones.',
   },
 ];
+const mobileRoles = experiences.slice(0, 2);
 const mainExperiences = experiences.slice(0, 5);
 const earlierExperiences = experiences.slice(5);
+const afterMobileRoles = experiences.slice(2);
 ---
 <section id="experience" aria-label="Experience" style="background-color: var(--color-background);">
-  <div class="mx-auto px-6 py-24" style="max-width: 1200px;">
+  <div class="mx-auto px-6 section-rhythm" style="max-width: 1200px;">
     <div class="flex items-center gap-3">
       <span class="kicker">{t('kicker.experience')}</span>
       <span aria-hidden="true" class="flex-1 h-px" style="background-color: var(--color-border);"></span>
@@ -116,10 +113,11 @@ const earlierExperiences = experiences.slice(5);
       {t('experience.intro')} <span style="color: var(--color-muted-foreground);">·</span> {t('experience.years')}
     </p>
 
-    <div class="mt-8">
+    <!-- Desktop (md+): full experience list with timeline rail -->
+    <div class="hidden md:block mt-8 exp-rail">
       {mainExperiences.map((exp: ExpEntry) => (
-        <article class="grid gap-6 lg:gap-10 py-8" style="grid-template-columns: 180px minmax(0, 1fr); border-top: 1px solid var(--color-border);">
-          <div>
+        <article class="grid gap-6 lg:gap-10 py-8 exp-row" style="grid-template-columns: 180px minmax(0, 1fr); border-top: 1px solid var(--color-border);">
+          <div class="exp-date">
             <span class="font-mono-token" style="font-family: var(--font-mono); font-size: 13px; color: var(--color-foreground);">{localizePeriod(exp.period)}</span>
           </div>
           <div class="min-w-0">
@@ -162,8 +160,8 @@ const earlierExperiences = experiences.slice(5);
           </summary>
           <div class="pt-3">
             {earlierExperiences.map((exp: ExpEntry) => (
-              <article class="grid gap-6 lg:gap-10 py-5" style="grid-template-columns: 180px minmax(0, 1fr);">
-                <div>
+              <article class="grid gap-6 lg:gap-10 py-5 exp-row" style="grid-template-columns: 180px minmax(0, 1fr);">
+                <div class="exp-date">
                   <span class="font-mono-token" style="font-family: var(--font-mono); font-size: 13px; color: var(--color-muted-foreground);">{localizePeriod(exp.period)}</span>
                 </div>
                 <div class="min-w-0">
@@ -178,6 +176,50 @@ const earlierExperiences = experiences.slice(5);
           </div>
         </details>
       )}
+    </div>
+
+    <!-- Mobile (<md): top 2 roles + collapsed rest -->
+    <div class="md:hidden mt-6 exp-rail">
+      {mobileRoles.map((exp: ExpEntry) => (
+        <article class="py-6 exp-row" style="border-top: 1px solid var(--color-border);">
+          <div class="exp-date mb-2">
+            <span class="font-mono-token" style="font-family: var(--font-mono); font-size: 12px; color: var(--color-foreground);">{localizePeriod(exp.period)}</span>
+          </div>
+          <h3 class="m-0 font-semibold" style="font-size: 18px; line-height: 1.3; color: var(--color-foreground);">{exp.title}</h3>
+          <p class="mt-1" style="font-size: 14px; color: var(--color-muted-foreground);">{exp.company}</p>
+          {exp.bullets && (
+            <ul class="list-none mt-3 p-0 flex flex-col gap-2">
+              {exp.bullets.slice(0, 3).map((b: string) => (
+                <li class="flex gap-2.5" style="font-size: 14px; line-height: 1.55; color: var(--color-muted-foreground);">
+                  <span aria-hidden="true" style="color: var(--color-faint);">→</span>{b}
+                </li>
+              ))}
+            </ul>
+          )}
+          {exp.chips && (
+            <ul class="list-none mt-3 p-0 flex flex-wrap gap-1.5">
+              {exp.chips.map((c: string) => <li class="chip-mono">{c}</li>)}
+            </ul>
+          )}
+        </article>
+      ))}
+      <details style="border-top: 1px solid var(--color-border); padding: 16px 0;">
+        <summary style="cursor: pointer; font-size: 14px; color: var(--color-sea-green); padding: 6px 0;">
+          {isEN ? 'See full history →' : 'Ver historial completo →'}
+        </summary>
+        <div class="pt-3">
+          {afterMobileRoles.map((exp: ExpEntry) => (
+            <article class="py-4 exp-row" style="border-top: 1px dashed var(--color-border);">
+              <span class="font-mono-token block" style="font-family: var(--font-mono); font-size: 12px; color: var(--color-muted-foreground);">{localizePeriod(exp.period)}</span>
+              <h3 class="m-0 mt-1 font-semibold" style="font-size: 15px; color: var(--color-foreground);">{exp.title}</h3>
+              <p class="mt-0.5" style="font-size: 13px; color: var(--color-muted-foreground);">{exp.company}</p>
+              {exp.summary && (
+                <p class="mt-1" style="font-size: 13px; color: var(--color-foreground);">{exp.summary}</p>
+              )}
+            </article>
+          ))}
+        </div>
+      </details>
     </div>
   </div>
 </section>
