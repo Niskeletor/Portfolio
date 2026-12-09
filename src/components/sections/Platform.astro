@@ -55,7 +55,7 @@ const observed = [
 ];
 ---
 <section id="platform" aria-label="Landsraad" style="background-color: var(--color-background);">
-  <div class="mx-auto px-6 py-24" style="max-width: 1200px;">
+  <div class="mx-auto px-6 section-rhythm" style="max-width: 1200px;">
     <div class="flex items-center gap-3">
       <span class="kicker">{t('kicker.platform')}</span>
       <span aria-hidden="true" class="flex-1 h-px" style="background-color: var(--color-border);"></span>
@@ -94,11 +94,32 @@ const observed = [
     </div>
 
     <!-- Topology — simplified vertical stack per tier (aligned to grid) -->
-    <figure aria-label="Landsraad infrastructure diagram" class="mt-9 m-0" style="background: var(--color-background-alt); border: 1px solid var(--color-border); border-radius: 4px;">
+    <!-- Mobile: tappable collapsed thumbnail. Full widget below shows on md+. -->
+    <details class="md:hidden mt-9" style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 4px;">
+      <summary class="flex items-center justify-between px-4 py-3" style="cursor: pointer; font-size: 14px; color: var(--color-foreground);">
+        <span class="flex items-center gap-2.5">
+          <span aria-hidden="true" class="rounded-full" style="width: 8px; height: 8px; background: var(--color-success);"></span>
+          <span>{t('platform.topology.title')}</span>
+        </span>
+        <span style="color: var(--color-sea-green); font-size: 13px;">{isEN ? 'Expand topology ↗' : 'Expandir topología ↗'}</span>
+      </summary>
+      <div class="px-4 py-3" style="border-top: 1px solid var(--color-border);">
+        <ul class="list-none m-0 p-0 flex flex-col gap-2">
+          {Object.values(nodes).flat().map((n) => (
+            <li class="flex items-center gap-2 font-mono-token" style="font-family: var(--font-mono); font-size: 12px; color: var(--color-muted-foreground);">
+              <span style="color: var(--color-sea-green);">{n.id}</span>
+              <span style="color: var(--color-foreground);">{n.label}</span>
+              <span>· {n.role}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </details>
+    <figure aria-label="Landsraad infrastructure diagram" class="hidden md:block mt-9 m-0" style="background: var(--color-background-alt); border: 1px solid var(--color-border); border-radius: 4px;">
       <div style="overflow: hidden; border-radius: 4px;">
         <div class="flex justify-between items-center flex-wrap gap-3 px-5" style="min-height: 60px; padding-top: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--color-border);">
           <div class="flex items-center">
-            <span class="text-[13px] font-semibold" style="color: var(--color-muted-foreground);">{t('platform.topology.title')}</span>
+            <span class="font-mono-token" style="font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--color-muted-foreground);">{t('platform.topology.title')}</span>
             <span class="inline-flex items-center gap-2 ml-4 px-2 py-0.5" style="border: 1px solid var(--color-border); border-radius: 4px;">
               <span aria-hidden="true" class="rounded-full" style="width: 7px; height: 7px; background: var(--color-success);"></span>
               <span class="font-mono-token" style="font-family: var(--font-mono); font-size: 11px; color: var(--color-foreground);">{isEN ? 'Static snapshot · 2026-12' : 'Snapshot estático · 2026-12'}</span>
@@ -107,31 +128,49 @@ const observed = [
           <span class="font-mono-token" style="font-family: var(--font-mono); font-size: 11px; color: var(--color-muted-foreground);">{t('platform.topology.updated')}</span>
         </div>
         <div class="grid-bg p-6">
-          {tiers.map((tier) => (
-            <div class="grid gap-6 items-start mb-5" style="grid-template-columns: 140px minmax(0, 1fr);">
-              <div class="kicker pt-1">{tierLabel[tier][lang]}</div>
-              <div class="grid gap-3" style={`grid-template-columns: repeat(${Math.min(nodes[tier].length, 3)}, minmax(220px, 260px));`}>
-                {nodes[tier].map((n) => (
-                  <div class="flex items-center gap-2.5 p-3" style={`background: var(--color-surface); border: 1px solid ${n.highlight ? 'var(--color-accent)' : 'var(--color-border)'}; border-radius: 4px; ${n.highlight ? 'outline: 1px solid var(--color-accent); outline-offset: 3px;' : ''}`}>
-                    <span style="flex: none; color: var(--color-muted-foreground);">
-                      <BrandIcon slug={n.slug} size={20} />
-                    </span>
-                    <div class="min-w-0">
-                      <div class="font-mono-token" style={`font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em; color: ${n.highlight ? 'var(--color-accent)' : 'var(--color-muted-foreground)'}; line-height: 14px;`}>
-                        {n.id} <span style="color: var(--color-success);">●</span> OK
-                      </div>
-                      <div class="font-semibold" style="font-size: 14px; line-height: 18px; color: var(--color-foreground);">{n.label}</div>
-                      <div style="font-size: 12px; line-height: 16px; color: var(--color-muted-foreground);">{n.role}</div>
-                      <div class="flex flex-wrap gap-1.5 mt-1.5">
-                        {n.chips.map((c: string) => (
-                          <span class="chip-mono" style="padding: 1px 6px; font-size: 11px;">{c}</span>
-                        ))}
+          {tiers.map((tier, idx) => (
+            <>
+              <div class="grid gap-6 items-start" style="grid-template-columns: 140px minmax(0, 1fr);">
+                <div class="kicker pt-1">{tierLabel[tier][lang]}</div>
+                <div class="grid gap-3" style={`grid-template-columns: repeat(${Math.min(nodes[tier].length, 3)}, minmax(220px, 260px));`}>
+                  {nodes[tier].map((n) => (
+                    <div class="flex items-center gap-2.5 p-3" style={`background: var(--color-surface); border: 1px solid ${n.highlight ? 'var(--color-accent)' : 'var(--color-border)'}; border-radius: 4px; ${n.highlight ? 'outline: 1px solid var(--color-accent); outline-offset: 3px;' : ''}`}>
+                      <span style="flex: none; color: var(--color-muted-foreground);">
+                        <BrandIcon slug={n.slug} size={20} />
+                      </span>
+                      <div class="min-w-0">
+                        <div class="font-mono-token" style={`font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em; color: ${n.highlight ? 'var(--color-accent)' : 'var(--color-muted-foreground)'}; line-height: 14px;`}>
+                          {n.id} <span style="color: var(--color-success);">●</span> OK
+                        </div>
+                        <div class="font-semibold" style="font-size: 14px; line-height: 18px; color: var(--color-foreground);">{n.label}</div>
+                        <div style="font-size: 12px; line-height: 16px; color: var(--color-muted-foreground);">{n.role}</div>
+                        <div class="flex flex-wrap gap-1.5 mt-1.5">
+                          {n.chips.map((c: string) => (
+                            <span class="chip-mono" style="padding: 1px 6px; font-size: 11px;">{c}</span>
+                          ))}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
-            </div>
+              {idx < tiers.length - 1 && (
+                <div class="grid items-center" style="grid-template-columns: 140px minmax(0, 1fr); height: 28px;" aria-hidden="true">
+                  <span></span>
+                  <svg viewBox="0 0 220 28" width="22" height="28" style="overflow: visible;">
+                    <path d={tier === 'storage' ? 'M110 2 L110 26' : 'M110 2 L110 20'}
+                          fill="none"
+                          stroke="var(--color-sea-green)"
+                          stroke-width="1.5"
+                          stroke-dasharray={tier === 'storage' ? '4 3' : undefined}
+                          stroke-opacity="0.7" />
+                    {tier !== 'storage' && (
+                      <path d="M106 18 L110 24 L114 18" fill="none" stroke="var(--color-sea-green)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                    )}
+                  </svg>
+                </div>
+              )}
+            </>
           ))}
         </div>
         <figcaption class="flex justify-between items-center flex-wrap gap-3 px-5" style="min-height: 44px; padding-top: 6px; padding-bottom: 6px; border-top: 1px solid var(--color-border);">
@@ -224,7 +263,7 @@ const observed = [
     </div>
 
     <div class="flex flex-wrap gap-7 mt-6">
-      <a href={getLocalizedPath('/case-studies/landsraad', lang)} class="py-2" style="font-size: 15px; font-weight: 500; color: var(--color-accent); text-decoration: none;">{t('platform.cta.full')}</a>
+      <a href={getLocalizedPath('/case-studies/landsraad', lang)} class="py-2" style="font-size: 15px; font-weight: 500; color: var(--color-sea-green); text-decoration: none;">{t('platform.cta.full')}</a>
     </div>
   </div>
 </section>

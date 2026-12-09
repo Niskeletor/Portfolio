@@ -19,7 +19,7 @@ type Study = (typeof studies)[number];
 const [featured, ...rest] = studies;
 ---
 <section id="projects" aria-label={t('projects.title')} style="background-color: var(--color-background);">
-  <div class="mx-auto px-6 py-24" style="max-width: 1200px;">
+  <div class="mx-auto px-6 section-rhythm" style="max-width: 1200px;">
     <div class="flex items-center gap-3">
       <span class="kicker">{t('kicker.work')}</span>
       <span aria-hidden="true" class="flex-1 h-px" style="background-color: var(--color-border);"></span>
@@ -32,7 +32,7 @@ const [featured, ...rest] = studies;
     </p>
     {showEnPointer && (
       <p class="mt-3 max-w-xl text-sm">
-        <a href="/#projects" style="color: var(--color-accent); text-decoration: none;">Más casos de estudio disponibles en inglés →</a>
+        <a href="/#projects" style="color: var(--color-sea-green); text-decoration: none;">Más casos de estudio disponibles en inglés →</a>
       </p>
     )}
 
@@ -75,7 +75,7 @@ const [featured, ...rest] = studies;
                 ))}
               </ul>
               <a href={getLocalizedPath(`/case-studies/${featured.id.split('/').slice(1).join('/')}`, lang)}
-                 class="inline-block mt-5 py-1.5 font-medium" style="font-size: 15px; color: var(--color-accent); text-decoration: none;">
+                 class="inline-block mt-5 py-1.5 font-medium" style="font-size: 15px; color: var(--color-sea-green); text-decoration: none;">
                 {t('projects.cta')}
               </a>
             </div>
@@ -98,6 +98,8 @@ const [featured, ...rest] = studies;
           const slug = study.id.split('/').slice(1).join('/');
           const href = getLocalizedPath(`/case-studies/${slug}`, lang);
           const isLandsraad = slug === 'landsraad';
+          const isFleet = slug === 'fleet-iot-upgrade' || slug === 'self-installing-iso';
+          const isMcp = slug === 'mcp-devops-workflow';
           return (
             <a href={href} class="block p-6"
                style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 4px;">
@@ -105,7 +107,7 @@ const [featured, ...rest] = studies;
                 {study.data.title}
               </h3>
               {isLandsraad && (
-                <p class="text-[11px] font-mono-token mb-3" style="font-family: var(--font-mono); color: var(--color-accent); letter-spacing: 0.15em;">
+                <p class="text-[11px] font-mono-token mb-3" style="font-family: var(--font-mono); color: var(--color-sea-green); letter-spacing: 0.15em;">
                   {landsraadTag}
                 </p>
               )}
@@ -116,6 +118,49 @@ const [featured, ...rest] = studies;
                 <p class="text-[13px] font-mono-token mb-4" style="font-family: var(--font-mono); color: var(--color-muted-foreground);">
                   → {study.data.impact}
                 </p>
+              )}
+              {isFleet && (
+                <figure class="m-0 mb-4" aria-label={isEN ? 'Distributed fleet — conceptual diagram' : 'Flota distribuida — diagrama conceptual'}>
+                  <svg viewBox="0 0 220 140" width="100%" role="img" aria-hidden="true" style="display: block; max-width: 220px;">
+                    {Array.from({ length: 7 }).flatMap((_, r) =>
+                      Array.from({ length: 10 }).map((_, c) => {
+                        const idx = r * 10 + c;
+                        const amber = idx === 24;
+                        const muted = idx === 47;
+                        const fill = amber
+                          ? 'var(--color-accent)'
+                          : muted
+                            ? 'var(--color-faint)'
+                            : '#5CB6A7';
+                        return <rect x={c * 18 + 4} y={r * 18 + 4} width="14" height="14" rx="2" fill={fill} fill-opacity={amber || muted ? '0.9' : '0.75'} />;
+                      })
+                    )}
+                  </svg>
+                  <figcaption class="mt-2 font-mono-token" style="font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.05em; color: var(--color-muted-foreground);">
+                    {isEN ? 'Distributed fleet · conceptual diagram' : 'Flota distribuida · diagrama conceptual'}
+                  </figcaption>
+                </figure>
+              )}
+              {isMcp && (
+                <figure class="m-0 mb-4" aria-label={isEN ? 'Operational boundary — scoped per client' : 'Perímetro operacional — aislamiento por cliente'}>
+                  <svg viewBox="0 0 320 110" width="100%" role="img" aria-hidden="true" style="display: block; max-width: 320px;">
+                    <rect x="4" y="4" width="312" height="100" rx="6"
+                          fill="none" stroke="#5CB6A7" stroke-width="1.5" stroke-dasharray="6 4" stroke-opacity="0.75" />
+                    <g fill="var(--color-surface)" stroke="#5CB6A7" stroke-width="1.25">
+                      <rect x="20"  y="34" width="82" height="42" rx="4" />
+                      <rect x="119" y="34" width="82" height="42" rx="4" />
+                      <rect x="218" y="34" width="82" height="42" rx="4" />
+                    </g>
+                    <g text-anchor="middle" style="font-family: var(--font-mono); font-size: 11px; fill: var(--color-foreground);">
+                      <text x="61"  y="60">CLIENT A</text>
+                      <text x="160" y="60">CLIENT B</text>
+                      <text x="259" y="60">CLIENT C</text>
+                    </g>
+                  </svg>
+                  <figcaption class="mt-2 font-mono-token" style="font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.05em; color: var(--color-muted-foreground);">
+                    {isEN ? 'Operational boundary · scoped permissions, not kernel sandbox' : 'Perímetro operacional · permisos acotados, no sandbox de kernel'}
+                  </figcaption>
+                </figure>
               )}
               <ul class="flex flex-wrap gap-2 list-none p-0 m-0">
                 {(study.data.stack.length > 0 ? study.data.stack : study.data.tags).slice(0, 6).map((tag: string) => (

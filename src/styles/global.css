@@ -86,6 +86,11 @@
   --color-danger:   #d97878;
   --color-info:     #7ea6c9;
 
+  /* R6.3: sea-green is the quiet structural accent (strokes, rules, focus
+     rings, downgraded non-CTA links). Amber stays reserved for the single
+     primary CTA + the one diagram highlight. */
+  --color-sea-green: #5CB6A7;
+
   /* Grid background (24px cells, 1px lines) */
   --grid-size: 24px;
 }
@@ -95,8 +100,8 @@
   color-scheme: dark;
 
   --color-background:     #0f1215;
-  --color-background-alt: #12161a;
-  --color-surface:        #151a1e;
+  --color-background-alt: #192226;
+  --color-surface:        #192226;
   --color-border:         #283037;
   --color-border-strong:  #3a444c;
 
@@ -111,6 +116,10 @@
   --color-highlight:     #e9a23b;
   --color-secondary:     #86b88c;
 
+  /* Moss — compact tech pills, R6.3 Fix H. */
+  --color-moss-surface:  rgba(143, 174, 110, 0.18);
+  --color-moss-fg:       #9CB77A;
+
   --grid-line: rgba(230, 232, 231, 0.045);
 }
 
@@ -119,8 +128,8 @@
   color-scheme: light;
 
   --color-background:     #f6f4ef;
-  --color-background-alt: #efede6;
-  --color-surface:        #faf9f5;
+  --color-background-alt: #EEEBE3;
+  --color-surface:        #EEEBE3;
   --color-border:         #d9d3c6;
   --color-border-strong:  #b7b0a0;
 
@@ -135,6 +144,10 @@
   --color-highlight:     #9a5b16;
   --color-secondary:     #4e6b3a;
 
+  /* Moss — light-mode tech pills. */
+  --color-moss-surface:  rgba(143, 174, 110, 0.20);
+  --color-moss-fg:       #4E6B3A;
+
   --grid-line: rgba(20, 22, 24, 0.055);
 }
 
@@ -144,8 +157,8 @@
     color-scheme: light;
 
     --color-background:     #f6f4ef;
-    --color-background-alt: #efede6;
-    --color-surface:        #faf9f5;
+    --color-background-alt: #EEEBE3;
+    --color-surface:        #EEEBE3;
     --color-border:         #d9d3c6;
     --color-border-strong:  #b7b0a0;
 
@@ -159,6 +172,9 @@
     --color-accent:        #9a5b16;
     --color-highlight:     #9a5b16;
     --color-secondary:     #4e6b3a;
+
+    --color-moss-surface:  rgba(143, 174, 110, 0.20);
+    --color-moss-fg:       #4E6B3A;
 
     --grid-line: rgba(20, 22, 24, 0.055);
   }
@@ -177,13 +193,60 @@
     -moz-osx-font-smoothing: grayscale;
   }
   :focus-visible {
-    outline: 2px solid var(--color-primary);
-    outline-offset: 2px;
-    border-radius: 2px;
+    outline: 2px solid var(--color-sea-green);
+    outline-offset: 3px;
+    border-radius: 4px;
   }
   ::selection {
     background: var(--color-primary);
     color: var(--color-background);
+  }
+
+  /* R6.3 Fix B — single vertical rhythm for section bodies. Sections opt in
+     via the `.section-rhythm` class on their inner container; Hero stays
+     with its own top padding. */
+  .section-rhythm {
+    padding-block: clamp(80px, 10vw, 128px);
+  }
+
+  /* R6.3 Fix N — Experience timeline rail: 1px sea-green line on the date
+     column edge, with a small dot per role. */
+  .exp-rail .exp-date {
+    position: relative;
+  }
+  @media (min-width: 768px) {
+    .exp-rail .exp-row .exp-date {
+      border-right: 1px solid color-mix(in oklab, var(--color-sea-green) 60%, transparent);
+      padding-right: 20px;
+    }
+    .exp-rail .exp-row .exp-date::after {
+      content: '';
+      position: absolute;
+      right: -5px;
+      top: 6px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--color-sea-green);
+      border: 2px solid var(--color-background);
+    }
+  }
+  @media (max-width: 767.98px) {
+    .exp-rail .exp-row .exp-date {
+      padding-left: 14px;
+      border-left: 2px solid var(--color-sea-green);
+    }
+  }
+
+  /* R6.3 Fix I — the About signature phrase renders as a deliberate quote. */
+  blockquote.signature {
+    margin: 2rem 0 0;
+    padding: 0 0 0 16px;
+    border-left: 2px solid var(--color-sea-green);
+    font-style: italic;
+    font-size: 1.05em;
+    line-height: 1.55;
+    color: var(--color-foreground);
   }
 }
 
@@ -273,15 +336,19 @@
     border-radius: 3px;
   }
 
-  /* Monospace compact tag used in case-study stacks. */
-  .chip-mono {
+  /* R6.3 Fix H — compact mono tech pill (moss, no border). Reused for
+     tech-tag and case-study stacks. */
+  .chip-mono, .tech-tag {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--color-moss-surface);
+    color: var(--color-moss-fg);
     font-family: var(--font-mono);
-    font-size: 12px;
-    color: var(--color-muted-foreground);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-card);
-    padding: 3px 8px;
+    font-size: 11px;
     line-height: 16px;
+    letter-spacing: 0;
+    border: none;
   }
 }
 
