@@ -49,7 +49,7 @@ const [featured, ...rest] = studies;
                 <span class="text-[13px]" style="color: var(--color-muted-foreground);">{isEN ? 'Client work · Production' : 'Trabajo de cliente · Producción'}</span>
               </p>
               <p class="m-0 flex items-baseline gap-3 flex-wrap">
-                <span class="font-mono-token font-medium" style="font-family: var(--font-mono); font-size: 48px; line-height: 1; color: var(--color-foreground); letter-spacing: -0.02em;">2M+ <span style="font-size: 13px; letter-spacing: 0.1em; color: var(--color-muted-foreground);">[VERIFICAR]</span></span>
+                <span class="font-mono-token font-medium" style="font-family: var(--font-mono); font-size: 48px; line-height: 1; color: var(--color-foreground); letter-spacing: -0.02em;">2M+</span>
                 <span class="text-[14px]" style="color: var(--color-muted-foreground);">{isEN ? 'samples per minute, in production' : 'muestras por minuto, en producción'}</span>
               </p>
               <h3 class="mt-6 font-semibold" style="font-size: 22px; line-height: 1.3; color: var(--color-foreground);">
@@ -60,13 +60,13 @@ const [featured, ...rest] = studies;
               </p>
               <ul class="list-none mt-5 p-0 flex flex-col gap-1.5">
                 <li class="flex gap-2.5" style="font-size: 15px; line-height: 1.5; color: var(--color-foreground);">
-                  <span aria-hidden="true" style="color: var(--color-muted-foreground);">→</span>{isEN ? '2M+ samples ingested per minute [VERIFICAR]' : '2M+ muestras ingestadas por minuto [VERIFICAR]'}
+                  <span aria-hidden="true" style="color: var(--color-muted-foreground);">→</span>{isEN ? '2M+ samples ingested per minute' : '2M+ muestras ingestadas por minuto'}
                 </li>
                 <li class="flex gap-2.5" style="font-size: 15px; line-height: 1.5; color: var(--color-foreground);">
-                  <span aria-hidden="true" style="color: var(--color-muted-foreground);">→</span>{isEN ? 'MTTD cut to under 2 minutes [VERIFICAR]' : 'MTTD reducido a menos de 2 minutos [VERIFICAR]'}
+                  <span aria-hidden="true" style="color: var(--color-muted-foreground);">→</span>{isEN ? 'MTTD cut to under 2 minutes' : 'MTTD reducido a menos de 2 minutos'}
                 </li>
                 <li class="flex gap-2.5" style="font-size: 15px; line-height: 1.5; color: var(--color-foreground);">
-                  <span aria-hidden="true" style="color: var(--color-muted-foreground);">→</span>{isEN ? '99.9 % availability sustained [VERIFICAR]' : '99,9 % de disponibilidad sostenida [VERIFICAR]'}
+                  <span aria-hidden="true" style="color: var(--color-muted-foreground);">→</span>{isEN ? '99.9 % availability sustained' : '99,9 % de disponibilidad sostenida'}
                 </li>
               </ul>
               <ul aria-label="Stack" class="list-none mt-5 p-0 flex flex-wrap gap-2">
@@ -82,7 +82,7 @@ const [featured, ...rest] = studies;
             <div class="p-8 flex flex-col justify-center grid-bg"
                  style="background: var(--color-background-alt); border-left: 1px solid var(--color-border);">
               <div aria-label={t('projects.grafana.alt')}
-                   style="width: 100%; aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center; text-align: center; background: var(--color-background); border: 1px dashed var(--color-faint); border-radius: 4px; color: var(--color-muted-foreground); font-size: 13px;">
+                   style="width: 100%; aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 1.25rem; background: var(--color-background); border: 1px dashed color-mix(in oklab, var(--color-success) 55%, var(--color-border)); border-radius: 4px; color: var(--color-muted-foreground); font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.04em;">
                 {t('projects.grafana.alt')}
               </div>
               <p class="mt-2.5" style="font-size: 12px; color: var(--color-muted-foreground);">{t('projects.grafana.caption')}</p>

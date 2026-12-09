@@ -9,7 +9,7 @@ const isEN = lang === 'en';
 // ones; we keep the existing real values rather than regressing to [handle].
 const cards = [
   {
-    href: 'https://calendly.com/pablo-nistall/30-min-meeting-nistall',
+    href: 'https://calendly.com/nistall',
     label: t('contact.card.call'),
     sub: t('contact.card.call.sub'),
     accent: true,
@@ -50,7 +50,7 @@ const cards = [
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-8">
       {cards.map((c) => (
-        <a href={c.href} target="_blank" rel="noopener"
+        <a href={c.href} target="_blank" rel="noopener noreferrer"
            class="flex items-center gap-3.5 p-4"
            style={`min-height: 72px; background: var(--color-surface); border: 1px solid ${c.accent ? 'var(--color-accent)' : 'var(--color-border)'}; border-radius: 4px; color: ${c.accent ? 'var(--color-accent)' : 'var(--color-muted-foreground)'}; text-decoration: none;`}>
           <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex: none;" set:html={c.svg}></svg>

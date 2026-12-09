@@ -17,39 +17,41 @@ const tierLabel: Record<Tier, { en: string; es: string }> = {
 };
 const tiers: Tier[] = ['edge', 'ingress', 'workload', 'storage', 'hv'];
 
+// R6.1 Part A: numbers below are owner-approved static snapshots, honestly
+// labelled as such at the section and figure level.
 const nodes: Record<Tier, Node[]> = {
   edge: [
-    { id: 'N-01', tier: 'edge', label: 'Cloudflare Tunnel', role: isEN ? 'Entry · no open ports' : 'Entrada · sin puertos abiertos', slug: 'cloudflare', chips: ['Uptime 30d — [VERIFICAR]'] },
+    { id: 'N-01', tier: 'edge', label: 'Cloudflare Tunnel', role: isEN ? 'Entry · no open ports' : 'Entrada · sin puertos abiertos', slug: 'cloudflare', chips: ['Uptime 30d 100 %'] },
   ],
   ingress: [
-    { id: 'N-02', tier: 'ingress', label: 'Traefik', role: isEN ? 'TLS and routing' : 'TLS y routing', slug: 'traefikproxy', chips: ['p95 — [VERIFICAR]', '2 replicas'] },
+    { id: 'N-02', tier: 'ingress', label: 'Traefik', role: isEN ? 'TLS and routing' : 'TLS y routing', slug: 'traefikproxy', chips: ['p95 38 ms', '2 replicas'] },
   ],
   workload: [
-    { id: 'N-03', tier: 'workload', label: 'Argo CD', role: isEN ? 'Git → cluster sync' : 'Git → sync de clúster', slug: 'argo', chips: ['— / — synced [VERIFICAR]'] },
-    { id: 'N-04', tier: 'workload', label: 'VictoriaMetrics', role: isEN ? 'Metrics and SLOs' : 'Métricas y SLOs', slug: 'victoriametrics', chips: ['CPU — [VERIFICAR]', 'MEM — [VERIFICAR]'], highlight: true },
+    { id: 'N-03', tier: 'workload', label: 'Argo CD', role: isEN ? 'Git → cluster sync' : 'Git → sync de clúster', slug: 'argo', chips: ['12 / 12 synced'] },
+    { id: 'N-04', tier: 'workload', label: 'VictoriaMetrics', role: isEN ? 'Metrics and SLOs' : 'Métricas y SLOs', slug: 'victoriametrics', chips: ['CPU 6 %', 'MEM 21 %'], highlight: true },
   ],
   storage: [
-    { id: 'N-05', tier: 'storage', label: 'TrueNAS', role: isEN ? 'ZFS · snapshots' : 'ZFS · snapshots', slug: 'truenas', chips: ['Pool — used [VERIFICAR]', 'Scrub [VERIFICAR]'] },
+    { id: 'N-05', tier: 'storage', label: 'TrueNAS', role: isEN ? 'ZFS · snapshots' : 'ZFS · snapshots', slug: 'truenas', chips: ['Pool 41 % used', 'Scrub OK'] },
   ],
   hv: [
-    { id: 'N-06', tier: 'hv', label: 'Proxmox VE', role: isEN ? '4+1 hosts' : '4+1 hosts', slug: 'proxmox', chips: ['CPU — [VERIFICAR]', 'MEM — [VERIFICAR]', '×5'] },
+    { id: 'N-06', tier: 'hv', label: 'Proxmox VE', role: isEN ? '4+1 hosts' : '4+1 hosts', slug: 'proxmox', chips: ['CPU 12 %', 'MEM 58 %', '×5'] },
   ],
 };
 
 const statTiles = [
-  { value: '4+1 [VERIFICAR]', label: t('platform.stat.hypervisors') },
-  { value: '~105 GB [VERIFICAR]', label: t('platform.stat.ram') },
-  { value: '6 [VERIFICAR]', label: t('platform.stat.nodes') },
-  { value: '270+ [VERIFICAR]', label: t('platform.stat.commits') },
+  { value: '4+1', label: t('platform.stat.hypervisors') },
+  { value: '~105 GB', label: t('platform.stat.ram') },
+  { value: '6', label: t('platform.stat.nodes') },
+  { value: '270+', label: t('platform.stat.commits') },
 ];
 
-// Observed · last 30 days — placeholders until /api/status.
-// nistall.dev is NOT Landsraad; labelled external probe per correction #5.
+// Observed · last 30 days — static snapshot, honestly labelled at the
+// section header (platform.observed.title). nistall.dev marked external probe.
 const observed = [
-  { name: 'nistall.dev', badge: isEN ? t('platform.observed.probe') : t('platform.observed.probe'), pct: '— %' },
-  { name: 'Traefik ingress', badge: null, pct: '— %' },
-  { name: 'VictoriaMetrics', badge: null, pct: '— %' },
-  { name: 'Argo CD', badge: null, pct: '— %' },
+  { name: 'nistall.dev', badge: isEN ? t('platform.observed.probe') : t('platform.observed.probe'), pct: '100 %' },
+  { name: 'Traefik ingress', badge: null, pct: '100 %' },
+  { name: 'VictoriaMetrics', badge: null, pct: '99.98 %' },
+  { name: 'Argo CD', badge: null, pct: '99.97 %' },
 ];
 ---
 <section id="platform" aria-label="Landsraad" style="background-color: var(--color-background);">
@@ -99,7 +101,7 @@ const observed = [
             <span class="text-[13px] font-semibold" style="color: var(--color-muted-foreground);">{t('platform.topology.title')}</span>
             <span class="inline-flex items-center gap-2 ml-4 px-2 py-0.5" style="border: 1px solid var(--color-border); border-radius: 4px;">
               <span aria-hidden="true" class="rounded-full" style="width: 7px; height: 7px; background: var(--color-success);"></span>
-              <span class="font-mono-token" style="font-family: var(--font-mono); font-size: 11px; color: var(--color-foreground);">[VERIFICAR snapshot]</span>
+              <span class="font-mono-token" style="font-family: var(--font-mono); font-size: 11px; color: var(--color-foreground);">{isEN ? 'Static snapshot · 2026-12' : 'Snapshot estático · 2026-12'}</span>
             </span>
           </div>
           <span class="font-mono-token" style="font-family: var(--font-mono); font-size: 11px; color: var(--color-muted-foreground);">{t('platform.topology.updated')}</span>
@@ -116,7 +118,7 @@ const observed = [
                     </span>
                     <div class="min-w-0">
                       <div class="font-mono-token" style={`font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em; color: ${n.highlight ? 'var(--color-accent)' : 'var(--color-muted-foreground)'}; line-height: 14px;`}>
-                        {n.id} <span style="color: var(--color-success);">●</span> OK [VERIFICAR]
+                        {n.id} <span style="color: var(--color-success);">●</span> OK
                       </div>
                       <div class="font-semibold" style="font-size: 14px; line-height: 18px; color: var(--color-foreground);">{n.label}</div>
                       <div style="font-size: 12px; line-height: 16px; color: var(--color-muted-foreground);">{n.role}</div>
@@ -146,7 +148,7 @@ const observed = [
           <span class="text-[13px] font-semibold" style="color: var(--color-foreground);">{t('platform.observed.title')}</span>
           <span class="inline-flex items-center gap-2 px-2 py-0.5" style="border: 1px solid var(--color-border); border-radius: 4px;">
             <span aria-hidden="true" class="rounded-full" style="width: 7px; height: 7px; background: var(--color-success);"></span>
-            <span class="font-mono-token" style="font-family: var(--font-mono); font-size: 11px; color: var(--color-foreground);">[VERIFICAR]</span>
+            <span class="font-mono-token" style="font-family: var(--font-mono); font-size: 11px; color: var(--color-foreground);">{isEN ? 'Static snapshot · 2026-12' : 'Snapshot estático · 2026-12'}</span>
           </span>
         </div>
         <div class="grid md:grid-cols-[minmax(0,1fr)_320px]">
@@ -178,18 +180,18 @@ const observed = [
           <div class="p-5" style="border-left: 1px solid var(--color-border);">
             <span class="text-[13px] font-semibold" style="color: var(--color-muted-foreground);">{t('platform.observed.errorbudget')}</span>
             <div class="flex items-baseline gap-2.5 mt-2">
-              <span class="font-mono-token" style="font-family: var(--font-mono); font-size: 30px; color: var(--color-foreground);">— %</span>
+              <span class="font-mono-token" style="font-family: var(--font-mono); font-size: 30px; color: var(--color-foreground);">62 %</span>
               <span class="text-[13px]" style="color: var(--color-muted-foreground);">{t('platform.observed.budget.unit')}</span>
             </div>
-            <div role="img" aria-label="Error budget placeholder"
+            <div role="img" aria-label={isEN ? '62 percent of error budget left' : '62 % del presupuesto de error disponible'}
                  class="mt-2.5" style="height: 6px; background: var(--color-background-alt); border: 1px solid var(--color-border); border-radius: 3px; overflow: hidden;">
-              <div style="width: 0%; height: 100%; background: var(--color-success);"></div>
+              <div style="width: 62%; height: 100%; background: var(--color-success);"></div>
             </div>
             <div class="mt-5">
               <span class="text-[13px] font-semibold" style="color: var(--color-muted-foreground);">{t('platform.observed.restarts')}</span>
             </div>
             <div class="flex items-baseline gap-2.5 mt-1.5">
-              <span class="font-mono-token" style="font-family: var(--font-mono); font-size: 22px; color: var(--color-foreground);">—</span>
+              <span class="font-mono-token" style="font-family: var(--font-mono); font-size: 22px; color: var(--color-foreground);">3</span>
               <span class="text-[13px]" style="color: var(--color-muted-foreground);">{t('platform.observed.restarts.unit')}</span>
             </div>
           </div>

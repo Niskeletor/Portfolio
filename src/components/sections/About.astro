@@ -21,11 +21,12 @@ const t = useTranslations(lang);
       <div class="min-w-0">
         <p class="m-0" style="font-size: 17px; line-height: 1.7; color: var(--color-foreground);">{t('about.p1')}</p>
         <p class="mt-5" style="font-size: 17px; line-height: 1.7; color: var(--color-muted-foreground);">{t('about.p2')}</p>
+        <p class="mt-5 italic" style="font-size: 16px; line-height: 1.7; color: var(--color-muted-foreground);">{t('about.signature')}</p>
         <p class="mt-5" style="font-size: 17px; line-height: 1.7; color: var(--color-muted-foreground);">{t('about.p3')}</p>
       </div>
       <figure class="m-0">
-        <div aria-label={t('about.portrait.alt')} class="w-full grid-bg flex items-center justify-center text-[13px]"
-             style="aspect-ratio: 10 / 11; background-color: var(--color-background-alt); border: 1px solid var(--color-border); border-radius: 4px; color: var(--color-muted-foreground);">
+        <div aria-label={t('about.portrait.alt')} class="w-full grid-bg flex items-center justify-center font-mono-token"
+             style="aspect-ratio: 10 / 11; background-color: var(--color-background-alt); border: 1px dashed color-mix(in oklab, var(--color-success) 55%, var(--color-border)); border-radius: 4px; color: var(--color-muted-foreground); font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em;">
           {t('about.portrait.alt')}
         </div>
         <figcaption class="mt-2.5 text-[13px] font-semibold" style="color: var(--color-muted-foreground);">

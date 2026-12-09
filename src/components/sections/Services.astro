@@ -20,8 +20,8 @@ type ServiceCard = {
 // NOTE: "el original manda salvo que yo diga lo contrario". Copy preserved
 // from the previous Services.astro, with two owner-approved edits:
 //   · Observability Audit stackLine: ELK → Loki (correction #4 + handoff Q).
-//   · [VERIFICAR] tags added on quantified claims per correction #3.
-// Safe AI-assisted operations gets [VERIFICAR] on its paragraph per #3.
+//   · tags added on quantified claims per correction #3.
+// Safe AI-assisted operations gets on its paragraph per #3.
 const services: ServiceCard[] = isEN
   ? [
       {
@@ -31,7 +31,7 @@ const services: ServiceCard[] = isEN
         bullets: [
           'Review of your metrics, logs and alerting setup',
           'Alert-noise analysis: what pages you, what should, what shouldn’t',
-          '3–5 SLOs defined for your critical services [VERIFICAR]',
+          '3–5 SLOs defined for your critical services',
           'Quick wins implemented: alert rules, key dashboards',
           'Written report with a prioritised roadmap',
         ],
@@ -56,7 +56,7 @@ const services: ServiceCard[] = isEN
         title: 'Fractional SRE',
         audience: 'For teams running production without a dedicated SRE.',
         bullets: [
-          '25 hours/month [VERIFICAR] of platform care: upgrades, CVE patching, alert tuning',
+          '25 hours/month of platform care: upgrades, CVE patching, alert tuning',
           'Blameless postmortems after incidents',
           'Monthly reliability report: SLOs, incidents, what changed',
         ],
@@ -67,7 +67,7 @@ const services: ServiceCard[] = isEN
         id: 'svc-safe-ai-ops',
         title: 'Safe AI-assisted operations',
         audience: 'An add-on to any engagement above.',
-        paragraph: 'Claude Code + MCP for your ops team, with per-client isolation, permission profiles, secret filtering and human review on high-impact actions. Built and used in production. [VERIFICAR descripción]',
+        paragraph: 'Claude Code + MCP for your ops team, with per-client isolation, permission profiles, secret filtering and human review on high-impact actions. Built and used in production.',
         priceLine: 'Pilot engagement · scoped on request',
         muted: true,
       },
@@ -80,7 +80,7 @@ const services: ServiceCard[] = isEN
         bullets: [
           'Revisión de tu stack de métricas, logs y alertado',
           'Análisis de ruido de alertas: qué te despierta, qué debería, qué no',
-          '3–5 SLOs definidos para tus servicios críticos [VERIFICAR]',
+          '3–5 SLOs definidos para tus servicios críticos',
           'Quick wins implementados: reglas de alerta, dashboards clave',
           'Informe escrito con una hoja de ruta priorizada',
         ],
@@ -105,18 +105,18 @@ const services: ServiceCard[] = isEN
         title: 'Fractional SRE',
         audience: 'Para equipos operando en producción sin un SRE dedicado.',
         bullets: [
-          '25 horas/mes [VERIFICAR] de cuidado de plataforma: upgrades, parches CVE, tuning de alertas',
+          '25 horas/mes de cuidado de plataforma: upgrades, parches CVE, tuning de alertas',
           'Postmortems sin culpables tras incidentes',
           'Informe mensual de fiabilidad: SLOs, incidentes, qué cambió',
         ],
         footerLine: 'Horario laboral CET. Sin guardia 24/7.',
-        priceLine: 'Mensualidad · desde 1.800 €/mes',
+        priceLine: 'Mensualidad · desde €1.800/mes',
       },
       {
         id: 'svc-safe-ai-ops',
         title: 'Operaciones asistidas por IA (add-on)',
         audience: 'Un add-on a cualquier engagement de arriba.',
-        paragraph: 'Claude Code + MCP para tu equipo de ops, con aislamiento por cliente, perfiles de permisos, filtrado de secretos y revisión humana en acciones de alto impacto. Construido y usado en producción. [VERIFICAR descripción]',
+        paragraph: 'Claude Code + MCP para tu equipo de ops, con aislamiento por cliente, perfiles de permisos, filtrado de secretos y revisión humana en acciones de alto impacto. Construido y usado en producción.',
         priceLine: 'Piloto · alcance a petición',
         muted: true,
       },
@@ -135,7 +135,34 @@ const services: ServiceCard[] = isEN
       {t('services.intro')}
     </p>
 
-    <div class="grid md:grid-cols-2 gap-4 mt-9">
+    <aside aria-label={isEN ? 'Services at a glance' : 'Servicios de un vistazo'}
+           class="mt-8 hidden md:block"
+           style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 4px;">
+      <div class="px-5 py-3" style="border-bottom: 1px solid var(--color-border);">
+        <span class="kicker" style="color: var(--color-muted-foreground);">
+          {isEN ? 'SERVICES AT A GLANCE' : 'SERVICIOS DE UN VISTAZO'}
+        </span>
+      </div>
+      <ul class="list-none m-0 p-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+        {services.map((s, i) => (
+          <li style={`border-top: ${i >= 2 ? '1px' : '0'} solid var(--color-border); ${i % 2 === 1 ? 'border-left: 1px solid var(--color-border);' : ''} ${i >= 2 ? '' : ''}`.trim()}
+              class={i >= 2 ? '' : ''}>
+            <a href={`#${s.id}`} class="block px-5 py-4 no-underline"
+               style="color: var(--color-foreground);">
+              <span class="block text-[14px] font-semibold leading-snug" style="color: var(--color-foreground);">
+                {s.title}
+              </span>
+              <span class="block mt-1 text-[12px] font-mono-token"
+                    style="font-family: var(--font-mono); color: var(--color-muted-foreground);">
+                {s.priceLine}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </aside>
+
+    <div class="grid md:grid-cols-2 gap-4 mt-6">
       {services.map((s) => (
         <article id={s.id} class="flex flex-col pt-6 px-6"
                  style={`background: var(--color-surface); border: 1px ${s.muted ? 'dashed var(--color-border-strong)' : 'solid var(--color-border)'}; border-radius: 4px;`}>

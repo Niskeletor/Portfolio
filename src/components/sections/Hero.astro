@@ -4,29 +4,6 @@ interface Props { lang: Lang; }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const isEN = lang === 'en';
-
-const services = [
-  {
-    id: 'svc-observability-audit',
-    title: isEN ? 'Observability Audit' : 'Auditoría de observabilidad',
-    sub: isEN ? '2 weeks · ~40 h of work · fixed price · from €2,500' : '2 semanas · ~40 h de trabajo · precio cerrado · desde 2.500 €',
-  },
-  {
-    id: 'svc-kubernetes-platform',
-    title: isEN ? 'Kubernetes Platform: Build or Rescue' : 'Plataforma Kubernetes: construir o rescatar',
-    sub: isEN ? 'Scoped after a 30-min call · project-based pricing' : 'Alcance tras una call de 30 min · precio por proyecto',
-  },
-  {
-    id: 'svc-fractional-sre',
-    title: isEN ? 'Fractional SRE' : 'Fractional SRE',
-    sub: isEN ? 'Monthly retainer · from €1,800/month' : 'Mensualidad · desde 1.800 €/mes',
-  },
-  {
-    id: 'svc-safe-ai-ops',
-    title: isEN ? 'Safe AI-assisted operations' : 'Operaciones asistidas por IA (add-on)',
-    sub: isEN ? 'Add-on · pilot engagement · scoped on request' : 'Add-on · piloto · alcance a petición',
-  },
-];
 ---
 <section id="hero" aria-label={isEN ? 'Introduction' : 'Introducción'} class="grid-bg" style="background-color: var(--color-background);">
   <div class="mx-auto px-6 pt-16" style="max-width: 1200px;">
@@ -53,13 +30,13 @@ const services = [
         </p>
 
         <div class="flex flex-wrap gap-3 mt-7">
-          <a href="https://calendly.com/pablo-nistall/30-min-meeting-nistall" target="_blank" rel="noopener"
+          <a href="https://calendly.com/nistall" target="_blank" rel="noopener noreferrer"
              class="inline-flex items-center justify-center gap-2.5"
              style="height: 48px; padding: 0 20px; border-radius: 4px; background: var(--color-primary); color: var(--color-primary-ink); font-size: 15px; font-weight: 600; text-decoration: none;">
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="1.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
             {t('hero.cta.call')}
           </a>
-          <a href="/cv/Pablo-Nistal-CV.pdf" target="_blank" rel="noopener"
+          <a href="/cv/Pablo-Nistal-CV.pdf" target="_blank" rel="noopener noreferrer"
              class="inline-flex items-center justify-center gap-2.5"
              style="height: 48px; padding: 0 20px; border-radius: 4px; border: 1px solid var(--color-border-strong); color: var(--color-foreground); font-size: 15px; font-weight: 500; text-decoration: none;">
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
@@ -75,26 +52,55 @@ const services = [
         <p class="mt-1.5" style="font-size: 14px; line-height: 1.5; color: var(--color-muted-foreground);">{t('hero.recruiter')}</p>
       </div>
 
-      <aside aria-label={t('hero.aside.title')} class="hidden md:block self-start"
-             style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 4px; padding: 0 24px 16px;">
-        <div class="pt-4 pb-3.5">
-          <span class="text-[13px] font-semibold" style="color: var(--color-muted-foreground);">{t('hero.aside.title')}</span>
-        </div>
-        <ul class="list-none m-0 p-0">
-          {services.map((s) => (
-            <li class="py-3.5" style="border-top: 1px solid var(--color-border);">
-              <a href={`#${s.id}`} class="block no-underline min-w-0">
-                <span class="block text-[15px] font-semibold leading-snug" style="color: var(--color-foreground);">{s.title}</span>
-                <span class="block mt-0.5 text-[14px] leading-snug" style="color: var(--color-muted-foreground);">{s.sub}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-        <a href="#services" class="inline-block mt-3.5 text-[14px] font-medium py-1.5"
-           style="color: var(--color-accent); text-decoration: none;">
-          {t('hero.aside.see')}
-        </a>
-      </aside>
+      <figure aria-label={isEN ? 'FIG 01 — Landsraad system topology (simplified)' : 'FIG 01 — Topología del sistema Landsraad (simplificada)'}
+              class="hidden md:block self-start m-0"
+              style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 4px; padding: 20px;">
+        <figcaption class="font-mono-token"
+                    style="font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--color-muted-foreground); margin-bottom: 14px;">
+          FIG 01 / {isEN ? 'SYSTEM TOPOLOGY' : 'TOPOLOGÍA DEL SISTEMA'}
+        </figcaption>
+        <svg viewBox="0 0 380 300" width="100%" role="img" aria-hidden="true"
+             style="display: block; font-family: var(--font-mono); font-size: 11px;">
+          <defs>
+            <style>{`
+              .fig-node { fill: var(--color-background-alt); stroke: #5CB6A7; stroke-width: 1.5; }
+              .fig-node-obs { fill: var(--color-background-alt); stroke: var(--color-accent); stroke-width: 1.5; }
+              .fig-edge { stroke: var(--color-border-strong); stroke-width: 1; fill: none; }
+              .fig-label { fill: var(--color-foreground); font-size: 11px; font-family: var(--font-mono); }
+              .fig-tag { fill: var(--color-muted-foreground); font-size: 10px; letter-spacing: 0.12em; font-family: var(--font-mono); }
+            `}</style>
+          </defs>
+
+          <text x="10" y="30" class="fig-tag">GIT · IaC</text>
+          <rect x="130" y="14" width="120" height="30" rx="2" class="fig-node" />
+          <text x="190" y="33" text-anchor="middle" class="fig-label">git + argo cd</text>
+
+          <path d="M190 44 L70 100" class="fig-edge" />
+          <path d="M190 44 L190 100" class="fig-edge" />
+          <path d="M190 44 L310 100" class="fig-edge" />
+
+          <text x="10" y="120" class="fig-tag">NODES</text>
+          <rect x="18"  y="104" width="104" height="30" rx="2" class="fig-node" />
+          <text x="70"  y="123" text-anchor="middle" class="fig-label">node 01</text>
+          <rect x="138" y="104" width="104" height="30" rx="2" class="fig-node" />
+          <text x="190" y="123" text-anchor="middle" class="fig-label">node 02</text>
+          <rect x="258" y="104" width="104" height="30" rx="2" class="fig-node" />
+          <text x="310" y="123" text-anchor="middle" class="fig-label">node 03</text>
+
+          <path d="M70 134 L190 200" class="fig-edge" />
+          <path d="M190 134 L190 200" class="fig-edge" />
+          <path d="M310 134 L190 200" class="fig-edge" />
+
+          <text x="10" y="220" class="fig-tag">OBSERVED</text>
+          <rect x="100" y="200" width="180" height="36" rx="2" class="fig-node-obs" />
+          <text x="190" y="223" text-anchor="middle" class="fig-label">
+            <tspan fill="var(--color-accent)">★</tspan> observability
+          </text>
+
+          <text x="10" y="276" class="fig-tag">TLM</text>
+          <text x="190" y="276" text-anchor="middle" class="fig-tag">slo 30d · ≈99.9 % · 6/6 · 12/12</text>
+        </svg>
+      </figure>
     </div>
 
     <div class="mt-14">
