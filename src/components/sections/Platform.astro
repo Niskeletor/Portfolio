@@ -21,17 +21,17 @@ const tiers: Tier[] = ['edge', 'ingress', 'workload', 'storage', 'hv'];
 // labelled as such at the section and figure level.
 const nodes: Record<Tier, Node[]> = {
   edge: [
-    { id: 'N-01', tier: 'edge', label: 'Cloudflare Tunnel', role: isEN ? 'Entry · no open ports' : 'Entrada · sin puertos abiertos', slug: 'cloudflare', chips: ['Uptime 30d 100 %'] },
+    { id: 'N-01', tier: 'edge', label: 'Cloudflare Tunnel', role: isEN ? 'Primary public entry' : 'Entrada pública principal', slug: 'cloudflare', chips: [isEN ? 'cloudflared in K3s' : 'cloudflared en K3s'] },
   ],
   ingress: [
     { id: 'N-02', tier: 'ingress', label: 'Traefik', role: isEN ? 'TLS and routing' : 'TLS y routing', slug: 'traefikproxy', chips: ['p95 38 ms', '2 replicas'] },
   ],
   workload: [
-    { id: 'N-03', tier: 'workload', label: 'Argo CD', role: isEN ? 'Git to cluster sync' : 'Sync de Git al clúster', slug: 'argo', chips: ['12 / 12 synced'] },
-    { id: 'N-04', tier: 'workload', label: 'VictoriaMetrics', role: isEN ? 'Metrics and SLOs' : 'Métricas y SLOs', slug: 'victoriametrics', chips: ['CPU 6 %', 'MEM 21 %'], highlight: true },
+    { id: 'N-03', tier: 'workload', label: 'Argo CD', role: isEN ? 'Git to cluster sync' : 'Sync de Git al clúster', slug: 'argo', chips: [isEN ? '11 apps · manual sync' : '11 apps · sync manual'] },
+    { id: 'N-04', tier: 'workload', label: 'VictoriaMetrics', role: isEN ? 'Metrics · PromQL' : 'Métricas · PromQL', slug: 'victoriametrics', chips: [isEN ? 'vmagent · vmalert' : 'vmagent · vmalert', isEN ? '13 rules' : '13 reglas'], highlight: true },
   ],
   storage: [
-    { id: 'N-05', tier: 'storage', label: 'TrueNAS', role: isEN ? 'ZFS · snapshots' : 'ZFS · snapshots', slug: 'truenas', chips: ['Pool 41 % used', 'Scrub OK'] },
+    { id: 'N-05', tier: 'storage', label: 'TrueNAS', role: isEN ? 'ZFS · NFS · CSI' : 'ZFS · NFS · CSI', slug: 'truenas', chips: [isEN ? '7-day snapshots' : 'snapshots 7 días', isEN ? 'mirrors pending' : 'mirrors pendientes'] },
   ],
   hv: [
     { id: 'N-06', tier: 'hv', label: 'Proxmox VE', role: isEN ? '4+1 hosts' : '4+1 hosts', slug: 'proxmox', chips: ['CPU 12 %', 'MEM 58 %', '×5'] },
@@ -45,13 +45,15 @@ const statTiles = [
   { value: '270+', label: t('platform.stat.commits') },
 ];
 
-// Observed · last 30 days — static snapshot, honestly labelled at the
-// section header (platform.observed.title). nistall.dev marked external probe.
-const observed = [
-  { name: 'nistall.dev', badge: isEN ? t('platform.observed.probe') : t('platform.observed.probe'), pct: '100 %' },
-  { name: 'Traefik ingress', badge: null, pct: '100 %' },
-  { name: 'VictoriaMetrics', badge: null, pct: '99.98 %' },
-  { name: 'Argo CD', badge: null, pct: '99.97 %' },
+// R9 — six honest, verifiable counters. SLO / error budget / uptime %
+// are deferred to phase 5 and not claimed here.
+const honestCounters = [
+  { value: '6',  label: isEN ? 'K3s nodes'           : 'nodos K3s' },
+  { value: '2 / 3', label: isEN ? 'etcd quorum'       : 'quorum etcd' },
+  { value: '25', label: isEN ? 'hosts monitored'      : 'hosts monitorizados' },
+  { value: '26', label: isEN ? 'Ansible-managed'      : 'gestionados con Ansible' },
+  { value: '21', label: isEN ? 'blackbox probes'      : 'sondas blackbox' },
+  { value: '13', label: isEN ? 'alert rules'          : 'reglas de alertado' },
 ];
 ---
 <section id="platform" aria-label="Landsraad" style="background-color: var(--color-background);">
@@ -172,74 +174,30 @@ const observed = [
       </div>
     </figure>
 
-    <!-- Observed · 30 days (placeholder bars + external probe label) -->
+    <!-- R9 — Known counters · verified. Replaces the previous
+         "Observed · 30-day" widget whose SLO / error-budget / uptime %
+         figures were fictional (phase 5 pending, no live SLO yet). -->
     <div class="mt-6" style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 4px;">
       <div style="overflow: hidden; border-radius: 4px;">
         <div class="flex justify-between items-center gap-3 flex-wrap px-5" style="min-height: 48px; padding-top: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--color-border);">
-          <span class="text-[13px] font-semibold" style="color: var(--color-foreground);">{t('platform.observed.title')}</span>
+          <span class="text-[13px] font-semibold" style="color: var(--color-foreground);">{isEN ? 'Known counters · verified' : 'Contadores conocidos · verificados'}</span>
           <span class="inline-flex items-center gap-2 px-2 py-0.5" style="border: 1px solid var(--color-border); border-radius: 4px;">
             <span aria-hidden="true" class="rounded-full" style="width: 7px; height: 7px; background: var(--color-success);"></span>
             <span class="font-mono-token" style="font-family: var(--font-mono); font-size: 11px; color: var(--color-foreground);">{isEN ? 'Static snapshot · 2026-12' : 'Snapshot estático · 2026-12'}</span>
           </span>
         </div>
-        <div class="grid md:grid-cols-[minmax(0,1fr)_320px]">
-          <div class="min-w-0">
-            <div class="flex justify-between py-3 px-5">
-              <span class="text-[13px] font-semibold" style="color: var(--color-muted-foreground);">{t('platform.observed.sub')}</span>
+        <div class="grid grid-cols-2 md:grid-cols-3">
+          {honestCounters.map((c: typeof honestCounters[0], i: number) => (
+            <div class="py-4 px-5" style={`border-top: 1px solid var(--color-border); ${i % 2 === 1 || i % 3 > 0 ? 'border-left: 1px solid var(--color-border);' : ''}`}>
+              <div class="font-mono-token" style="font-family: var(--font-mono); font-size: 26px; font-weight: 500; color: var(--color-foreground); line-height: 1.1;">{c.value}</div>
+              <div class="mt-1.5" style="font-size: 13px; color: var(--color-muted-foreground); line-height: 1.4;">{c.label}</div>
             </div>
-            <ul class="list-none m-0 p-0">
-              {observed.map((row: typeof observed[0]) => (
-                <li class="grid items-center gap-4 py-2.5 px-5" style="grid-template-columns: 170px minmax(0, 1fr) 80px; border-top: 1px solid var(--color-border);">
-                  <span class="text-[14px] flex flex-wrap gap-1.5 items-center" style="color: var(--color-foreground);">
-                    {row.name}
-                    {row.badge && (
-                      <span class="text-[10px] font-mono-token px-1.5 py-0.5" style="font-family: var(--font-mono); letter-spacing: 0.1em; color: var(--color-muted-foreground); border: 1px solid var(--color-border); border-radius: 3px; text-transform: uppercase;">
-                        {row.badge}
-                      </span>
-                    )}
-                  </span>
-                  <span aria-hidden="true" class="flex gap-0.5">
-                    {Array.from({ length: 30 }).map(() => (
-                      <span style="display: inline-block; width: 6px; height: 18px; border-radius: 1px; background: var(--color-success); opacity: 0.85;"></span>
-                    ))}
-                  </span>
-                  <span class="font-mono-token text-right" style="font-family: var(--font-mono); font-size: 13px; color: var(--color-foreground);">{row.pct}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div class="p-5" style="border-left: 1px solid var(--color-border);">
-            <span class="text-[13px] font-semibold" style="color: var(--color-muted-foreground);">{t('platform.observed.errorbudget')}</span>
-            <div class="flex items-baseline gap-2.5 mt-2">
-              <span class="font-mono-token" style="font-family: var(--font-mono); font-size: 30px; color: var(--color-foreground);">62 %</span>
-              <span class="text-[13px]" style="color: var(--color-muted-foreground);">{t('platform.observed.budget.unit')}</span>
-            </div>
-            <div role="img" aria-label={isEN ? '62 percent of error budget left' : '62 % del presupuesto de error disponible'}
-                 class="mt-2.5" style="height: 6px; background: var(--color-background-alt); border: 1px solid var(--color-border); border-radius: 3px; overflow: hidden;">
-              <div style="width: 62%; height: 100%; background: var(--color-success);"></div>
-            </div>
-            <div class="mt-5">
-              <span class="text-[13px] font-semibold" style="color: var(--color-muted-foreground);">{t('platform.observed.restarts')}</span>
-            </div>
-            <div class="flex items-baseline gap-2.5 mt-1.5">
-              <span class="font-mono-token" style="font-family: var(--font-mono); font-size: 22px; color: var(--color-foreground);">3</span>
-              <span class="text-[13px]" style="color: var(--color-muted-foreground);">{t('platform.observed.restarts.unit')}</span>
-            </div>
-          </div>
+          ))}
         </div>
-        <div class="flex flex-wrap gap-x-6 gap-y-2 py-2.5 px-5 text-[12px]" style="border-top: 1px solid var(--color-border); color: var(--color-muted-foreground);">
-          <span class="inline-flex items-center gap-1.5">
-            <span aria-hidden="true" class="rounded-full" style="width: 7px; height: 7px; background: var(--color-success);"></span>
-            {t('platform.observed.current')}
-          </span>
-          <span class="inline-flex items-center gap-1.5">
-            <span aria-hidden="true" style="width: 8px; height: 8px; transform: rotate(45deg); background: var(--color-degraded);"></span>
-            {t('platform.observed.degraded')}
-          </span>
-          <span class="inline-flex items-center gap-1.5">
-            <span aria-hidden="true" class="rounded-full" style="width: 7px; height: 7px; border: 1px solid var(--color-muted-foreground);"></span>
-            {t('platform.observed.nodata')}
-          </span>
+        <div class="py-2.5 px-5 text-[12px]" style="border-top: 1px solid var(--color-border); color: var(--color-muted-foreground);">
+          {isEN
+            ? 'SLOs and error budgets are phase 5 (pending). No uptime % claimed today.'
+            : 'Los SLOs y el error budget son fase 5 (pendiente). Hoy no se reivindica porcentaje de uptime.'}
         </div>
       </div>
     </div>

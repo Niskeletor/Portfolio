@@ -16,7 +16,7 @@
   "hero.metrics.metrics": "samples por minuto en producción",
   "hero.metrics.fleet": "de actualizaciones remotas sin intervención",
   "hero.shipped.prose": "Desplegado con <a href=\"https://github.com/Niskeletor/Portfolio/actions\" target=\"_blank\" rel=\"noopener noreferrer\">GitHub Actions</a>. Lighthouse ≥ 95. 0 trackers. Fuentes autoalojadas.",
-  "trust.landsraad.prose": "<strong>Landsraad</strong>, el homelab autogestionado: 6 nodos K3s con quorum etcd de 2, 25 hosts monitorizados, 26 gestionados con Ansible (2 hosts Compose aislados), 21 sondas sintéticas y 12 reglas de alertado. 270+ commits hasta la fecha. <a href=\"/es/case-studies/landsraad/\" class=\"trust-link\">Abrir la arquitectura</a>. <span class=\"trust-meta\">Snapshot, diciembre de 2026 — telemetría en vivo en implementación.</span>",
+  "trust.landsraad.prose": "<strong>Landsraad</strong>, el homelab autogestionado: 6 nodos K3s con quorum etcd de 2 (de 3), 25 hosts monitorizados, 26 gestionados con Ansible, 9 hosts Docker (Compose, versionados), 21 sondas blackbox y 13 reglas de alertado. 270+ commits hasta la fecha. <a href=\"/es/case-studies/landsraad/\" class=\"trust-link\">Abrir la arquitectura</a>. <span class=\"trust-meta\">Snapshot, diciembre de 2026 — SLOs pendientes (fase 5).</span>",
   "about.title": "Sobre mí",
   "about.intro": "La persona detrás de la plataforma: cómo llegué hasta aquí y cómo trabajo.",
   "about.p1": "Soy Pablo. Me dedico a operar plataformas Linux. En 2026 eso significa clústeres de Kubernetes (Rancher, K3s, AKS), stacks de observabilidad que ingieren más de 2 millones de samples por minuto (VictoriaMetrics, en producción), e infraestructura de agentes de IA integrada en la operación diaria mediante servidores MCP y Claude Code.",
