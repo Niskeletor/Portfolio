@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face {
+    font-family: 'Fraunces';
+    src: url('../public/fonts/Fraunces-VariableRoman-Latin1.woff2') format('woff2-variations');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: block;
+  }
+  @font-face {
+    font-family: 'IBM Plex Sans';
+    src: url('../public/fonts/IBMPlexSans-Regular-Latin1.woff2') format('woff2');
+    font-weight: 400;
+    font-display: block;
+  }
+  @font-face {
+    font-family: 'IBM Plex Sans';
+    src: url('../public/fonts/IBMPlexSans-SemiBold-Latin1.woff2') format('woff2');
+    font-weight: 600;
+    font-display: block;
+  }
+  @font-face {
+    font-family: 'IBM Plex Mono';
+    src: url('../public/fonts/IBMPlexMono-Regular-Latin1.woff2') format('woff2');
+    font-weight: 400;
+    font-display: block;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    width: 1200px;
+    height: 630px;
+    background: #0F1418;
+    color: #EDE6D8;
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    overflow: hidden;
+  }
+  .card {
+    position: relative;
+    width: 1200px;
+    height: 630px;
+    display: grid;
+    grid-template-columns: 60% 40%;
+  }
+  .left {
+    padding: 80px 72px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .right {
+    position: relative;
+    overflow: hidden;
+  }
+  .name {
+    font-family: 'Fraunces', serif;
+    font-variation-settings: 'opsz' 144, 'SOFT' 60, 'wght' 500;
+    font-weight: 500;
+    font-size: 108px;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: #EDE6D8;
+  }
+  .accent {
+    width: 160px;
+    height: 6px;
+    background: #5CB6A7;
+    margin: 28px 0 24px;
+    border-radius: 3px;
+  }
+  .role {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-weight: 600;
+    font-size: 30px;
+    letter-spacing: -0.005em;
+    color: #A7B7B9;
+  }
+  .chips {
+    display: flex;
+    gap: 14px;
+    margin-top: 48px;
+    flex-wrap: wrap;
+  }
+  .chip {
+    border: 1px solid rgba(92, 182, 167, 0.5);
+    border-radius: 6px;
+    padding: 10px 16px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 16px;
+    color: #5CB6A7;
+    background: rgba(92, 182, 167, 0.07);
+    white-space: nowrap;
+  }
+  .footer {
+    position: absolute;
+    left: 72px;
+    bottom: 48px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 16px;
+    color: #5CB6A7;
+    letter-spacing: 0.02em;
+  }
+  svg { display: block; width: 100%; height: 100%; }
+  .bearing {
+    stroke: #5CB6A7;
+    stroke-opacity: 0.25;
+    stroke-width: 1.5;
+    fill: none;
+  }
+  .cross {
+    stroke: #5CB6A7;
+    stroke-opacity: 0.6;
+    stroke-width: 2;
+  }
+  .dot {
+    fill: #5CB6A7;
+    fill-opacity: 0.08;
+  }
+  .coord {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    fill: #5CB6A7;
+    fill-opacity: 0.8;
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="left">
+      <div class="name">Pablo Nistal</div>
+      <div class="accent"></div>
+      <div class="role">DevOps Engineer / SRE</div>
+      <div class="chips">
+        <span class="chip">2M+ metrics/min</span>
+        <span class="chip">98% success</span>
+        <span class="chip">hands-off upgrades</span>
+      </div>
+    </div>
+    <div class="right">
+      <svg viewBox="0 0 480 630" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="dots" x="0" y="0" width="32" height="32" patternUnits="userSpaceOnUse">
+            <circle cx="1" cy="1" r="1" class="dot" />
+          </pattern>
+        </defs>
+        <rect width="480" height="630" fill="url(#dots)" />
+        <!-- Two bearing lines -->
+        <line class="bearing" x1="0" y1="200" x2="480" y2="200" />
+        <line class="bearing" x1="0" y1="430" x2="480" y2="430" />
+        <!-- Cross marks -->
+        <g class="cross">
+          <line x1="110" y1="110" x2="130" y2="110" />
+          <line x1="120" y1="100" x2="120" y2="120" />
+          <line x1="350" y1="110" x2="370" y2="110" />
+          <line x1="360" y1="100" x2="360" y2="120" />
+          <line x1="110" y1="520" x2="130" y2="520" />
+          <line x1="120" y1="510" x2="120" y2="530" />
+          <line x1="350" y1="520" x2="370" y2="520" />
+          <line x1="360" y1="510" x2="360" y2="530" />
+        </g>
+        <!-- Labeled primary mark -->
+        <g transform="translate(240 310)">
+          <line x1="-16" y1="0" x2="16" y2="0" stroke="#5CB6A7" stroke-width="2" />
+          <line x1="0" y1="-16" x2="0" y2="16" stroke="#5CB6A7" stroke-width="2" />
+          <text x="24" y="22" class="coord">43.3851° N / 8.4007° W</text>
+        </g>
+      </svg>
+    </div>
+    <div class="footer">nistall.dev · A Coruña · Galicia</div>
+  </div>
+</body>
+</html>
