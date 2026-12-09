@@ -640,7 +640,7 @@
     will-change: transform;
   }
   @media (prefers-reduced-motion: reduce) {
-    .hero-cross-primary { animation: none; opacity: 0.6; }
+    .hero-cross-primary { animation: none; opacity: 0.85; }
     .bearing-line-upper, .bearing-line-lower { animation: none; }
   }
 }
