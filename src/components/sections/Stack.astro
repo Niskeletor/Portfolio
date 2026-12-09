@@ -1,94 +1,103 @@
 ---
+import BrandIcon from '../BrandIcon.astro';
 import { useTranslations, type Lang } from '../../i18n/utils';
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+const isEN = lang === 'en';
 
-// Order deliberately leads with observability + reliability to speak to
-// SRE recruiters first; AI applied to operations closes the grid as the
-// differentiator (hero still names it up front). See CONTEXT.md §7.
-const groups = [
+// Each item carries a label and the Simple Icons slug used for the inline
+// monochrome SVG. A missing slug falls back to a dashed-square placeholder.
+type Item = { label: string; slug?: string };
+const groups: { key: string; label: string; items: Item[] }[] = [
   {
-    key: 'stack.group.obs',
-    items: ['VictoriaMetrics', 'Prometheus', 'Grafana', 'Zabbix', 'Loki', 'vmalert', 'ELK', 'Splunk'],
-  },
-  {
-    key: 'stack.group.k8s',
-    items: ['Kubernetes', 'Rancher', 'K3s', 'AKS', 'Docker', 'Helm', 'Kustomize'],
-  },
-  {
-    key: 'stack.group.iac',
-    items: ['Ansible', 'Terraform', 'OpenTofu', 'Python', 'Bash', 'PowerShell', 'n8n'],
-  },
-  {
-    key: 'stack.group.gitops',
-    items: ['ArgoCD', 'Flux', 'GitLab CI', 'Azure DevOps', 'Git'],
-  },
-  {
-    key: 'stack.group.sys',
+    key: 'orchestration',
+    label: isEN ? 'Orchestration' : 'Orquestación',
     items: [
-      'Linux (Ubuntu, Debian)',
-      'Windows Server',
-      'AWS',
-      'Azure',
-      'Proxmox',
-      'VMware ESXi',
-      'Cloudflare',
-      'WireGuard',
-      'Tailscale / Headscale',
-      'DNS',
+      { label: 'Kubernetes', slug: 'kubernetes' },
+      { label: 'Rancher',    slug: 'rancher' },
+      { label: 'K3s',        slug: 'k3s' },
+      { label: 'AKS',        slug: 'microsoftazure' },
+      { label: 'Docker',     slug: 'docker' },
+      { label: 'Helm',       slug: 'helm' },
+      { label: 'Kustomize' },
     ],
   },
   {
-    key: 'stack.group.security',
-    items: ['HashiCorp Vault', 'Teleport', 'Sealed Secrets', 'Authentik', 'Entra ID', 'Active Directory'],
+    key: 'obs',
+    label: isEN ? 'Observability' : 'Observabilidad',
+    items: [
+      { label: 'VictoriaMetrics', slug: 'victoriametrics' },
+      { label: 'Prometheus',      slug: 'prometheus' },
+      { label: 'Grafana',         slug: 'grafana' },
+      { label: 'Zabbix',          slug: 'zabbix' },
+      { label: 'Loki',            slug: 'grafana' },
+      { label: 'OpenTelemetry',   slug: 'opentelemetry' },
+    ],
   },
   {
-    key: 'stack.group.ai',
-    highlight: true,
+    key: 'gitops',
+    label: isEN ? 'GitOps / IaC' : 'GitOps / IaC',
     items: [
-      'MCP (Model Context Protocol)',
-      'Claude Code / Anthropic ecosystem',
-      'Azure Bot Service',
-      'botbuilder-python',
-      'Agent orchestration',
-      'Per-directory isolation',
-      'Prompt engineering',
+      { label: 'Argo CD',      slug: 'argo' },
+      { label: 'Flux',         slug: 'flux' },
+      { label: 'GitLab CI',    slug: 'gitlab' },
+      { label: 'Azure DevOps', slug: 'azuredevops' },
+      { label: 'Terraform',    slug: 'terraform' },
+      { label: 'Ansible',      slug: 'ansible' },
+    ],
+  },
+  {
+    key: 'edge',
+    label: isEN ? 'Edge / Network' : 'Edge / Red',
+    items: [
+      { label: 'Cloudflare',             slug: 'cloudflare' },
+      { label: 'Traefik',                slug: 'traefikproxy' },
+      { label: 'WireGuard',              slug: 'wireguard' },
+      { label: 'Tailscale / Headscale',  slug: 'tailscale' },
+      { label: 'DNS' },
+    ],
+  },
+  {
+    key: 'storage',
+    label: isEN ? 'Virtualization / Storage' : 'Virtualización / Almacenamiento',
+    items: [
+      { label: 'Proxmox VE',   slug: 'proxmox' },
+      { label: 'VMware ESXi',  slug: 'vmware' },
+      { label: 'TrueNAS (ZFS)', slug: 'truenas' },
     ],
   },
 ];
 ---
-<section id="stack" class="py-20 md:py-28 px-6 bg-surface">
-  <div class="max-w-6xl mx-auto">
-    <p class="text-xs font-mono-token mb-3" style="font-family: var(--font-mono); color: var(--color-primary); letter-spacing: 0.12em">{t('kicker.stack')}</p>
-    <h2 class="text-3xl md:text-4xl font-semibold tracking-tight mb-3" style="font-family: var(--font-display, var(--font-sans));">
-      {t('stack.title')}<span class="text-primary">{t('stack.subtitle') ? ` ${t('stack.subtitle')}` : ''}</span>
-    </h2>
-    <p class="mb-12 max-w-2xl" style="color: var(--color-muted-foreground)">
-      {t('stack.intro')}
-    </p>
+<section id="stack" aria-label="Stack" style="background-color: var(--color-background);">
+  <div class="mx-auto px-6 py-24" style="max-width: 1200px;">
+    <div>
+      <div class="flex items-center gap-3">
+        <span class="kicker">{t('kicker.stack')}</span>
+        <span aria-hidden="true" class="flex-1 h-px" style="background-color: var(--color-border);"></span>
+      </div>
+      <h2 class="mt-4 font-semibold tracking-tight" style="font-size: clamp(32px, 4vw, 40px); line-height: 1.12; letter-spacing: -0.025em; color: var(--color-foreground);">
+        {t('stack.title')}
+      </h2>
+      <p class="mt-3 max-w-xl" style="font-size: 17px; line-height: 1.6; color: var(--color-muted-foreground);">
+        {t('stack.intro')}
+      </p>
 
-    <div class="grid md:grid-cols-2 gap-6">
-      {groups.map(group => (
-        <div class={`card p-6 ${group.highlight ? '' : ''}`} style={group.highlight ? 'border-color: color-mix(in oklab, var(--color-primary) 40%, var(--color-border));' : ''}>
-          <div class="flex items-center justify-between mb-4">
-            <h3 class="text-base font-semibold" style="color: var(--color-foreground)">
-              {t(group.key as any)}
-            </h3>
-            {group.highlight && lang === 'en' && (
-              <span class="text-xs font-mono-token px-2 py-0.5 rounded"
-                    style="font-family: var(--font-mono); background-color: color-mix(in oklab, var(--color-highlight) 15%, transparent); color: var(--color-highlight);">
-                edge
-              </span>
-            )}
+      <div class="mt-7">
+        {groups.map((g) => (
+          <div class="grid gap-6 py-5" style="grid-template-columns: 240px minmax(0, 1fr); border-top: 1px solid var(--color-border);">
+            <h3 class="m-0 font-semibold" style="font-size: 15px; color: var(--color-foreground); line-height: 34px;">{g.label}</h3>
+            <ul class="list-none m-0 p-0 flex flex-wrap gap-2">
+              {g.items.map((item: Item) => (
+                <li class="chip">
+                  {item.slug ? <BrandIcon slug={item.slug} size={16} /> : <span class="chip-slot" aria-hidden="true"></span>}
+                  {item.label}
+                </li>
+              ))}
+            </ul>
           </div>
-          <div class="flex flex-wrap gap-2">
-            {group.items.map(item => (
-              <span class="chip">{item}</span>
-            ))}
-          </div>
-        </div>
-      ))}
+        ))}
+      </div>
     </div>
   </div>
 </section>

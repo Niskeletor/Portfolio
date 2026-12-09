@@ -1,38 +1,228 @@
 ---
+import BrandIcon from '../BrandIcon.astro';
 import { useTranslations, getLocalizedPath, type Lang } from '../../i18n/utils';
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+const isEN = lang === 'en';
 
-const stats = [
-  { value: '4+1', label: lang === 'es' ? 'hipervisores Proxmox (+ GPU)' : 'Proxmox hypervisors (+ GPU)' },
-  { value: '~105 GB', label: lang === 'es' ? 'de RAM en total' : 'Combined RAM' },
-  { value: '6', label: lang === 'es' ? 'nodos K3s (etcd ×3)' : 'K3s nodes (etcd ×3)' },
-  { value: '270+', label: lang === 'es' ? 'commits + ~15 docs y postmortems' : 'commits + ~15 docs & postmortems' },
+type Tier = 'edge' | 'ingress' | 'workload' | 'storage' | 'hv';
+type Node = { id: string; tier: Tier; label: string; role: string; slug: string; chips: string[]; highlight?: boolean };
+const tierLabel: Record<Tier, { en: string; es: string }> = {
+  edge:     { en: 'Edge',          es: 'Edge' },
+  ingress:  { en: 'Ingress',       es: 'Ingress' },
+  workload: { en: 'K3s workloads', es: 'Workloads K3s' },
+  storage:  { en: 'Storage',       es: 'Almacenamiento' },
+  hv:       { en: 'Hypervisors',   es: 'Hipervisores' },
+};
+const tiers: Tier[] = ['edge', 'ingress', 'workload', 'storage', 'hv'];
+
+const nodes: Record<Tier, Node[]> = {
+  edge: [
+    { id: 'N-01', tier: 'edge', label: 'Cloudflare Tunnel', role: isEN ? 'Entry · no open ports' : 'Entrada · sin puertos abiertos', slug: 'cloudflare', chips: ['Uptime 30d — [VERIFICAR]'] },
+  ],
+  ingress: [
+    { id: 'N-02', tier: 'ingress', label: 'Traefik', role: isEN ? 'TLS and routing' : 'TLS y routing', slug: 'traefikproxy', chips: ['p95 — [VERIFICAR]', '2 replicas'] },
+  ],
+  workload: [
+    { id: 'N-03', tier: 'workload', label: 'Argo CD', role: isEN ? 'Git → cluster sync' : 'Git → sync de clúster', slug: 'argo', chips: ['— / — synced [VERIFICAR]'] },
+    { id: 'N-04', tier: 'workload', label: 'VictoriaMetrics', role: isEN ? 'Metrics and SLOs' : 'Métricas y SLOs', slug: 'victoriametrics', chips: ['CPU — [VERIFICAR]', 'MEM — [VERIFICAR]'], highlight: true },
+  ],
+  storage: [
+    { id: 'N-05', tier: 'storage', label: 'TrueNAS', role: isEN ? 'ZFS · snapshots' : 'ZFS · snapshots', slug: 'truenas', chips: ['Pool — used [VERIFICAR]', 'Scrub [VERIFICAR]'] },
+  ],
+  hv: [
+    { id: 'N-06', tier: 'hv', label: 'Proxmox VE', role: isEN ? '4+1 hosts' : '4+1 hosts', slug: 'proxmox', chips: ['CPU — [VERIFICAR]', 'MEM — [VERIFICAR]', '×5'] },
+  ],
+};
+
+const statTiles = [
+  { value: '4+1 [VERIFICAR]', label: t('platform.stat.hypervisors') },
+  { value: '~105 GB [VERIFICAR]', label: t('platform.stat.ram') },
+  { value: '6 [VERIFICAR]', label: t('platform.stat.nodes') },
+  { value: '270+ [VERIFICAR]', label: t('platform.stat.commits') },
+];
+
+// Observed · last 30 days — placeholders until /api/status.
+// nistall.dev is NOT Landsraad; labelled external probe per correction #5.
+const observed = [
+  { name: 'nistall.dev', badge: isEN ? t('platform.observed.probe') : t('platform.observed.probe'), pct: '— %' },
+  { name: 'Traefik ingress', badge: null, pct: '— %' },
+  { name: 'VictoriaMetrics', badge: null, pct: '— %' },
+  { name: 'Argo CD', badge: null, pct: '— %' },
 ];
 ---
-<section id="platform" class="py-20 md:py-28 px-6">
-  <div class="max-w-6xl mx-auto">
-    <p class="text-xs font-mono-token mb-3" style="font-family: var(--font-mono); color: var(--color-primary); letter-spacing: 0.12em">{t('kicker.platform')}</p>
-    <h2 class="text-3xl md:text-4xl font-semibold tracking-tight mb-3" style="font-family: var(--font-display, var(--font-sans));">
-      {t('platform.title')}<span class="text-muted"> {t('platform.subtitle')}</span>
+<section id="platform" aria-label="Landsraad" style="background-color: var(--color-background);">
+  <div class="mx-auto px-6 py-24" style="max-width: 1200px;">
+    <div class="flex items-center gap-3">
+      <span class="kicker">{t('kicker.platform')}</span>
+      <span aria-hidden="true" class="flex-1 h-px" style="background-color: var(--color-border);"></span>
+    </div>
+    <h2 class="mt-4 font-semibold tracking-tight" style="font-size: clamp(32px, 4vw, 40px); line-height: 1.12; letter-spacing: -0.025em; color: var(--color-foreground);">
+      {t('platform.title')}
     </h2>
-    <p class="max-w-2xl mb-10" style="color: var(--color-muted-foreground)">
-      {t('platform.description')}
+    <p class="mt-3 max-w-xl" style="font-size: 17px; line-height: 1.6; color: var(--color-muted-foreground);">
+      {t('platform.intro')}
     </p>
 
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-      {stats.map(s => (
-        <div class="card p-4 text-center">
-          <div class="text-2xl md:text-3xl font-semibold text-primary mb-1" style="font-family: var(--font-mono)">{s.value}</div>
-          <div class="text-xs leading-tight" style="color: var(--color-muted-foreground)">{s.label}</div>
+    <!-- GitOps 3-step strip -->
+    <div class="mt-6" style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 4px;">
+      <div style="overflow: hidden; border-radius: 4px;">
+        <div class="flex justify-between items-center gap-3 flex-wrap px-5" style="min-height: 48px; padding-top: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--color-border);">
+          <span class="text-[13px] font-semibold" style="color: var(--color-foreground);">{t('platform.gitops.title')}</span>
+          <span class="text-[12px]" style="color: var(--color-muted-foreground);">{t('platform.gitops.note')}</span>
+        </div>
+        <ol class="list-none m-0 p-0 grid grid-cols-1 sm:grid-cols-3">
+          {[
+            { k: 'platform.gitops.commit',  s: 'platform.gitops.commit.sub',  f: 'platform.gitops.commit.foot' },
+            { k: 'platform.gitops.argocd',  s: 'platform.gitops.argocd.sub',  f: 'platform.gitops.argocd.foot' },
+            { k: 'platform.gitops.k3s',     s: 'platform.gitops.k3s.sub',     f: 'platform.gitops.k3s.foot' },
+          ].map((step: { k: string; s: string; f: string }, idx: number) => (
+            <li class="relative min-w-0 py-3.5 px-5" style={`${idx > 0 ? 'border-left: 1px solid var(--color-border);' : ''}`}>
+              <div class="flex items-center gap-2">
+                <span aria-hidden="true" class="rounded-full" style="width: 7px; height: 7px; background: var(--color-success); flex: none; display: inline-block;"></span>
+                <span class="text-[13px] font-semibold" style="color: var(--color-foreground); line-height: 18px;">{t(step.k)}</span>
+              </div>
+              <div class="mt-1.5 font-mono-token" style="font-family: var(--font-mono); font-size: 13px; color: var(--color-foreground); line-height: 18px;">{t(step.s)}</div>
+              <div class="mt-0.5" style="font-size: 12px; color: var(--color-muted-foreground); line-height: 16px;">{t(step.f)}</div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+
+    <!-- Topology — simplified vertical stack per tier (aligned to grid) -->
+    <figure aria-label="Landsraad infrastructure diagram" class="mt-9 m-0" style="background: var(--color-background-alt); border: 1px solid var(--color-border); border-radius: 4px;">
+      <div style="overflow: hidden; border-radius: 4px;">
+        <div class="flex justify-between items-center flex-wrap gap-3 px-5" style="min-height: 60px; padding-top: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--color-border);">
+          <div class="flex items-center">
+            <span class="text-[13px] font-semibold" style="color: var(--color-muted-foreground);">{t('platform.topology.title')}</span>
+            <span class="inline-flex items-center gap-2 ml-4 px-2 py-0.5" style="border: 1px solid var(--color-border); border-radius: 4px;">
+              <span aria-hidden="true" class="rounded-full" style="width: 7px; height: 7px; background: var(--color-success);"></span>
+              <span class="font-mono-token" style="font-family: var(--font-mono); font-size: 11px; color: var(--color-foreground);">[VERIFICAR snapshot]</span>
+            </span>
+          </div>
+          <span class="font-mono-token" style="font-family: var(--font-mono); font-size: 11px; color: var(--color-muted-foreground);">{t('platform.topology.updated')}</span>
+        </div>
+        <div class="grid-bg p-6">
+          {tiers.map((tier) => (
+            <div class="grid gap-6 items-start mb-5" style="grid-template-columns: 140px minmax(0, 1fr);">
+              <div class="kicker pt-1">{tierLabel[tier][lang]}</div>
+              <div class="grid gap-3" style={`grid-template-columns: repeat(${Math.min(nodes[tier].length, 3)}, minmax(220px, 260px));`}>
+                {nodes[tier].map((n) => (
+                  <div class="flex items-center gap-2.5 p-3" style={`background: var(--color-surface); border: 1px solid ${n.highlight ? 'var(--color-accent)' : 'var(--color-border)'}; border-radius: 4px; ${n.highlight ? 'outline: 1px solid var(--color-accent); outline-offset: 3px;' : ''}`}>
+                    <span style="flex: none; color: var(--color-muted-foreground);">
+                      <BrandIcon slug={n.slug} size={20} />
+                    </span>
+                    <div class="min-w-0">
+                      <div class="font-mono-token" style={`font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em; color: ${n.highlight ? 'var(--color-accent)' : 'var(--color-muted-foreground)'}; line-height: 14px;`}>
+                        {n.id} <span style="color: var(--color-success);">●</span> OK [VERIFICAR]
+                      </div>
+                      <div class="font-semibold" style="font-size: 14px; line-height: 18px; color: var(--color-foreground);">{n.label}</div>
+                      <div style="font-size: 12px; line-height: 16px; color: var(--color-muted-foreground);">{n.role}</div>
+                      <div class="flex flex-wrap gap-1.5 mt-1.5">
+                        {n.chips.map((c: string) => (
+                          <span class="chip-mono" style="padding: 1px 6px; font-size: 11px;">{c}</span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+        <figcaption class="flex justify-between items-center flex-wrap gap-3 px-5" style="min-height: 44px; padding-top: 6px; padding-bottom: 6px; border-top: 1px solid var(--color-border);">
+          <span class="text-[13px]" style="color: var(--color-muted-foreground);">{t('platform.topology.foot')}</span>
+          <span class="font-mono-token" style="font-family: var(--font-mono); font-size: 12px; color: var(--color-muted-foreground);">{t('platform.topology.updated')}</span>
+        </figcaption>
+      </div>
+    </figure>
+
+    <!-- Observed · 30 days (placeholder bars + external probe label) -->
+    <div class="mt-6" style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 4px;">
+      <div style="overflow: hidden; border-radius: 4px;">
+        <div class="flex justify-between items-center gap-3 flex-wrap px-5" style="min-height: 48px; padding-top: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--color-border);">
+          <span class="text-[13px] font-semibold" style="color: var(--color-foreground);">{t('platform.observed.title')}</span>
+          <span class="inline-flex items-center gap-2 px-2 py-0.5" style="border: 1px solid var(--color-border); border-radius: 4px;">
+            <span aria-hidden="true" class="rounded-full" style="width: 7px; height: 7px; background: var(--color-success);"></span>
+            <span class="font-mono-token" style="font-family: var(--font-mono); font-size: 11px; color: var(--color-foreground);">[VERIFICAR]</span>
+          </span>
+        </div>
+        <div class="grid md:grid-cols-[minmax(0,1fr)_320px]">
+          <div class="min-w-0">
+            <div class="flex justify-between py-3 px-5">
+              <span class="text-[13px] font-semibold" style="color: var(--color-muted-foreground);">{t('platform.observed.sub')}</span>
+            </div>
+            <ul class="list-none m-0 p-0">
+              {observed.map((row: typeof observed[0]) => (
+                <li class="grid items-center gap-4 py-2.5 px-5" style="grid-template-columns: 170px minmax(0, 1fr) 80px; border-top: 1px solid var(--color-border);">
+                  <span class="text-[14px] flex flex-wrap gap-1.5 items-center" style="color: var(--color-foreground);">
+                    {row.name}
+                    {row.badge && (
+                      <span class="text-[10px] font-mono-token px-1.5 py-0.5" style="font-family: var(--font-mono); letter-spacing: 0.1em; color: var(--color-muted-foreground); border: 1px solid var(--color-border); border-radius: 3px; text-transform: uppercase;">
+                        {row.badge}
+                      </span>
+                    )}
+                  </span>
+                  <span aria-hidden="true" class="flex gap-0.5">
+                    {Array.from({ length: 30 }).map(() => (
+                      <span style="display: inline-block; width: 6px; height: 18px; border-radius: 1px; background: var(--color-success); opacity: 0.85;"></span>
+                    ))}
+                  </span>
+                  <span class="font-mono-token text-right" style="font-family: var(--font-mono); font-size: 13px; color: var(--color-foreground);">{row.pct}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div class="p-5" style="border-left: 1px solid var(--color-border);">
+            <span class="text-[13px] font-semibold" style="color: var(--color-muted-foreground);">{t('platform.observed.errorbudget')}</span>
+            <div class="flex items-baseline gap-2.5 mt-2">
+              <span class="font-mono-token" style="font-family: var(--font-mono); font-size: 30px; color: var(--color-foreground);">— %</span>
+              <span class="text-[13px]" style="color: var(--color-muted-foreground);">{t('platform.observed.budget.unit')}</span>
+            </div>
+            <div role="img" aria-label="Error budget placeholder"
+                 class="mt-2.5" style="height: 6px; background: var(--color-background-alt); border: 1px solid var(--color-border); border-radius: 3px; overflow: hidden;">
+              <div style="width: 0%; height: 100%; background: var(--color-success);"></div>
+            </div>
+            <div class="mt-5">
+              <span class="text-[13px] font-semibold" style="color: var(--color-muted-foreground);">{t('platform.observed.restarts')}</span>
+            </div>
+            <div class="flex items-baseline gap-2.5 mt-1.5">
+              <span class="font-mono-token" style="font-family: var(--font-mono); font-size: 22px; color: var(--color-foreground);">—</span>
+              <span class="text-[13px]" style="color: var(--color-muted-foreground);">{t('platform.observed.restarts.unit')}</span>
+            </div>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-x-6 gap-y-2 py-2.5 px-5 text-[12px]" style="border-top: 1px solid var(--color-border); color: var(--color-muted-foreground);">
+          <span class="inline-flex items-center gap-1.5">
+            <span aria-hidden="true" class="rounded-full" style="width: 7px; height: 7px; background: var(--color-success);"></span>
+            {t('platform.observed.current')}
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span aria-hidden="true" style="width: 8px; height: 8px; transform: rotate(45deg); background: var(--color-degraded);"></span>
+            {t('platform.observed.degraded')}
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span aria-hidden="true" class="rounded-full" style="width: 7px; height: 7px; border: 1px solid var(--color-muted-foreground);"></span>
+            {t('platform.observed.nodata')}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stat tiles -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+      {statTiles.map((s: typeof statTiles[0]) => (
+        <div class="p-5" style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 4px;">
+          <div class="font-mono-token font-medium" style="font-family: var(--font-mono); font-size: 24px; color: var(--color-foreground); line-height: 1.2;">{s.value}</div>
+          <div class="mt-1.5" style="font-size: 13px; line-height: 1.4; color: var(--color-muted-foreground);">{s.label}</div>
         </div>
       ))}
     </div>
 
-    <a href={getLocalizedPath('/case-studies/landsraad', lang)}
-       class="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline">
-      {t('platform.cta')}
-    </a>
+    <div class="flex flex-wrap gap-7 mt-6">
+      <a href={getLocalizedPath('/case-studies/landsraad', lang)} class="py-2" style="font-size: 15px; font-weight: 500; color: var(--color-accent); text-decoration: none;">{t('platform.cta.full')}</a>
+    </div>
   </div>
 </section>

@@ -1,32 +1,75 @@
 ---
-import { useTranslations, getLocalizedPath, type Lang } from '../i18n/utils';
+import { useTranslations, type Lang } from '../i18n/utils';
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+const isEN = lang === 'en';
 const year = new Date().getFullYear();
-const buildDate = new Date().toISOString().slice(0, 10);
+
+const steps = [
+  { k: 'footer.ship.commit',   s: 'footer.ship.commit.sub',  f: 'footer.ship.commit.foot' },
+  { k: 'footer.ship.actions',  s: 'footer.ship.actions.sub', f: 'footer.ship.actions.foot' },
+  { k: 'footer.ship.cf',       s: 'footer.ship.cf.sub',      f: 'footer.ship.cf.foot' },
+  { k: 'footer.ship.live',     s: 'footer.ship.live.sub',    f: 'footer.ship.live.foot' },
+];
 ---
-<footer class="border-t border-token py-10 px-6 mt-16">
-  <div class="max-w-6xl mx-auto grid gap-6 md:grid-cols-3 text-sm text-muted">
-    <div>
-      <p class="font-semibold mb-1" style="color: var(--color-foreground)">Pablo Nistal</p>
-      <p class="text-xs">{t('contact.timezone')}</p>
-      <p class="text-xs mt-1">
-        <span class="font-mono-token" style="font-family: var(--font-mono)">{t('footer.updated')}: {buildDate}</span>
-      </p>
+<footer style="background-color: var(--color-background-alt); border-top: 1px solid var(--color-border);">
+  <div class="mx-auto px-6 pt-8 pb-9" style="max-width: 1200px;">
+    <div class="flex justify-between items-center flex-wrap gap-4">
+      <div>
+        <div class="font-semibold" style="font-size: 15px; color: var(--color-foreground);">Pablo Nistal</div>
+        <div class="mt-0.5" style="font-size: 13px; color: var(--color-muted-foreground);">{isEN ? 'Freelance DevOps & SRE · A Coruña, Spain' : 'Freelance DevOps & SRE · A Coruña, España'}</div>
+      </div>
+      <nav aria-label="Footer" class="flex flex-wrap gap-x-5 gap-y-1">
+        <a href="https://github.com/Niskeletor" target="_blank" rel="noopener" style="font-size: 14px; color: var(--color-muted-foreground); text-decoration: none;">GitHub</a>
+        <a href="https://linkedin.com/in/pnistalrio" target="_blank" rel="noopener" style="font-size: 14px; color: var(--color-muted-foreground); text-decoration: none;">LinkedIn</a>
+        <a href="mailto:pablo@nistall.dev" style="font-size: 14px; color: var(--color-muted-foreground); text-decoration: none;">Email</a>
+        <a href="https://github.com/Niskeletor/Portfolio/actions" target="_blank" rel="noopener" style="font-size: 14px; color: var(--color-muted-foreground); text-decoration: none;">CI/CD run</a>
+        <a href="https://github.com/Niskeletor/Portfolio" target="_blank" rel="noopener" style="font-size: 14px; color: var(--color-muted-foreground); text-decoration: none;">Source</a>
+      </nav>
     </div>
-    <div class="flex md:justify-end gap-4 md:col-start-3">
-      <a href="https://github.com/Niskeletor" target="_blank" rel="noopener" class="hover:text-primary transition-colors">GitHub</a>
-      <a href="https://linkedin.com/in/pnistalrio" target="_blank" rel="noopener" class="hover:text-primary transition-colors">LinkedIn</a>
-      <a href="mailto:pablo@nistall.dev" class="hover:text-primary transition-colors">Email</a>
+
+    <div class="flex justify-between items-center flex-wrap gap-2 my-6">
+      <span class="text-[13px] font-semibold" style="color: var(--color-foreground);">{t('footer.ship.title')}</span>
+      <a href="https://github.com/Niskeletor/Portfolio/actions" target="_blank" rel="noopener" class="py-1.5" style="font-size: 13px; color: var(--color-accent); text-decoration: none;">{t('footer.ship.view')}</a>
     </div>
-  </div>
-  <div class="max-w-6xl mx-auto mt-6 pt-6 border-t border-token text-xs text-muted flex flex-wrap gap-2 justify-between">
-    <p>© {year} Pablo Alejandro Nistal del Río</p>
-    <p>
-      {t('footer.builtwith')} <a href="https://astro.build" target="_blank" rel="noopener" class="hover:text-primary">Astro</a>
-      · {t('footer.fonts')}
-      · {t('footer.notrackers')}
-    </p>
+    <div style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 4px; overflow: hidden;">
+      <ol class="list-none m-0 p-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+        {steps.map((step: { k: string; s: string; f: string }, idx: number) => (
+          <li class="relative min-w-0 py-3.5 px-5" style={`${idx > 0 ? 'border-left: 1px solid var(--color-border);' : ''}`}>
+            <div class="flex items-center gap-2">
+              <span aria-hidden="true" class="rounded-full" style="width: 7px; height: 7px; background: var(--color-success); flex: none; display: inline-block;"></span>
+              <span class="text-[13px] font-semibold" style="color: var(--color-foreground); line-height: 18px;">{t(step.k)}</span>
+            </div>
+            <div class="mt-1.5 font-mono-token" style="font-family: var(--font-mono); font-size: 13px; color: var(--color-foreground); line-height: 18px;">{t(step.s)}</div>
+            <div class="mt-0.5" style="font-size: 12px; color: var(--color-muted-foreground); line-height: 16px;">{t(step.f)}</div>
+          </li>
+        ))}
+      </ol>
+    </div>
+
+    <div class="flex flex-wrap gap-x-6 gap-y-2 mt-5 pt-4" style="border-top: 1px solid var(--color-border);">
+      <div class="flex gap-2 items-baseline">
+        <span style="font-size: 12px; color: var(--color-muted-foreground);">{t('footer.deployed')}</span>
+        <span class="font-mono-token" style="font-family: var(--font-mono); font-size: 12px; color: var(--color-foreground);">[VERIFICAR SHA]</span>
+      </div>
+      <div class="flex gap-2 items-baseline">
+        <span style="font-size: 12px; color: var(--color-muted-foreground);">{t('footer.deployed.at')}</span>
+        <span class="font-mono-token" style="font-family: var(--font-mono); font-size: 12px; color: var(--color-foreground);">[VERIFICAR timestamp]</span>
+      </div>
+      <div class="flex gap-2 items-baseline">
+        <span style="font-size: 12px; color: var(--color-muted-foreground);">{t('footer.deployed.via')}</span>
+        <span class="font-mono-token" style="font-family: var(--font-mono); font-size: 12px; color: var(--color-foreground);">{t('footer.deployed.via.val')}</span>
+      </div>
+      <div class="flex gap-2 items-baseline">
+        <span style="font-size: 12px; color: var(--color-muted-foreground);">{t('footer.deployed.fonts')}</span>
+        <span class="font-mono-token" style="font-family: var(--font-mono); font-size: 12px; color: var(--color-foreground);">{t('footer.deployed.fonts.val')}</span>
+      </div>
+      <div class="flex gap-2 items-baseline">
+        <span style="font-size: 12px; color: var(--color-muted-foreground);">{t('footer.deployed.trackers')}</span>
+        <span class="font-mono-token" style="font-family: var(--font-mono); font-size: 12px; color: var(--color-foreground);">{t('footer.deployed.trackers.val')}</span>
+      </div>
+    </div>
+    <p class="mt-4" style="font-size: 12px; color: var(--color-muted-foreground);">© {year} Pablo Alejandro Nistal del Río</p>
   </div>
 </footer>

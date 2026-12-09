@@ -25,14 +25,14 @@ const navLinks = [
 
 const altPath = altPathProp ?? (lang === 'en' ? '/es/' : '/');
 ---
-<nav class="fixed top-0 left-0 right-0 z-50 border-b border-token" style="background-color: color-mix(in oklab, var(--color-background) 85%, transparent); backdrop-filter: blur(10px);">
-  <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-    <a href={homeHref} class="font-semibold text-base tracking-tight inline-flex items-center gap-2" style="color: var(--color-foreground)">
-      <span class="text-primary" aria-hidden="true"><Isotype size={22} /></span>
-      <span>nistall<span class="text-primary">.dev</span></span>
+<nav class="relative z-50" style="background-color: var(--color-background); border-bottom: 1px solid var(--color-border);">
+  <div class="mx-auto px-6 h-16 flex items-center justify-between" style="max-width: 1200px;">
+    <a href={homeHref} class="font-semibold text-base tracking-tight inline-flex items-center gap-2.5" style="color: var(--color-foreground)">
+      <span aria-hidden="true" style="color: var(--color-foreground);"><Isotype size={22} /></span>
+      <span>nistall.dev</span>
       <span class="sr-only">N ↓</span>
     </a>
-    <div class="hidden md:flex items-center gap-6">
+    <div class="hidden md:flex items-center gap-6" style="color: var(--color-muted-foreground);">
       {navLinks.map(link => (
         <a href={link.href} class="text-sm text-muted transition-colors" style="transition-duration: 150ms" onmouseover="this.style.color='var(--color-foreground)'" onmouseout="this.style.color='var(--color-muted-foreground)'">
           {t(link.key as any)}
