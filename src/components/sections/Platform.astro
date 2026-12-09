@@ -27,7 +27,7 @@ const nodes: Record<Tier, Node[]> = {
     { id: 'N-02', tier: 'ingress', label: 'Traefik', role: isEN ? 'TLS and routing' : 'TLS y routing', slug: 'traefikproxy', chips: ['p95 38 ms', '2 replicas'] },
   ],
   workload: [
-    { id: 'N-03', tier: 'workload', label: 'Argo CD', role: isEN ? 'Git → cluster sync' : 'Git → sync de clúster', slug: 'argo', chips: ['12 / 12 synced'] },
+    { id: 'N-03', tier: 'workload', label: 'Argo CD', role: isEN ? 'Git to cluster sync' : 'Sync de Git al clúster', slug: 'argo', chips: ['12 / 12 synced'] },
     { id: 'N-04', tier: 'workload', label: 'VictoriaMetrics', role: isEN ? 'Metrics and SLOs' : 'Métricas y SLOs', slug: 'victoriametrics', chips: ['CPU 6 %', 'MEM 21 %'], highlight: true },
   ],
   storage: [
