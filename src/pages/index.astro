@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/sections/Hero.astro';
+import StatusStrip from '../components/sections/StatusStrip.astro';
 import About from '../components/sections/About.astro';
 import CaseStudies from '../components/sections/CaseStudies.astro';
 import Services from '../components/sections/Services.astro';
@@ -13,13 +14,14 @@ import Contact from '../components/sections/Contact.astro';
 ---
 <BaseLayout lang="en" altPath="/es/">
   <Hero lang="en" />
-  <About lang="en" />
-  <CaseStudies lang="en" />
-  <Services lang="en" />
-  <EngagementDetails lang="en" />
-  <Stack lang="en" />
-  <Experience lang="en" />
-  <Platform lang="en" />
-  <Certifications lang="en" />
-  <Contact lang="en" />
+  <StatusStrip lang="en" />
+  <div class="reveal"><Services lang="en" /></div>
+  <div class="reveal"><EngagementDetails lang="en" /></div>
+  <div class="reveal"><CaseStudies lang="en" /></div>
+  <div class="reveal"><Platform lang="en" /></div>
+  <div class="reveal"><Stack lang="en" /></div>
+  <div class="reveal"><About lang="en" /></div>
+  <div class="reveal"><Experience lang="en" /></div>
+  <div class="reveal"><Certifications lang="en" /></div>
+  <div class="reveal"><Contact lang="en" /></div>
 </BaseLayout>

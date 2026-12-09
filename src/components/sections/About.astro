@@ -4,76 +4,50 @@ interface Props { lang: Lang; }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 ---
-<section id="about" class="py-20 md:py-28 px-6">
-  <div class="max-w-5xl mx-auto">
-    <h2 class="text-3xl md:text-4xl font-semibold tracking-tight mb-10" style="font-family: var(--font-display, var(--font-sans))">
-      {t('about.title')} <span class="text-primary">{t('about.subtitle')}</span>
+<section id="about" aria-label="About" style="background-color: var(--color-background);">
+  <div class="mx-auto px-6 py-24" style="max-width: 1200px;">
+    <div class="flex items-center gap-3">
+      <span class="kicker">{t('kicker.about')}</span>
+      <span aria-hidden="true" class="flex-1 h-px" style="background-color: var(--color-border);"></span>
+    </div>
+    <h2 class="mt-4 font-semibold tracking-tight" style="font-size: clamp(32px, 4vw, 40px); line-height: 1.12; letter-spacing: -0.025em; color: var(--color-foreground);">
+      {t('about.title')}
     </h2>
-    <div class="grid lg:grid-cols-[1.5fr_1fr] gap-10 lg:gap-14 items-start">
-      <div class="space-y-5 text-base md:text-lg leading-relaxed" style="color: var(--color-foreground)">
-        <p>{t('about.p1')}</p>
-        <p>{t('about.p2')}</p>
-        <p>{t('about.p3')}</p>
+    <p class="mt-3 max-w-xl" style="font-size: 17px; line-height: 1.6; color: var(--color-muted-foreground);">
+      {t('about.intro')}
+    </p>
+
+    <div class="grid lg:grid-cols-[minmax(0,1fr)_400px] gap-10 lg:gap-16 items-start mt-10">
+      <div class="min-w-0">
+        <p class="m-0" style="font-size: 17px; line-height: 1.7; color: var(--color-foreground);">{t('about.p1')}</p>
+        <p class="mt-5" style="font-size: 17px; line-height: 1.7; color: var(--color-muted-foreground);">{t('about.p2')}</p>
+        <p class="mt-5 italic" style="font-size: 16px; line-height: 1.7; color: var(--color-muted-foreground);">{t('about.signature')}</p>
+        <p class="mt-5" style="font-size: 17px; line-height: 1.7; color: var(--color-muted-foreground);">{t('about.p3')}</p>
       </div>
-      <figure class="w-full max-w-sm mx-auto lg:mx-0 lg:justify-self-end">
-        <div class="card p-5" style="background-color: var(--color-surface)">
-          <svg viewBox="0 0 240 220" width="100%" height="auto" role="img" aria-label="Hexagonal redundancy topology" style="color: var(--color-primary)">
-            <defs>
-              <pattern id="hexgrid" x="0" y="0" width="22" height="22" patternUnits="userSpaceOnUse">
-                <path d="M 22 0 L 0 0 0 22" fill="none" stroke="currentColor" stroke-width="0.4" opacity="0.15"/>
-              </pattern>
-            </defs>
-            <rect x="0" y="0" width="240" height="220" fill="url(#hexgrid)"/>
-
-            <!-- 6 outer vertices + 1 centre; radius 80 -->
-            <!-- Vertex coords:
-                 V1 (120, 30)   top
-                 V2 (189, 70)   top-right
-                 V3 (189,150)   bottom-right
-                 V4 (120,190)   bottom
-                 V5 ( 51,150)   bottom-left
-                 V6 ( 51, 70)   top-left
-                 C  (120,110)   centre (amber) -->
-
-            <!-- outer hex edges -->
-            <g stroke="currentColor" stroke-width="1.4" fill="none" opacity="0.75">
-              <line x1="120" y1="30"  x2="189" y2="70"/>
-              <line x1="189" y1="70"  x2="189" y2="150"/>
-              <line x1="189" y1="150" x2="120" y2="190"/>
-              <line x1="120" y1="190" x2="51"  y2="150"/>
-              <line x1="51"  y1="150" x2="51"  y2="70"/>
-              <line x1="51"  y1="70"  x2="120" y2="30"/>
-            </g>
-
-            <!-- spokes from centre -->
-            <g stroke="currentColor" stroke-width="1.2" fill="none" opacity="0.55" stroke-dasharray="2.5 3">
-              <line x1="120" y1="110" x2="120" y2="30"/>
-              <line x1="120" y1="110" x2="189" y2="70"/>
-              <line x1="120" y1="110" x2="189" y2="150"/>
-              <line x1="120" y1="110" x2="120" y2="190"/>
-              <line x1="120" y1="110" x2="51"  y2="150"/>
-              <line x1="120" y1="110" x2="51"  y2="70"/>
-            </g>
-
-            <!-- outer nodes -->
-            <g fill="var(--color-background)" stroke="currentColor" stroke-width="1.5">
-              <circle cx="120" cy="30"  r="7"/>
-              <circle cx="189" cy="70"  r="7"/>
-              <circle cx="189" cy="150" r="7"/>
-              <circle cx="120" cy="190" r="7"/>
-              <circle cx="51"  cy="150" r="7"/>
-              <circle cx="51"  cy="70"  r="7"/>
-            </g>
-
-            <!-- centre node — amber accent -->
-            <circle cx="120" cy="110" r="10" fill="var(--color-background)" stroke="var(--color-accent, #E9A23B)" stroke-width="2"/>
-            <circle cx="120" cy="110" r="3.2" fill="var(--color-accent, #E9A23B)"/>
-          </svg>
+      <figure class="m-0">
+        <div aria-label={t('about.portrait.alt')} class="w-full grid-bg flex items-center justify-center font-mono-token"
+             style="aspect-ratio: 10 / 11; background-color: var(--color-background-alt); border: 1px dashed color-mix(in oklab, var(--color-success) 55%, var(--color-border)); border-radius: 4px; color: var(--color-muted-foreground); font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em;">
+          {t('about.portrait.alt')}
         </div>
-        <figcaption class="text-xs font-mono-token mt-3" style="font-family: var(--font-mono); color: var(--color-muted-foreground); letter-spacing: 0.1em">
-          FIG 02 / REDUNDANCY TOPOLOGY
+        <figcaption class="mt-2.5 text-[13px] font-semibold" style="color: var(--color-muted-foreground);">
+          {t('about.portrait.caption')}
         </figcaption>
       </figure>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-10">
+      <div class="p-6" style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 4px;">
+        <div class="font-mono-token font-medium" style="font-family: var(--font-mono); font-size: 32px; line-height: 1.15; color: var(--color-foreground);">{t('about.card1.title')}</div>
+        <p class="mt-2.5" style="font-size: 15px; line-height: 1.55; color: var(--color-muted-foreground);">{t('about.card1.body')}</p>
+      </div>
+      <div class="p-6" style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 4px;">
+        <div class="font-mono-token font-medium" style="font-family: var(--font-mono); font-size: 32px; line-height: 1.15; color: var(--color-foreground);">{t('about.card2.title')}</div>
+        <p class="mt-2.5" style="font-size: 15px; line-height: 1.55; color: var(--color-muted-foreground);">{t('about.card2.body')}</p>
+      </div>
+      <div class="p-6" style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 4px;">
+        <div class="font-semibold" style="font-size: 22px; line-height: 1.15; color: var(--color-foreground);">{t('about.card3.title')}</div>
+        <p class="mt-2.5" style="font-size: 15px; line-height: 1.55; color: var(--color-muted-foreground);">{t('about.card3.body')}</p>
+      </div>
     </div>
   </div>
 </section>

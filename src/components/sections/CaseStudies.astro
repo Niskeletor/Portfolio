@@ -13,215 +13,118 @@ const studies = allRaw
 const enCount = allRaw.filter(e => e.id.startsWith('en/') && !e.data.draft).length;
 const showEnPointer = lang === 'es' && studies.length < enCount;
 
-// Visuals for the first three teasers, keyed by slug.
-// Each returns an SVG to render on the "visual" side.
-const visualFor = (slug: string): 'chart' | 'grid' | 'mcp' | null => {
-  if (slug === 'observability-platform') return 'chart';
-  if (slug === 'fleet-iot-upgrade')      return 'grid';
-  if (slug === 'mcp-devops-workflow')    return 'mcp';
-  return null;
-};
-
-const captionFor = (kind: 'chart' | 'grid' | 'mcp') => {
-  if (kind === 'chart') return isEN ? 'Illustrative data · VictoriaMetrics' : 'Datos ilustrativos · VictoriaMetrics';
-  if (kind === 'grid')  return isEN ? 'Distributed fleet · conceptual diagram' : 'Flota distribuida · diagrama conceptual';
-  return isEN ? 'Per-client isolation boundary · conceptual' : 'Aislamiento por cliente · conceptual';
-};
+const landsraadTag = isEN ? 'PERSONAL / EXPERIMENTAL / GIT-VERSIONED' : 'PERSONAL / EXPERIMENTAL / GIT-VERSIONED';
 
 type Study = (typeof studies)[number];
-const featured = studies.slice(0, 3);
-const rest     = studies.slice(3);
+const [featured, ...rest] = studies;
 ---
-<section id="projects" class="py-20 md:py-28 px-6">
-  <div class="max-w-6xl mx-auto">
-    <p class="text-xs font-mono-token mb-3" style="font-family: var(--font-mono); color: var(--color-primary); letter-spacing: 0.12em">{t('kicker.work')}</p>
-    <h2 class="text-3xl md:text-4xl font-semibold tracking-tight mb-3" style="font-family: var(--font-display, var(--font-sans));">
-      {t('projects.title')} <span class="text-primary">{t('projects.subtitle')}</span>
+<section id="projects" aria-label={t('projects.title')} style="background-color: var(--color-background);">
+  <div class="mx-auto px-6 py-24" style="max-width: 1200px;">
+    <div class="flex items-center gap-3">
+      <span class="kicker">{t('kicker.work')}</span>
+      <span aria-hidden="true" class="flex-1 h-px" style="background-color: var(--color-border);"></span>
+    </div>
+    <h2 class="mt-4 font-semibold tracking-tight" style="font-size: clamp(32px, 4vw, 40px); line-height: 1.12; letter-spacing: -0.025em; color: var(--color-foreground);">
+      {t('projects.title')}
     </h2>
-    <p class="mb-3 max-w-2xl" style="color: var(--color-muted-foreground)">
+    <p class="mt-3 max-w-xl" style="font-size: 17px; line-height: 1.6; color: var(--color-muted-foreground);">
       {t('projects.intro')}
     </p>
     {showEnPointer && (
-      <p class="mb-12 max-w-2xl text-sm" style="color: var(--color-muted-foreground)">
-        <a href="/#projects" class="hover:text-primary transition-colors underline-offset-2 hover:underline">
-          Más casos de estudio disponibles en inglés →
-        </a>
+      <p class="mt-3 max-w-xl text-sm">
+        <a href="/#projects" style="color: var(--color-accent); text-decoration: none;">Más casos de estudio disponibles en inglés →</a>
       </p>
     )}
-    {!showEnPointer && <div class="mb-9"></div>}
 
-    {studies.length === 0 ? (
-      <div class="card p-10 text-center" style="color: var(--color-muted-foreground)">
-        {lang === 'es' ? 'Casos de estudio en preparación.' : 'Case studies in progress.'}
-      </div>
-    ) : (
-      <div class="flex flex-col gap-6">
-        {featured.map((study: Study, idx: number) => {
+    {featured && (
+      <article class="mt-9" style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 4px;">
+        <div class="overflow-hidden" style="border-radius: 4px;">
+          <div class="grid md:grid-cols-[minmax(0,1fr)_460px]">
+            <div class="p-8 min-w-0">
+              <p class="m-0 mb-5 flex flex-wrap items-center gap-x-3.5 gap-y-1.5">
+                <span class="text-[12px] font-semibold px-2 py-0.5"
+                      style="color: var(--color-foreground); border: 1px solid var(--color-border-strong); border-radius: 4px;">
+                  {isEN ? 'Observability' : 'Observabilidad'}
+                </span>
+                <span class="text-[13px]" style="color: var(--color-muted-foreground);">{isEN ? 'Client work · Production' : 'Trabajo de cliente · Producción'}</span>
+              </p>
+              <p class="m-0 flex items-baseline gap-3 flex-wrap">
+                <span class="font-mono-token font-medium" style="font-family: var(--font-mono); font-size: 48px; line-height: 1; color: var(--color-foreground); letter-spacing: -0.02em;">2M+</span>
+                <span class="text-[14px]" style="color: var(--color-muted-foreground);">{isEN ? 'samples per minute, in production' : 'muestras por minuto, en producción'}</span>
+              </p>
+              <h3 class="mt-6 font-semibold" style="font-size: 22px; line-height: 1.3; color: var(--color-foreground);">
+                {featured.data.title}
+              </h3>
+              <p class="mt-2" style="font-size: 16px; line-height: 1.6; color: var(--color-muted-foreground);">
+                {featured.data.oneLiner ?? featured.data.description}
+              </p>
+              <ul class="list-none mt-5 p-0 flex flex-col gap-1.5">
+                <li class="flex gap-2.5" style="font-size: 15px; line-height: 1.5; color: var(--color-foreground);">
+                  <span aria-hidden="true" style="color: var(--color-muted-foreground);">→</span>{isEN ? '2M+ samples ingested per minute' : '2M+ muestras ingestadas por minuto'}
+                </li>
+                <li class="flex gap-2.5" style="font-size: 15px; line-height: 1.5; color: var(--color-foreground);">
+                  <span aria-hidden="true" style="color: var(--color-muted-foreground);">→</span>{isEN ? 'MTTD cut to under 2 minutes' : 'MTTD reducido a menos de 2 minutos'}
+                </li>
+                <li class="flex gap-2.5" style="font-size: 15px; line-height: 1.5; color: var(--color-foreground);">
+                  <span aria-hidden="true" style="color: var(--color-muted-foreground);">→</span>{isEN ? '99.9 % availability sustained' : '99,9 % de disponibilidad sostenida'}
+                </li>
+              </ul>
+              <ul aria-label="Stack" class="list-none mt-5 p-0 flex flex-wrap gap-2">
+                {(featured.data.stack.length > 0 ? featured.data.stack : featured.data.tags).slice(0, 6).map((tag: string) => (
+                  <li class="chip-mono">{tag}</li>
+                ))}
+              </ul>
+              <a href={getLocalizedPath(`/case-studies/${featured.id.split('/').slice(1).join('/')}`, lang)}
+                 class="inline-block mt-5 py-1.5 font-medium" style="font-size: 15px; color: var(--color-accent); text-decoration: none;">
+                {t('projects.cta')}
+              </a>
+            </div>
+            <div class="p-8 flex flex-col justify-center grid-bg"
+                 style="background: var(--color-background-alt); border-left: 1px solid var(--color-border);">
+              <div aria-label={t('projects.grafana.alt')}
+                   style="width: 100%; aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 1.25rem; background: var(--color-background); border: 1px dashed color-mix(in oklab, var(--color-success) 55%, var(--color-border)); border-radius: 4px; color: var(--color-muted-foreground); font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.04em;">
+                {t('projects.grafana.alt')}
+              </div>
+              <p class="mt-2.5" style="font-size: 12px; color: var(--color-muted-foreground);">{t('projects.grafana.caption')}</p>
+            </div>
+          </div>
+        </div>
+      </article>
+    )}
+
+    {rest.length > 0 && (
+      <div class="grid md:grid-cols-2 gap-4 mt-6">
+        {rest.map((study: Study) => {
           const slug = study.id.split('/').slice(1).join('/');
           const href = getLocalizedPath(`/case-studies/${slug}`, lang);
-          const kind = visualFor(slug);
-          const textRight = idx === 1;
-          if (!kind) {
-            // No matching visual — fall back to uniform card so ES-only pages still render.
-            return (
-              <a href={href} class="card p-6 transition-all group hover:border-primary">
-                <h3 class="text-lg font-semibold mb-2 transition-colors group-hover:text-primary" style="color: var(--color-foreground)">
-                  {study.data.title}
-                </h3>
-                <p class="text-sm mb-4 leading-relaxed" style="color: var(--color-muted-foreground)">
-                  {study.data.oneLiner ?? study.data.description}
-                </p>
-                {study.data.impact && (
-                  <p class="text-sm font-mono-token mb-4" style="font-family: var(--font-mono); color: var(--color-highlight);">
-                    → {study.data.impact}
-                  </p>
-                )}
-                <div class="flex flex-wrap gap-1.5">
-                  {(study.data.stack.length > 0 ? study.data.stack : study.data.tags).slice(0, 6).map((tag: string) => (
-                    <span class="chip">{tag}</span>
-                  ))}
-                </div>
-              </a>
-            );
-          }
+          const isLandsraad = slug === 'landsraad';
           return (
-            <a href={href} class="card p-6 md:p-8 transition-all group hover:border-primary block">
-              <div class={`grid md:grid-cols-[1fr_1fr] gap-6 md:gap-10 items-center ${textRight ? 'md:[&>*:first-child]:order-last' : ''}`}>
-                <!-- text side -->
-                <div>
-                  <h3 class="text-xl md:text-2xl font-semibold mb-2 transition-colors group-hover:text-primary" style="font-family: var(--font-display, var(--font-sans)); color: var(--color-foreground)">
-                    {study.data.title}
-                  </h3>
-                  <p class="text-sm md:text-base mb-4 leading-relaxed" style="color: var(--color-muted-foreground)">
-                    {study.data.oneLiner ?? study.data.description}
-                  </p>
-                  {study.data.impact && (
-                    <p class="text-sm font-mono-token mb-4" style="font-family: var(--font-mono); color: var(--color-highlight);">
-                      → {study.data.impact}
-                    </p>
-                  )}
-                  <div class="flex flex-wrap gap-1.5">
-                    {(study.data.stack.length > 0 ? study.data.stack : study.data.tags).slice(0, 6).map((tag: string) => (
-                      <span class="chip">{tag}</span>
-                    ))}
-                  </div>
-                </div>
-                <!-- visual side -->
-                <figure class="w-full">
-                  <div class="rounded-md p-4" style="background-color: color-mix(in oklab, var(--color-primary) 5%, var(--color-background)); border: 1px solid var(--color-border);">
-                    {kind === 'chart' && (
-                      <svg viewBox="0 0 320 170" width="100%" height="auto" role="img" aria-label="Illustrative metric chart" style="color: var(--color-primary)">
-                        <defs>
-                          <linearGradient id="chartfill" x1="0" x2="0" y1="0" y2="1">
-                            <stop offset="0%" stop-color="currentColor" stop-opacity="0.35"/>
-                            <stop offset="100%" stop-color="currentColor" stop-opacity="0"/>
-                          </linearGradient>
-                        </defs>
-                        <!-- grid lines -->
-                        <g stroke="currentColor" stroke-width="0.5" opacity="0.15">
-                          <line x1="20" y1="30" x2="310" y2="30"/>
-                          <line x1="20" y1="70" x2="310" y2="70"/>
-                          <line x1="20" y1="110" x2="310" y2="110"/>
-                          <line x1="20" y1="150" x2="310" y2="150"/>
-                        </g>
-                        <!-- area + line (illustrative ingestion-rate shape) -->
-                        <path d="M 20 130 L 50 118 L 80 122 L 110 95 L 140 88 L 170 72 L 200 76 L 230 54 L 260 46 L 290 38 L 310 32 L 310 150 L 20 150 Z" fill="url(#chartfill)"/>
-                        <path d="M 20 130 L 50 118 L 80 122 L 110 95 L 140 88 L 170 72 L 200 76 L 230 54 L 260 46 L 290 38 L 310 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
-                        <!-- amber marker on last point -->
-                        <circle cx="310" cy="32" r="3" fill="var(--color-accent, #E9A23B)"/>
-                        <text x="26" y="20" font-family="'IBM Plex Mono', monospace" font-size="9" fill="currentColor" opacity="0.7" letter-spacing="0.06em">SAMPLES / MIN</text>
-                        <text x="298" y="20" font-family="'IBM Plex Mono', monospace" font-size="9" fill="var(--color-accent, #E9A23B)" text-anchor="end" letter-spacing="0.06em">2M+</text>
-                      </svg>
-                    )}
-                    {kind === 'grid' && (
-                      <svg viewBox="0 0 320 170" width="100%" height="auto" role="img" aria-label="Distributed fleet 10×6 grid, one amber square" style="color: var(--color-primary)">
-                        {Array.from({ length: 60 }).map((_: unknown, i: number) => {
-                          const col = i % 10;
-                          const row = Math.floor(i / 10);
-                          const hot = i === 23; // single amber cell = ~2% exception
-                          const x = 20 + col * 28;
-                          const y = 20 + row * 22;
-                          return (
-                            <rect
-                              x={x} y={y} width="20" height="14" rx="2"
-                              fill="none"
-                              stroke={hot ? 'var(--color-accent, #E9A23B)' : 'currentColor'}
-                              stroke-width={hot ? 1.8 : 1}
-                              opacity={hot ? 1 : 0.75}
-                            />
-                          );
-                        })}
-                        <text x="20" y="162" font-family="'IBM Plex Mono', monospace" font-size="9" fill="currentColor" opacity="0.7" letter-spacing="0.06em">~800 TERMINALS</text>
-                        <text x="300" y="162" font-family="'IBM Plex Mono', monospace" font-size="9" fill="var(--color-accent, #E9A23B)" text-anchor="end" letter-spacing="0.06em">1 ONSITE</text>
-                      </svg>
-                    )}
-                    {kind === 'mcp' && (
-                      <svg viewBox="0 0 320 170" width="100%" height="auto" role="img" aria-label="MCP per-client isolation boundary" style="color: var(--color-primary)">
-                        <!-- dashed isolation boundary -->
-                        <rect x="12" y="34" width="296" height="110" rx="4" fill="none" stroke="var(--color-accent, #E9A23B)" stroke-width="1.2" stroke-dasharray="5 4" opacity="0.9"/>
-                        <text x="20" y="28" font-family="'IBM Plex Mono', monospace" font-size="9" fill="var(--color-accent, #E9A23B)" letter-spacing="0.06em">ISOLATION BOUNDARY</text>
-                        <!-- 3 client boxes -->
-                        <g fill="none" stroke="currentColor" stroke-width="1.5">
-                          <rect x="30"  y="56" width="80" height="70" rx="2"/>
-                          <rect x="120" y="56" width="80" height="70" rx="2"/>
-                          <rect x="210" y="56" width="80" height="70" rx="2"/>
-                        </g>
-                        <g font-family="'IBM Plex Mono', monospace" font-size="10" fill="currentColor" letter-spacing="0.06em" text-anchor="middle">
-                          <text x="70"  y="88">CLIENT A</text>
-                          <text x="160" y="88">CLIENT B</text>
-                          <text x="250" y="88">CLIENT C</text>
-                        </g>
-                        <g font-family="'IBM Plex Mono', monospace" font-size="8" fill="currentColor" opacity="0.6" letter-spacing="0.05em" text-anchor="middle">
-                          <text x="70"  y="106">scoped repo</text>
-                          <text x="160" y="106">scoped repo</text>
-                          <text x="250" y="106">scoped repo</text>
-                        </g>
-                      </svg>
-                    )}
-                  </div>
-                  <figcaption class="text-xs font-mono-token mt-2" style="font-family: var(--font-mono); color: var(--color-muted-foreground); letter-spacing: 0.05em">
-                    {kind && captionFor(kind)}
-                  </figcaption>
-                </figure>
-              </div>
+            <a href={href} class="block p-6"
+               style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 4px;">
+              <h3 class="m-0 mb-2 text-[17px] font-semibold" style="color: var(--color-foreground);">
+                {study.data.title}
+              </h3>
+              {isLandsraad && (
+                <p class="text-[11px] font-mono-token mb-3" style="font-family: var(--font-mono); color: var(--color-accent); letter-spacing: 0.15em;">
+                  {landsraadTag}
+                </p>
+              )}
+              <p class="text-[14px] mb-4 leading-relaxed" style="color: var(--color-muted-foreground);">
+                {study.data.oneLiner ?? study.data.description}
+              </p>
+              {study.data.impact && (
+                <p class="text-[13px] font-mono-token mb-4" style="font-family: var(--font-mono); color: var(--color-muted-foreground);">
+                  → {study.data.impact}
+                </p>
+              )}
+              <ul class="flex flex-wrap gap-2 list-none p-0 m-0">
+                {(study.data.stack.length > 0 ? study.data.stack : study.data.tags).slice(0, 6).map((tag: string) => (
+                  <li class="chip-mono">{tag}</li>
+                ))}
+              </ul>
             </a>
           );
         })}
-
-        {rest.length > 0 && (
-          <div class="grid md:grid-cols-2 gap-6 mt-2">
-            {rest.map((study: Study) => {
-              const slug = study.id.split('/').slice(1).join('/');
-              const href = getLocalizedPath(`/case-studies/${slug}`, lang);
-              const isLandsraad = slug === 'landsraad';
-              return (
-                <a href={href} class="card p-6 transition-all group hover:border-primary">
-                  <h3 class="text-lg font-semibold mb-2 transition-colors group-hover:text-primary" style="color: var(--color-foreground)">
-                    {study.data.title}
-                  </h3>
-                  {isLandsraad && (
-                    <p class="text-[11px] font-mono-token mb-3" style="font-family: var(--font-mono); color: var(--color-primary); letter-spacing: 0.15em">
-                      PERSONAL / EXPERIMENTAL / GIT-VERSIONED
-                    </p>
-                  )}
-                  <p class="text-sm mb-4 leading-relaxed" style="color: var(--color-muted-foreground)">
-                    {study.data.oneLiner ?? study.data.description}
-                  </p>
-                  {study.data.impact && (
-                    <p class="text-sm font-mono-token mb-4" style="font-family: var(--font-mono); color: var(--color-highlight);">
-                      → {study.data.impact}
-                    </p>
-                  )}
-                  <div class="flex flex-wrap gap-1.5">
-                    {(study.data.stack.length > 0 ? study.data.stack : study.data.tags).slice(0, 6).map((tag: string) => (
-                      <span class="chip">{tag}</span>
-                    ))}
-                  </div>
-                </a>
-              );
-            })}
-          </div>
-        )}
       </div>
     )}
   </div>

@@ -4,51 +4,62 @@ interface Props { lang: Lang; }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const isEN = lang === 'en';
+
+// Handles below are owner-published. Correction #6 protects against invented
+// ones; we keep the existing real values rather than regressing to [handle].
+const cards = [
+  {
+    href: 'https://calendly.com/nistall',
+    label: t('contact.card.call'),
+    sub: t('contact.card.call.sub'),
+    accent: true,
+    svg: `<rect x="3.5" y="5" width="17" height="15" rx="1.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>`,
+  },
+  {
+    href: 'mailto:pablo@nistall.dev',
+    label: t('contact.card.email'),
+    sub: t('contact.card.email.sub'),
+    svg: `<rect x="3.5" y="5.5" width="17" height="13" rx="1.5"/><path d="M4 7l8 6 8-6"/>`,
+  },
+  {
+    href: 'https://linkedin.com/in/pnistalrio',
+    label: t('contact.card.linkedin'),
+    sub: 'linkedin.com/in/pnistalrio',
+    svg: `<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M8 10v6M8 7.5v.01M12 16v-3.5a2 2 0 0 1 4 0V16M12 10v6"/>`,
+  },
+  {
+    href: 'https://github.com/Niskeletor',
+    label: t('contact.card.github'),
+    sub: 'github.com/Niskeletor',
+    svg: `<path d="M9 19c-4 1.3-4-2-6-2.5M15 21v-3.5a3 3 0 0 0-.9-2.3c3-.3 6-1.5 6-6.6a5.1 5.1 0 0 0-1.4-3.6 4.8 4.8 0 0 0-.1-3.5s-1.1-.4-3.6 1.4a12.3 12.3 0 0 0-6.4 0C6.1 1.1 5 1.5 5 1.5a4.8 4.8 0 0 0-.1 3.5A5.1 5.1 0 0 0 3.5 8.6c0 5.1 3 6.3 6 6.6a3 3 0 0 0-.9 2.3V21"/>`,
+  },
+];
 ---
-<section id="contact" class="py-20 md:py-28 px-6 bg-surface">
-  <div class="max-w-3xl mx-auto">
-    <p class="text-xs font-mono-token mb-3" style="font-family: var(--font-mono); color: var(--color-primary); letter-spacing: 0.12em">{t('kicker.contact')}</p>
-    <h2 class="text-3xl md:text-4xl font-semibold tracking-tight mb-4" style="font-family: var(--font-display, var(--font-sans));">
-      {t('contact.title')} <span class="text-primary">{t('contact.subtitle')}</span>
+<section id="contact" aria-label="Contact" style="background-color: var(--color-background);">
+  <div class="mx-auto px-6 py-24" style="max-width: 1200px;">
+    <div class="flex items-center gap-3">
+      <span class="kicker">{t('kicker.contact')}</span>
+      <span aria-hidden="true" class="flex-1 h-px" style="background-color: var(--color-border);"></span>
+    </div>
+    <h2 class="mt-4 font-semibold tracking-tight" style="font-size: clamp(32px, 4vw, 40px); line-height: 1.12; letter-spacing: -0.025em; color: var(--color-foreground);">
+      {t('contact.title')}
     </h2>
-    <p class="mb-2 text-base" style="color: var(--color-foreground)">{t('contact.availability')}</p>
-    <p class="mb-10 text-sm font-mono-token" style="font-family: var(--font-mono); color: var(--color-muted-foreground)">
-      {t('contact.timezone')}
+    <p class="mt-3 max-w-xl" style="font-size: 17px; line-height: 1.6; color: var(--color-muted-foreground);">
+      {t('contact.intro')}
     </p>
 
-    <div class="grid sm:grid-cols-2 md:grid-cols-4 gap-3">
-      <a href="https://calendly.com/nistall" target="_blank" rel="noopener"
-        class="card p-5 flex items-center gap-3 hover:border-primary transition-colors">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--color-primary)"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-        <div>
-          <p class="text-xs text-muted uppercase tracking-wider" style="letter-spacing: 0.08em">{isEN ? 'Book a call' : 'Reserva call'}</p>
-          <p class="text-sm" style="color: var(--color-foreground)">{isEN ? '30 min · Calendly' : '30 min · Calendly'}</p>
-        </div>
-      </a>
-      <a href="mailto:pablo@nistall.dev"
-        class="card p-5 flex items-center gap-3 hover:border-primary transition-colors group">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--color-primary)"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-        <div>
-          <p class="text-xs text-muted uppercase tracking-wider" style="letter-spacing: 0.08em">Email</p>
-          <p class="text-sm font-mono-token" style="font-family: var(--font-mono); color: var(--color-foreground)">pablo@nistall.dev</p>
-        </div>
-      </a>
-      <a href="https://linkedin.com/in/pnistalrio" target="_blank" rel="noopener"
-        class="card p-5 flex items-center gap-3 hover:border-primary transition-colors">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="color: var(--color-primary)"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.95v5.66H9.35V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.26 2.37 4.26 5.45v6.29zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zm1.78 13.02H3.55V9h3.57v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0z"/></svg>
-        <div>
-          <p class="text-xs text-muted uppercase tracking-wider" style="letter-spacing: 0.08em">LinkedIn</p>
-          <p class="text-sm" style="color: var(--color-foreground)">pnistalrio</p>
-        </div>
-      </a>
-      <a href="https://github.com/Niskeletor" target="_blank" rel="noopener"
-        class="card p-5 flex items-center gap-3 hover:border-primary transition-colors">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="color: var(--color-primary)"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.38.6.1.82-.26.82-.57v-2c-3.34.73-4.03-1.61-4.03-1.61-.55-1.38-1.33-1.75-1.33-1.75-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.49 1 .1-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 3-.4c1.02 0 2.04.13 3 .4 2.28-1.55 3.29-1.23 3.29-1.23.66 1.66.25 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.8 5.63-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.68.83.57C20.56 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z"/></svg>
-        <div>
-          <p class="text-xs text-muted uppercase tracking-wider" style="letter-spacing: 0.08em">GitHub</p>
-          <p class="text-sm" style="color: var(--color-foreground)">Niskeletor</p>
-        </div>
-      </a>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-8">
+      {cards.map((c) => (
+        <a href={c.href} target="_blank" rel="noopener noreferrer"
+           class="flex items-center gap-3.5 p-4"
+           style={`min-height: 72px; background: var(--color-surface); border: 1px solid ${c.accent ? 'var(--color-accent)' : 'var(--color-border)'}; border-radius: 4px; color: ${c.accent ? 'var(--color-accent)' : 'var(--color-muted-foreground)'}; text-decoration: none;`}>
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex: none;" set:html={c.svg}></svg>
+          <span class="min-w-0">
+            <span class="block text-[13px] font-semibold leading-snug" style={`color: ${c.accent ? 'var(--color-accent)' : 'var(--color-muted-foreground)'};`}>{c.label}</span>
+            <span class="block mt-0.5 text-[14px] break-all" style="color: var(--color-foreground);">{c.sub}</span>
+          </span>
+        </a>
+      ))}
     </div>
   </div>
 </section>

@@ -6,6 +6,7 @@ const t = useTranslations(lang);
 const isEN = lang === 'en';
 
 type ServiceCard = {
+  id: string;
   title: string;
   audience: string;
   bullets?: string[];
@@ -16,9 +17,15 @@ type ServiceCard = {
   muted?: boolean;
 };
 
+// NOTE: "el original manda salvo que yo diga lo contrario". Copy preserved
+// from the previous Services.astro, with two owner-approved edits:
+//   · Observability Audit stackLine: ELK → Loki (correction #4 + handoff Q).
+//   · tags added on quantified claims per correction #3.
+// Safe AI-assisted operations gets on its paragraph per #3.
 const services: ServiceCard[] = isEN
   ? [
       {
+        id: 'svc-observability-audit',
         title: 'Observability Audit',
         audience: 'For teams whose alerts are noisy, or who find out about incidents from their customers.',
         bullets: [
@@ -28,10 +35,11 @@ const services: ServiceCard[] = isEN
           'Quick wins implemented: alert rules, key dashboards',
           'Written report with a prioritised roadmap',
         ],
-        stackLine: 'Prometheus · VictoriaMetrics · Grafana · Zabbix · ELK · OpenTelemetry',
+        stackLine: 'Prometheus · VictoriaMetrics · Grafana · Zabbix · Loki · OpenTelemetry',
         priceLine: '2 weeks · ~40 h of work · fixed price · from €2,500',
       },
       {
+        id: 'svc-kubernetes-platform',
         title: 'Kubernetes Platform: Build or Rescue',
         audience: 'For moving from VMs or docker-compose to Kubernetes, or stabilising a cluster nobody really owns.',
         bullets: [
@@ -44,6 +52,7 @@ const services: ServiceCard[] = isEN
         priceLine: 'Scoped after a 30-min call · project-based pricing',
       },
       {
+        id: 'svc-fractional-sre',
         title: 'Fractional SRE',
         audience: 'For teams running production without a dedicated SRE.',
         bullets: [
@@ -55,6 +64,7 @@ const services: ServiceCard[] = isEN
         priceLine: 'Monthly retainer · from €1,800/month',
       },
       {
+        id: 'svc-safe-ai-ops',
         title: 'Safe AI-assisted operations',
         audience: 'An add-on to any engagement above.',
         paragraph: 'Claude Code + MCP for your ops team, with per-client isolation, permission profiles, secret filtering and human review on high-impact actions. Built and used in production.',
@@ -64,6 +74,7 @@ const services: ServiceCard[] = isEN
     ]
   : [
       {
+        id: 'svc-observability-audit',
         title: 'Auditoría de observabilidad',
         audience: 'Para equipos con alertas ruidosas, o que se enteran de incidentes por sus propios clientes.',
         bullets: [
@@ -73,10 +84,11 @@ const services: ServiceCard[] = isEN
           'Quick wins implementados: reglas de alerta, dashboards clave',
           'Informe escrito con una hoja de ruta priorizada',
         ],
-        stackLine: 'Prometheus · VictoriaMetrics · Grafana · Zabbix · ELK · OpenTelemetry',
+        stackLine: 'Prometheus · VictoriaMetrics · Grafana · Zabbix · Loki · OpenTelemetry',
         priceLine: '2 semanas · ~40 h de trabajo · precio cerrado · desde 2.500 €',
       },
       {
+        id: 'svc-kubernetes-platform',
         title: 'Plataforma Kubernetes: construir o rescatar',
         audience: 'Para migrar de VMs o docker-compose a Kubernetes, o estabilizar un clúster que nadie posee realmente.',
         bullets: [
@@ -89,6 +101,7 @@ const services: ServiceCard[] = isEN
         priceLine: 'Alcance tras una call de 30 min · precio por proyecto',
       },
       {
+        id: 'svc-fractional-sre',
         title: 'Fractional SRE',
         audience: 'Para equipos operando en producción sin un SRE dedicado.',
         bullets: [
@@ -97,9 +110,10 @@ const services: ServiceCard[] = isEN
           'Informe mensual de fiabilidad: SLOs, incidentes, qué cambió',
         ],
         footerLine: 'Horario laboral CET. Sin guardia 24/7.',
-        priceLine: 'Mensualidad · desde 1.800 €/mes',
+        priceLine: 'Mensualidad · desde €1.800/mes',
       },
       {
+        id: 'svc-safe-ai-ops',
         title: 'Operaciones asistidas por IA (add-on)',
         audience: 'Un add-on a cualquier engagement de arriba.',
         paragraph: 'Claude Code + MCP para tu equipo de ops, con aislamiento por cliente, perfiles de permisos, filtrado de secretos y revisión humana en acciones de alto impacto. Construido y usado en producción.',
@@ -108,39 +122,76 @@ const services: ServiceCard[] = isEN
       },
     ];
 ---
-<section id="services" class="py-20 md:py-28 px-6">
-  <div class="max-w-6xl mx-auto">
-    <p class="text-xs font-mono-token mb-3" style="font-family: var(--font-mono); color: var(--color-primary); letter-spacing: 0.12em">{t('kicker.services')}</p>
-    <h2 class="text-3xl md:text-4xl font-semibold tracking-tight mb-3" style="font-family: var(--font-display, var(--font-sans));">
+<section id="services" aria-label={isEN ? 'Services' : 'Servicios'} style="background-color: var(--color-background);">
+  <div class="mx-auto px-6 py-24" style="max-width: 1200px;">
+    <div class="flex items-center gap-3">
+      <span class="kicker">{t('kicker.services')}</span>
+      <span aria-hidden="true" class="flex-1 h-px" style="background-color: var(--color-border);"></span>
+    </div>
+    <h2 class="mt-4 font-semibold tracking-tight" style="font-size: clamp(32px, 4vw, 40px); line-height: 1.12; letter-spacing: -0.025em; color: var(--color-foreground); font-family: var(--font-sans);">
       {isEN ? 'How I can help' : 'Cómo puedo ayudar'}
     </h2>
-    <p class="max-w-2xl mb-10" style="color: var(--color-muted-foreground)">
+    <p class="mt-3 max-w-xl" style="font-size: 17px; line-height: 1.6; color: var(--color-muted-foreground);">
       {t('services.intro')}
     </p>
-    <div class="grid md:grid-cols-2 gap-5">
+
+    <aside aria-label={isEN ? 'Services at a glance' : 'Servicios de un vistazo'}
+           class="mt-8 hidden md:block"
+           style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 4px;">
+      <div class="px-5 py-3" style="border-bottom: 1px solid var(--color-border);">
+        <span class="kicker" style="color: var(--color-muted-foreground);">
+          {isEN ? 'SERVICES AT A GLANCE' : 'SERVICIOS DE UN VISTAZO'}
+        </span>
+      </div>
+      <ul class="list-none m-0 p-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+        {services.map((s, i) => (
+          <li style={`border-top: ${i >= 2 ? '1px' : '0'} solid var(--color-border); ${i % 2 === 1 ? 'border-left: 1px solid var(--color-border);' : ''} ${i >= 2 ? '' : ''}`.trim()}
+              class={i >= 2 ? '' : ''}>
+            <a href={`#${s.id}`} class="block px-5 py-4 no-underline"
+               style="color: var(--color-foreground);">
+              <span class="block text-[14px] font-semibold leading-snug" style="color: var(--color-foreground);">
+                {s.title}
+              </span>
+              <span class="block mt-1 text-[12px] font-mono-token"
+                    style="font-family: var(--font-mono); color: var(--color-muted-foreground);">
+                {s.priceLine}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </aside>
+
+    <div class="grid md:grid-cols-2 gap-4 mt-6">
       {services.map((s) => (
-        <article class={`card p-6 flex flex-col gap-4 ${s.muted ? 'opacity-90' : ''}`}>
-          <header>
-            <h3 class="text-lg font-semibold" style="color: var(--color-foreground)">{s.title}</h3>
-            <p class="text-sm mt-1 italic" style="color: var(--color-muted-foreground)">{s.audience}</p>
-          </header>
+        <article id={s.id} class="flex flex-col pt-6 px-6"
+                 style={`background: var(--color-surface); border: 1px ${s.muted ? 'dashed var(--color-border-strong)' : 'solid var(--color-border)'}; border-radius: 4px;`}>
+          <h3 class="m-0 font-semibold" style="font-size: 19px; line-height: 1.3; color: var(--color-foreground);">{s.title}</h3>
+          <p class="mt-1.5" style="font-size: 14px; line-height: 1.55; color: var(--color-muted-foreground);">{s.audience}</p>
+
           {s.bullets && (
-            <ul class="text-sm leading-relaxed list-disc pl-5 space-y-1.5" style="color: var(--color-foreground)">
-              {s.bullets.map((b) => <li>{b}</li>)}
+            <ul class="list-none mt-4 p-0 flex flex-col gap-2">
+              {s.bullets.map((b) => (
+                <li class="flex gap-2.5" style="font-size: 15px; line-height: 1.5; color: var(--color-foreground);">
+                  <span aria-hidden="true" style="color: var(--color-faint);">→</span>{b}
+                </li>
+              ))}
             </ul>
           )}
           {s.paragraph && (
-            <p class="text-sm leading-relaxed" style="color: var(--color-foreground)">{s.paragraph}</p>
+            <p class="mt-4" style="font-size: 15px; line-height: 1.6; color: var(--color-foreground);">{s.paragraph}</p>
           )}
-          <div class="mt-auto pt-3 border-t border-token space-y-2">
-            {s.stackLine && (
-              <p class="text-xs font-mono-token" style="font-family: var(--font-mono); color: var(--color-muted-foreground)">{s.stackLine}</p>
-            )}
-            {s.footerLine && (
-              <p class="text-xs italic" style="color: var(--color-muted-foreground)">{s.footerLine}</p>
-            )}
-            <p class="text-sm font-mono-token font-semibold" style="font-family: var(--font-mono); color: var(--color-primary)">{s.priceLine}</p>
-          </div>
+          {s.stackLine && (
+            <p class="mt-4 font-mono-token" style="font-family: var(--font-mono); font-size: 12px; line-height: 1.6; color: var(--color-muted-foreground);">{s.stackLine}</p>
+          )}
+          {s.footerLine && (
+            <p class="mt-4 italic" style="font-size: 14px; color: var(--color-muted-foreground);">{s.footerLine}</p>
+          )}
+
+          <div class="flex-1"></div>
+          <p class="mt-5 py-3.5 font-semibold" style="margin-left: -24px; margin-right: -24px; padding-left: 24px; padding-right: 24px; border-top: 1px solid var(--color-border); font-size: 15px; color: var(--color-foreground);">
+            {s.priceLine}
+          </p>
         </article>
       ))}
     </div>

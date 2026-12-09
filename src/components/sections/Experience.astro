@@ -5,142 +5,179 @@ const { lang } = Astro.props;
 const t = useTranslations(lang);
 const isEN = lang === 'en';
 
-// Only the three abbreviations that differ between EN and ES need mapping;
-// the rest (Feb/Mar/May/Jun/Jul/Sep/Oct/Nov/Dec→Dic) are identical or close
-// enough that the EN form reads cleanly in Spanish too, but RAE prefers the
-// native ones for Jan/Apr/Aug.
 const MONTHS_EN_TO_ES: Record<string, string> = { Jan: 'Ene', Apr: 'Abr', Aug: 'Ago', Dec: 'Dic' };
 const localizePeriod = (p: string) =>
   isEN ? p : p.replace(/\b(Jan|Apr|Aug|Dec)\b/g, (m) => MONTHS_EN_TO_ES[m] ?? m);
 
-const experiences = [
+type StatTile = { value: string; label: string };
+type ExpEntry = {
+  title: string;
+  company: string;
+  period: string;
+  bullets?: string[];
+  summary?: string;
+  tiles?: StatTile[];
+  chips?: string[];
+};
+
+const experiences: ExpEntry[] = [
   {
     title: isEN ? 'DevOps Engineer / Sysadmin' : 'Ingeniero DevOps / Sysadmin',
     company: 'Allenta Consulting',
     period: isEN ? 'Jan 2026 — Present' : 'Ene 2026 — Presente',
+    tiles: [
+      { value: '700+',          label: isEN ? 'IoT terminals upgraded fully remotely' : 'endpoints IoT actualizados en remoto' },
+      { value: '≈98 %',         label: isEN ? 'of them with no on-site intervention' : 'de ellos sin intervención en sitio' },
+      { value: '20.04 → 24.04', label: isEN ? 'Ubuntu LTS fleet migration' : 'migración de flota Ubuntu LTS' },
+    ],
     bullets: isEN ? [
       'Container-platform operations, automation and observability for large corporate clients. Allenta is a Zabbix training partner and a Grafana / Elastic / Splunk / Cribl / VictoriaMetrics / AWS premium partner.',
-      'Provisioned and upgraded close to 800 IoT terminals fully remotely for a major European out-of-home media operator, Ubuntu 20.04 → 24.04 LTS, via a hands-off autoinstall ISO + Ansible — ≈98% success without on-site intervention.',
+      'Provisioned and upgraded more than 700 IoT endpoints fully remotely for a major European out-of-home media operator, Ubuntu 20.04 → 24.04 LTS, via a hands-off autoinstall ISO + Ansible — ≈98 % success without on-site intervention.',
       'Multi-client observability stacks (Zabbix, VictoriaMetrics, Prometheus, Grafana) with dashboards, thresholds and alerting designed for production environments.',
       'Daily practitioner of AI-agent workflows via Claude Code and MCP servers (Atlassian, Git, Context7, Perplexity, Puppeteer), under per-directory isolation to prevent cross-client data leakage.',
       'Designed and operate an automated credential-lifecycle monitoring service in production (Azure Bot Service + botbuilder-python + Microsoft Teams): a scheduler that proactively DMs users ahead of VPN credential expiry, end-to-end observed via Zabbix.',
     ] : [
       'Operación de plataformas de contenedores, automatización y observabilidad para grandes empresas corporativas. Allenta es partner oficial de formación Zabbix y partner premium de Grafana, Elastic, Splunk, Cribl, VictoriaMetrics y AWS.',
-      'Aprovisionamiento y actualización de cerca de 800 terminales IoT en remoto para un operador europeo de medios OOH, Ubuntu 20.04 → 24.04 LTS, mediante ISO de autoinstalación sin intervención + Ansible — ≈98 % de éxito sin desplazamiento.',
+      'Aprovisionamiento y actualización de más de 700 endpoints IoT en remoto para un operador europeo de medios OOH, Ubuntu 20.04 → 24.04 LTS, mediante ISO de autoinstalación sin intervención + Ansible — ≈98 % de éxito sin desplazamiento.',
       'Stacks de observabilidad multicliente (Zabbix, VictoriaMetrics, Prometheus, Grafana) con dashboards, umbrales y alertado diseñados para producción.',
       'Uso diario de flujos con agentes de IA mediante Claude Code y servidores MCP (Atlassian, Git, Context7, Perplexity, Puppeteer), con aislamiento por directorio para evitar fugas de datos entre clientes.',
       'Diseño y operación de un servicio automatizado de monitorización del ciclo de vida de credenciales en producción (Azure Bot Service + botbuilder-python + Microsoft Teams): un planificador que avisa por DM a los usuarios antes de que les expiren las credenciales VPN, observado de punta a punta con Zabbix.',
     ],
+    chips: ['Ansible', 'Zabbix', 'Grafana', 'Kubernetes', 'MCP'],
   },
   {
     title: 'DevOps / SRE',
     company: 'Ozona Tech (OVERA platform)',
     period: 'Nov 2024 — Jan 2026',
+    tiles: [
+      { value: '99.9 %', label: isEN ? 'availability on production Kubernetes' : 'disponibilidad en Kubernetes de producción' },
+      { value: '2M+',    label: isEN ? 'samples per minute ingested' : 'muestras por minuto ingestadas' },
+      { value: '',        label: isEN ? 'deploy-time reduction after CI/CD automation' : 'reducción de tiempo de deploy tras automatización CI/CD' },
+    ],
     bullets: isEN ? [
-      'Sole infrastructure engineer for OVERA, an AI/RAG software-development platform, sustaining 99.9% availability on 6 production Kubernetes clusters.',
-      'Day-to-day operation of Kubernetes managed with Rancher + K3s + AKS, applying GitOps with ArgoCD, Helm, Kustomize and Terraform.',
-      'Designed and implemented observability processing over 2M samples ingested per minute (VictoriaMetrics, Prometheus, Grafana, vmalert), cutting mean time to detection to under 2 minutes.',
-      'Automated CI/CD pipelines in Azure DevOps (Python, Bash, PowerShell) reducing deployment times by 80% (15 → 3 min) and raising the success rate to 98%.',
+      'Sole infrastructure engineer for OVERA, an AI/RAG software-development platform, sustaining 99.9 % availability on 6 production Kubernetes clusters.',
+      'Day-to-day operation of Kubernetes managed with Rancher + K3s + AKS, applying GitOps with Argo CD, Helm, Kustomize and Terraform.',
+      'Designed and implemented observability processing over 2M samples ingested per minute (VictoriaMetrics, Prometheus, Grafana, vmalert), cutting MTTD to under 2 minutes.',
+      'Automated CI/CD pipelines in Azure DevOps (Python, Bash, PowerShell) reducing deployment times by 80 % (15 → 3 min) and raising the success rate to 98 %.',
       'Managed hybrid on-premise + Azure environments; administered Active Directory, HashiCorp Vault, Docker Registry, MinIO, VMware, Velero and Veeam Backup.',
     ] : [
       'Único ingeniero de infraestructura de OVERA, una plataforma de desarrollo de software AI/RAG, sosteniendo 99,9 % de disponibilidad en 6 clústeres Kubernetes de producción.',
-      'Operación diaria de Kubernetes gestionado con Rancher + K3s + AKS, aplicando GitOps con ArgoCD, Helm, Kustomize y Terraform.',
-      'Diseño e implementación de observabilidad que procesa más de 2M de muestras ingestadas/min (VictoriaMetrics, Prometheus, Grafana, vmalert), reduciendo el tiempo medio de detección a menos de 2 minutos.',
+      'Operación diaria de Kubernetes gestionado con Rancher + K3s + AKS, aplicando GitOps con Argo CD, Helm, Kustomize y Terraform.',
+      'Diseño e implementación de observabilidad que procesa más de 2M de muestras ingestadas/min (VictoriaMetrics, Prometheus, Grafana, vmalert), reduciendo el MTTD a menos de 2 minutos.',
       'Automatización de pipelines CI/CD en Azure DevOps (Python, Bash, PowerShell) reduciendo los tiempos de despliegue un 80 % (15 → 3 min) y elevando la tasa de éxito al 98 %.',
       'Gestión de entornos híbridos on-premise + Azure; administración de Active Directory, HashiCorp Vault, Docker Registry, MinIO, VMware, Velero y Veeam Backup.',
     ],
+    chips: ['Rancher', 'K3s', 'AKS', 'VictoriaMetrics', 'Azure DevOps'],
   },
   {
     title: isEN ? 'DevOps Engineer' : 'Ingeniero DevOps',
     company: 'Altia',
     period: 'Apr 2024 — Nov 2024',
-    summary: isEN
-      ? 'CI/CD across 40+ .NET microservices.'
-      : 'CI/CD sobre más de 40 microservicios .NET.',
+    summary: isEN ? 'CI/CD across 40+ .NET microservices.' : 'CI/CD sobre más de 40 microservicios .NET.',
   },
   {
     title: isEN ? 'Sysadmin / Developer' : 'Sysadmin / Developer',
     company: 'TABIGAL S.L.',
     period: 'Nov 2021 — Apr 2024',
-    summary: isEN
-      ? 'Hybrid infrastructure for 150 employees across 6 sites.'
-      : 'Infraestructura híbrida para 150 empleados en 6 sedes.',
+    summary: isEN ? 'Hybrid infrastructure for 150 employees across 6 sites.' : 'Infraestructura híbrida para 150 empleados en 6 sedes.',
   },
   {
     title: 'Sysadmin',
     company: 'INCOGA',
     period: 'Feb 2020 — Nov 2021',
-    summary: isEN
-      ? '100+ users, VMware, AD/LDAP.'
-      : '100+ usuarios, VMware, AD/LDAP.',
+    summary: isEN ? '100+ users, VMware, AD/LDAP.' : '100+ usuarios, VMware, AD/LDAP.',
   },
   {
     title: isEN ? 'Technical Department' : 'Departamento técnico',
     company: 'Toshiba',
     period: 'May 2017 — Jan 2020',
-    summary: isEN
-      ? 'Field interventions and document infrastructure integrations.'
-      : 'Intervenciones en campo e integraciones de infraestructura documental.',
+    summary: isEN ? 'Field interventions and document infrastructure integrations.' : 'Intervenciones en campo e integraciones de infraestructura documental.',
   },
   {
     title: isEN ? 'Technical Support' : 'Soporte técnico',
     company: 'Atento (Movistar)',
     period: 'Aug 2012 — May 2017',
-    summary: isEN
-      ? 'Bilingual ES/EN telecom support.'
-      : 'Soporte bilingüe ES/EN para telecomunicaciones.',
+    summary: isEN ? 'Bilingual ES/EN telecom support.' : 'Soporte bilingüe ES/EN para telecomunicaciones.',
   },
 ];
-
 const mainExperiences = experiences.slice(0, 5);
 const earlierExperiences = experiences.slice(5);
-const earlierSummary = isEN
-  ? 'Earlier experience (field tech & telecom support, 2012–2020)'
-  : 'Experiencia anterior (técnico de campo y soporte telco, 2012–2020)';
-
-const renderEntry = (exp: any) => ({ period: localizePeriod(exp.period), title: exp.title, company: exp.company, bullets: exp.bullets, summary: exp.summary });
 ---
-<section id="experience" class="py-20 md:py-28 px-6 bg-surface">
-  <div class="max-w-4xl mx-auto">
-    <p class="text-xs font-mono-token mb-3" style="font-family: var(--font-mono); color: var(--color-primary); letter-spacing: 0.12em">{t('kicker.experience')}</p>
-    <h2 class="text-3xl md:text-4xl font-semibold tracking-tight mb-12" style="font-family: var(--font-display, var(--font-sans));">
-      {t('experience.title')} <span class="text-primary">{t('experience.subtitle')}</span>
+<section id="experience" aria-label="Experience" style="background-color: var(--color-background);">
+  <div class="mx-auto px-6 py-24" style="max-width: 1200px;">
+    <div class="flex items-center gap-3">
+      <span class="kicker">{t('kicker.experience')}</span>
+      <span aria-hidden="true" class="flex-1 h-px" style="background-color: var(--color-border);"></span>
+    </div>
+    <h2 class="mt-4 font-semibold tracking-tight" style="font-size: clamp(32px, 4vw, 40px); line-height: 1.12; letter-spacing: -0.025em; color: var(--color-foreground);">
+      {t('experience.title')}
     </h2>
-    <ol class="relative border-l border-token ml-3">
-      {mainExperiences.map((exp: any) => (
-        <li class="relative pl-6 pb-8">
-          <span class="absolute -left-[5px] top-2 w-[9px] h-[9px] rounded-full" style="background-color: var(--color-primary)"></span>
-          <p class="text-xs font-mono-token mb-1" style="font-family: var(--font-mono); color: var(--color-primary)">{localizePeriod(exp.period)}</p>
-          <h3 class="text-base font-semibold" style="color: var(--color-foreground)">{exp.title}</h3>
-          <p class="text-sm mb-2" style="color: var(--color-muted-foreground)">{exp.company}</p>
-          {exp.bullets ? (
-            <ul class="text-sm leading-relaxed list-disc pl-5 space-y-1.5" style="color: var(--color-foreground)">
-              {exp.bullets.map((b: string) => <li>{b}</li>)}
-            </ul>
-          ) : (
-            <p class="text-sm leading-relaxed" style="color: var(--color-foreground)">{exp.summary}</p>
-          )}
-        </li>
+    <p class="mt-3 max-w-xl" style="font-size: 17px; line-height: 1.6; color: var(--color-muted-foreground);">
+      {t('experience.intro')} <span style="color: var(--color-muted-foreground);">·</span> {t('experience.years')}
+    </p>
+
+    <div class="mt-8">
+      {mainExperiences.map((exp: ExpEntry) => (
+        <article class="grid gap-6 lg:gap-10 py-8" style="grid-template-columns: 180px minmax(0, 1fr); border-top: 1px solid var(--color-border);">
+          <div>
+            <span class="font-mono-token" style="font-family: var(--font-mono); font-size: 13px; color: var(--color-foreground);">{localizePeriod(exp.period)}</span>
+          </div>
+          <div class="min-w-0">
+            <h3 class="m-0 font-semibold" style="font-size: 20px; line-height: 1.3; color: var(--color-foreground);">{exp.title}</h3>
+            <p class="mt-1" style="font-size: 15px; color: var(--color-muted-foreground);">{exp.company}</p>
+            {exp.tiles && (
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-4">
+                {exp.tiles.map((tile: StatTile) => (
+                  <div class="p-3" style="background: var(--color-background-alt); border: 1px solid var(--color-border); border-radius: 4px;">
+                    <div class="font-mono-token font-medium" style="font-family: var(--font-mono); font-size: 20px; color: var(--color-foreground); line-height: 1.2;">{tile.value}</div>
+                    <div class="mt-1" style="font-size: 13px; line-height: 1.4; color: var(--color-muted-foreground);">{tile.label}</div>
+                  </div>
+                ))}
+              </div>
+            )}
+            {exp.bullets && (
+              <ul class="list-none mt-4 p-0 flex flex-col gap-2">
+                {exp.bullets.map((b: string) => (
+                  <li class="flex gap-2.5" style="font-size: 15px; line-height: 1.55; color: var(--color-muted-foreground);">
+                    <span aria-hidden="true" style="color: var(--color-faint);">→</span>{b}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {exp.summary && (
+              <p class="mt-3" style="font-size: 15px; line-height: 1.55; color: var(--color-foreground);">{exp.summary}</p>
+            )}
+            {exp.chips && (
+              <ul class="list-none mt-4 p-0 flex flex-wrap gap-1.5">
+                {exp.chips.map((c: string) => <li class="chip-mono">{c}</li>)}
+              </ul>
+            )}
+          </div>
+        </article>
       ))}
-    </ol>
-    {earlierExperiences.length > 0 && (
-      <details class="mt-2 ml-3 group">
-        <summary class="cursor-pointer text-sm font-mono-token py-2 list-none select-none inline-flex items-center gap-2" style="font-family: var(--font-mono); color: var(--color-muted-foreground)">
-          <svg class="transition-transform group-open:rotate-90" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
-          {earlierSummary}
-        </summary>
-        <ol class="relative border-l border-token mt-3">
-          {earlierExperiences.map((exp: any) => (
-            <li class="relative pl-6 pb-6">
-              <span class="absolute -left-[5px] top-2 w-[9px] h-[9px] rounded-full" style="background-color: var(--color-muted-foreground); opacity: 0.5"></span>
-              <p class="text-xs font-mono-token mb-1" style="font-family: var(--font-mono); color: var(--color-muted-foreground)">{localizePeriod(exp.period)}</p>
-              <h3 class="text-sm font-semibold" style="color: var(--color-foreground)">{exp.title}</h3>
-              <p class="text-sm mb-1" style="color: var(--color-muted-foreground)">{exp.company}</p>
-              <p class="text-sm leading-relaxed" style="color: var(--color-foreground)">{exp.summary}</p>
-            </li>
-          ))}
-        </ol>
-      </details>
-    )}
+      {earlierExperiences.length > 0 && (
+        <details style="border-top: 1px solid var(--color-border); padding: 16px 0;">
+          <summary style="cursor: pointer; font-size: 15px; color: var(--color-foreground); padding: 6px 0;">
+            {t('experience.earlier')}
+          </summary>
+          <div class="pt-3">
+            {earlierExperiences.map((exp: ExpEntry) => (
+              <article class="grid gap-6 lg:gap-10 py-5" style="grid-template-columns: 180px minmax(0, 1fr);">
+                <div>
+                  <span class="font-mono-token" style="font-family: var(--font-mono); font-size: 13px; color: var(--color-muted-foreground);">{localizePeriod(exp.period)}</span>
+                </div>
+                <div class="min-w-0">
+                  <h3 class="m-0 font-semibold" style="font-size: 16px; color: var(--color-foreground);">{exp.title}</h3>
+                  <p class="mt-0.5" style="font-size: 14px; color: var(--color-muted-foreground);">{exp.company}</p>
+                  {exp.summary && (
+                    <p class="mt-1.5" style="font-size: 14px; color: var(--color-foreground);">{exp.summary}</p>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+        </details>
+      )}
+    </div>
   </div>
 </section>

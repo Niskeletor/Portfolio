@@ -1,0 +1,55 @@
+---
+import { useTranslations, type Lang } from '../../i18n/utils';
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const isEN = lang === 'en';
+
+// R6.1 Part D: static approximate figures from Landsraad, honestly labelled
+// as a snapshot. data-field hooks stay in place for the future /api/status
+// wiring (Owner backlog task #22 → status.nistall.dev).
+const values = {
+  slo30d:     '≈99.9 %',
+  nodesReady: '6 / 6',
+  appsSynced: '12 / 12',
+  asOf:       '2026-12',
+};
+---
+<section aria-label={t('status.title')} class="grid-bg"
+         style="background-color: var(--color-background-alt); border-top: 1px solid var(--color-border-strong); border-bottom: 1px solid var(--color-border-strong);">
+  <div class="mx-auto px-6" style="max-width: 1200px;">
+    <div class="flex items-stretch" style="height: 64px;">
+      <div class="flex items-center gap-2.5 pr-5">
+        <span aria-hidden="true" class="rounded-full" style="width: 8px; height: 8px; background: var(--color-success); flex: none;"></span>
+        <span class="kicker" style="color: var(--color-foreground);">TLM · LANDSRAAD · 30-DAY</span>
+      </div>
+      <dl class="flex m-0">
+        <div class="flex flex-col justify-center px-5 min-w-0" style="border-left: 1px solid var(--color-border-strong);" data-field="slo30d">
+          <dt class="kicker" style="font-size: 10px; letter-spacing: 0.16em; color: var(--color-muted-foreground); line-height: 14px;">SLO 30D</dt>
+          <dd class="m-0 mt-1 font-mono-token" style="font-family: var(--font-mono); font-size: 15px; color: var(--color-foreground); line-height: 20px;">{values.slo30d}</dd>
+        </div>
+        <div class="flex flex-col justify-center px-5 min-w-0" style="border-left: 1px solid var(--color-border-strong);" data-field="nodesReady">
+          <dt class="kicker" style="font-size: 10px; letter-spacing: 0.16em; color: var(--color-muted-foreground); line-height: 14px;">{isEN ? 'NODES READY' : 'NODOS LISTOS'}</dt>
+          <dd class="m-0 mt-1 font-mono-token" style="font-family: var(--font-mono); font-size: 15px; color: var(--color-foreground); line-height: 20px;">{values.nodesReady}</dd>
+        </div>
+        <div class="flex flex-col justify-center px-5 min-w-0" style="border-left: 1px solid var(--color-border-strong);" data-field="appsSynced">
+          <dt class="kicker" style="font-size: 10px; letter-spacing: 0.16em; color: var(--color-muted-foreground); line-height: 14px;">{isEN ? 'APPS SYNCED' : 'APPS SINCRONIZADAS'}</dt>
+          <dd class="m-0 mt-1 font-mono-token" style="font-family: var(--font-mono); font-size: 15px; color: var(--color-foreground); line-height: 20px;">{values.appsSynced}</dd>
+        </div>
+      </dl>
+      <div class="flex-1"></div>
+      <div class="hidden md:flex flex-col justify-center px-5" style="border-left: 1px solid var(--color-border-strong);" data-field="asOf">
+        <span class="kicker" style="font-size: 10px; letter-spacing: 0.16em; color: var(--color-muted-foreground); line-height: 14px;">{isEN ? 'DATA AS OF' : 'DATOS A FECHA'}</span>
+        <span class="mt-1 font-mono-token" style="font-family: var(--font-mono); font-size: 13px; color: var(--color-foreground); line-height: 20px;">{values.asOf}</span>
+      </div>
+      <a href="#platform" class="flex items-center pl-5 text-[14px] font-medium" style="border-left: 1px solid var(--color-border-strong); color: var(--color-accent); text-decoration: none;">
+        Platform →
+      </a>
+    </div>
+    <p class="font-mono-token pb-3 pt-1" style="font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; color: var(--color-muted-foreground);">
+      {isEN
+        ? 'Static snapshot · live telemetry wiring in progress'
+        : 'Snapshot estático · telemetría en vivo en implementación'}
+    </p>
+  </div>
+</section>

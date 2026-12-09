@@ -1,0 +1,52 @@
+---
+/**
+ * BrandIcon — inline monochrome Simple Icon (SVG) resolved at build.
+ *
+ * Usage:
+ *   <BrandIcon slug="kubernetes" size={16} />
+ *
+ * `slug` is a Simple Icons slug (https://simpleicons.org). When unknown,
+ * renders a dashed-square placeholder so the chip stays aligned.
+ * Icon is rendered with currentColor so it inherits the chip's text colour
+ * (we honour the "monocromo, no rellenar con hex de marca" rule).
+ */
+import * as SI from 'simple-icons';
+
+interface Props {
+  slug: string;
+  size?: number;
+  title?: string;
+  class?: string;
+}
+const { slug, size = 16, title, class: className } = Astro.props;
+
+function camel(s: string): string {
+  return 'si' + s.replace(/(^|[-_])(\w)/g, (_, _sep, c) => c.toUpperCase());
+}
+
+const icon = (SI as Record<string, any>)[camel(slug)] as
+  | { title: string; path: string }
+  | undefined;
+const label = title ?? icon?.title ?? slug;
+---
+{icon ? (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+    width={size}
+    height={size}
+    role="img"
+    aria-label={label}
+    class={className}
+    style="flex: none; color: currentColor; fill: currentColor"
+  >
+    <path d={icon.path} />
+  </svg>
+) : (
+  <span
+    class={`chip-slot ${className ?? ''}`}
+    aria-label={label}
+    title={label}
+    style={`width:${size}px;height:${size}px`}
+  />
+)}

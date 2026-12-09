@@ -1,6 +1,6 @@
 ---
-title: "Fleet-wide IoT platform upgrade — 800 Linux terminals, remotely"
-description: "Zero on-site technician dispatches across close to 800 geographically distributed IoT playback terminals."
+title: "Fleet-wide IoT platform upgrade — 700+ endpoints, remotely"
+description: "Zero on-site technician dispatches across more than 700 geographically distributed IoT playback endpoints."
 oneLiner: "Autoinstall ISO + Ansible + Zabbix: a single reboot replaces an on-site visit."
 impact: "≈98% success rate fully unattended · zero on-site dispatches on the successful population."
 pubDate: 2026-11-01
@@ -16,7 +16,7 @@ stack:
   - "WireGuard"
 tags: ["fleet-ops", "ansible", "iso-provisioning", "zero-touch"]
 metrics:
-  - { label: "Terminals migrated", value: "~800" }
+  - { label: "Terminals migrated", value: "700+" }
   - { label: "Success rate",       value: "≈98%" }
   - { label: "On-site visits",     value: "0 / ~98%" }
   - { label: "OS jump",            value: "20.04 → 24.04" }
@@ -29,7 +29,7 @@ import Mermaid from '../../../components/Mermaid.astro';
 At Allenta Consulting, for a major European out-of-home media
 operator.
 
-**Campaign scope:** ~800 IoT terminals already in production, migrated
+**Campaign scope:** 700+ endpoints already in production, migrated
 Ubuntu 20.04 → 24.04 remotely (OS LTS jump). This is separate from
 the earlier self-installing ISO campaign (~700 greenfield endpoints
 provisioned from zero); the two campaigns ran in different windows
@@ -61,7 +61,7 @@ flowchart TB
 
 ## Problem
 
-Close to 800 geographically distributed IoT playback terminals needed
+More than 700 geographically distributed IoT playback endpoints needed
 migration from Ubuntu 20.04 LTS to 24.04 LTS, with zero on-site
 intervention budget and strict uptime windows during operating hours.
 
@@ -85,7 +85,7 @@ intervention budget and strict uptime windows during operating hours.
 ## Impact
 
 - **≈98% success rate** fully unattended across the fleet (sample:
-  ~800 IoT terminals migrated Ubuntu 20.04 → 24.04 over the campaign;
+  700+ endpoints migrated Ubuntu 20.04 → 24.04 over the campaign;
   the remaining ~2% needed on-site intervention — typically failed
   autoinstall checksum, NVMe wear on pre-production units, or network
   timeouts during image fetch).

@@ -19,7 +19,20 @@ Fuente de verdad del diseño del portfolio. Cualquier agente (Claude Design, Cla
 4. **Movimiento con propósito**: las animaciones guían la lectura; ninguna oculta contenido si falla o si el usuario pide menos movimiento.
 5. **Honestidad operacional**: el estado del homelab se muestra como SLO de 30 días, no como semáforo en tiempo real.
 
-## 3. Referencias
+## 3. Referencias y dirección elegida
+
+### Dirección elegida — **B — Mission control ligero** (2026-12-09)
+
+De las direcciones exploradas en Claude Design (A, B, C), la elegida es **B — Mission control ligero**. Viva como fuente: `design-export/` (handoff local, no versionado).
+
+Qué define la dirección:
+- **Densidad informativa controlada**: cada sección trabaja como un panel de telemetría (kickers mono `SYS-nn`, tablas compactas, grid de 24 px, bordes finos de 1 px).
+- **Tipografía única IBM Plex** (Sans + Mono). Sin tipografías de display adicionales; Space Grotesk sigue autoalojada pero ya no entra en `--font-display`.
+- **Ámbar como acento puro**: `--color-accent: #e9a23b`, usado solo en CTA, nodo activo del diagrama, bordes amarillos en recuadros de énfasis y la flecha del isotipo. Nunca para fondos amplios ni texto largo.
+- **Verde operacional** `#86b88c` y **violeta "Degraded"** `#b48ee0` (diamante) reservados a estados de fiabilidad.
+- **Tono monocromo**: iconos del stack vía Simple Icons inline en SVG con `currentColor` (nada multicolor).
+- **Franja de estado** fina (64 px) como pulso visible sobre el fold.
+- **Snapshots honestos**: la franja de estado, el grafo y "Observed · last 30 days" muestran cifras estáticas aprobadas por el owner, marcadas como *static snapshot · 2026-12* hasta que exista `/api/status` (ver `docs/plans/status-api.md`).
 
 ### Referencia principal — anthonypaulruiz.com
 Trasladar:
