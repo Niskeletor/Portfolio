@@ -584,6 +584,65 @@
     margin: 0 10px;
     vertical-align: middle;
   }
+
+  /* R7.1 Part A — Landsraad editorial sentence in the trust zone. */
+  .trust-landsraad {
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--color-foreground);
+    max-width: 72ch;
+    margin: 32px 0 0;
+  }
+  .trust-landsraad strong {
+    font-weight: 500;
+    color: var(--color-primary);
+  }
+  .trust-link {
+    color: var(--color-foreground);
+    text-decoration: underline;
+    text-decoration-color: var(--color-primary);
+    text-underline-offset: 3px;
+  }
+  .trust-link:hover { text-decoration-thickness: 2px; }
+  .trust-meta {
+    display: block;
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--color-muted-foreground);
+    font-style: italic;
+  }
+
+  /* R7.1 Parts B & C — observation-station motion on the hero.
+     Primary coord cross breathes; two bearing lines drift ±2px out of
+     phase. Both honour prefers-reduced-motion. */
+  @keyframes atlantic-pulse {
+    0%, 100% { opacity: 0.35; transform: scale(1); }
+    50%      { opacity: 0.85; transform: scale(1.08); }
+  }
+  .hero-cross-primary {
+    transform-origin: center;
+    transform-box: fill-box;
+    animation: atlantic-pulse 5s ease-in-out infinite;
+    will-change: opacity, transform;
+  }
+  @keyframes tide-slow {
+    0%, 100% { transform: translateY(-2px); }
+    50%      { transform: translateY(2px); }
+  }
+  .bearing-line-upper {
+    animation: tide-slow 15s ease-in-out infinite;
+    will-change: transform;
+  }
+  .bearing-line-lower {
+    animation: tide-slow 18s ease-in-out infinite;
+    animation-delay: -7s;
+    will-change: transform;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-cross-primary { animation: none; opacity: 0.6; }
+    .bearing-line-upper, .bearing-line-lower { animation: none; }
+  }
 }
 
 /* ------------------------------------------------------------------ */

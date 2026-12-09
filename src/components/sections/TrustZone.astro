@@ -1,11 +1,10 @@
 ---
 import { useTranslations, type Lang } from '../../i18n/utils';
-import StatusStrip from './StatusStrip.astro';
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const isEN = lang === 'en';
-// R7 Part G: evidence below the hero hairline. Stat row, shipped prose, status.
+// R7.1 Part A: status widget replaced by an editorial sentence block.
 ---
 <section aria-label={isEN ? 'Signals of trust' : 'Señales de confianza'} class="trust-zone"
          style="background-color: var(--color-background);">
@@ -29,9 +28,7 @@ const isEN = lang === 'en';
     <!-- 2. Shipped prose (single sentence) -->
     <p class="trust-shipped mt-10" set:html={t('hero.shipped.prose')}></p>
 
-    <!-- 3. Status strip (restyled, Plex Sans small caps + mono numbers) -->
-    <div class="mt-8">
-      <StatusStrip lang={lang} />
-    </div>
+    <!-- 3. Landsraad editorial sentence (R7.1) -->
+    <p class="trust-landsraad" set:html={t('trust.landsraad.prose')}></p>
   </div>
 </section>

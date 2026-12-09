@@ -26,9 +26,9 @@ const isEN = lang === 'en';
       </g>
     </defs>
     <rect width="100%" height="100%" fill="url(#hero-dots)" />
-    <!-- Two bearing lines across the hero (y=40% / y=70% of 800) -->
-    <line x1="0" y1="320" x2="1200" y2="320" stroke="var(--color-primary)" stroke-width="1" stroke-opacity="0.10" />
-    <line x1="0" y1="560" x2="1200" y2="560" stroke="var(--color-primary)" stroke-width="1" stroke-opacity="0.10" />
+    <!-- Two bearing lines across the hero (y=40% / y=70% of 800), tidal -->
+    <line class="bearing-line-upper" x1="0" y1="320" x2="1200" y2="320" stroke="var(--color-primary)" stroke-width="1" stroke-opacity="0.10" />
+    <line class="bearing-line-lower" x1="0" y1="560" x2="1200" y2="560" stroke="var(--color-primary)" stroke-width="1" stroke-opacity="0.10" />
     <!-- Cross-marks every 160px starting at (160, 160) -->
     <use href="#hero-cross" x="160" y="160" />
     <use href="#hero-cross" x="320" y="160" />
@@ -42,10 +42,12 @@ const isEN = lang === 'en';
     <use href="#hero-cross" x="640" y="480" />
     <use href="#hero-cross" x="800" y="480" />
     <use href="#hero-cross" x="960" y="480" />
-    <!-- Labeled cross-mark, top-right quadrant -->
+    <!-- Labeled cross-mark, top-right quadrant. Cross-mark pulses; label is static. -->
     <g transform="translate(960 240)">
-      <line x1="-12" y1="0" x2="12" y2="0" stroke="var(--color-primary)" stroke-width="1.5" stroke-opacity="0.6" />
-      <line x1="0" y1="-12" x2="0" y2="12" stroke="var(--color-primary)" stroke-width="1.5" stroke-opacity="0.6" />
+      <g class="hero-cross-primary">
+        <line x1="-12" y1="0" x2="12" y2="0" stroke="var(--color-primary)" stroke-width="1.5" />
+        <line x1="0" y1="-12" x2="0" y2="12" stroke="var(--color-primary)" stroke-width="1.5" />
+      </g>
       <text x="18" y="18" font-family="IBM Plex Mono, monospace" font-size="10"
             fill="var(--color-primary)" fill-opacity="0.75">43.3851° N / 8.4007° W</text>
     </g>
