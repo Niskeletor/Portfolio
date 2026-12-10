@@ -130,31 +130,7 @@ export const gitopsEdges: Edge[] = [
   { id: 'g-ans-pod',  source: 'ansible', target: 'apply',  ...edgeOf('structural') } as Edge,
 ];
 
-// ---------- §5.5 Observability ----------
-export const observabilityNodes: Node<LandsraadNodeData>[] = [
-  { id: 'hosts',    type: 'service', position: { x: 20,  y: 40  }, data: { label: '25 hosts',                role: 'node + windows exporter', logo: 'linux' } },
-  { id: 'blackbox', type: 'service', position: { x: 20,  y: 140 }, data: { label: 'blackbox · 21 probes',    role: 'labelled by path',        logo: 'prometheus' } },
-  { id: 'nfs',      type: 'service', position: { x: 20,  y: 240 }, data: { label: 'sonda-nfs',               role: 'textfile exporter',       logo: 'files' } },
-  { id: 'vmagent',  type: 'service', position: { x: 280, y: 140 }, data: { label: 'vmagent',                 role: 'scrape · remote write',   logo: 'victoriametrics' } },
-  { id: 'vm',       type: 'service', position: { x: 520, y: 140 }, data: { label: 'VictoriaMetrics',         role: 'PromQL · single-node',    logo: 'victoriametrics' } },
-  { id: 'grafana',  type: 'service', position: { x: 780, y: 40  }, data: { label: 'Grafana',                 role: 'dashboards',              logo: 'grafana' } },
-  { id: 'vmalert',  type: 'service', position: { x: 780, y: 160 }, data: { label: 'vmalert',                 role: '13 rules',                logo: 'victoriametrics' } },
-  { id: 'am',       type: 'service', position: { x: 780, y: 260 }, data: { label: 'Alertmanager',            role: 'inhibitions',             logo: 'prometheus' } },
-  { id: 'ntfy1',    type: 'service', position: { x: 1030, y: 220 }, data: { label: 'ntfy · urgent',          role: 'repeats every 4h',        logo: 'ntfy' } },
-  { id: 'ntfy2',    type: 'service', position: { x: 1030, y: 310 }, data: { label: 'ntfy · summary',         role: 'once a day',              logo: 'ntfy' } },
-];
-
-export const observabilityEdges: Edge[] = [
-  { id: 'o-h-va',   source: 'hosts',    target: 'vmagent', ...edgeOf('traffic') } as Edge,
-  { id: 'o-bb-va',  source: 'blackbox', target: 'vmagent', ...edgeOf('traffic') } as Edge,
-  { id: 'o-nfs-va', source: 'nfs',      target: 'vmagent', ...edgeOf('traffic') } as Edge,
-  { id: 'o-va-vm',  source: 'vmagent',  target: 'vm',      ...edgeOf('traffic') } as Edge,
-  { id: 'o-vm-gf',  source: 'vm',       target: 'grafana', ...edgeOf('structural') } as Edge,
-  { id: 'o-vm-vma', source: 'vm',       target: 'vmalert', ...edgeOf('traffic') } as Edge,
-  { id: 'o-vma-am', source: 'vmalert',  target: 'am',      ...edgeOf('traffic') } as Edge,
-  { id: 'o-am-n1',  source: 'am',       target: 'ntfy1',   label: 'urgent', ...edgeOf('traffic') } as Edge,
-  { id: 'o-am-n2',  source: 'am',       target: 'ntfy2',   label: 'digest', ...edgeOf('traffic') } as Edge,
-];
+// ---------- §5.5 Observability lives in src/data/observability.ts ----------
 
 // ---------- §5.2 Omnius (entirely dormant) ----------
 export const omniusNodes: Node<LandsraadNodeData>[] = [

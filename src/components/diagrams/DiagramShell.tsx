@@ -4,10 +4,16 @@ import '@xyflow/react/dist/style.css';
 
 import ServiceNode from './nodes/ServiceNode';
 import HypervisorNode from './nodes/HypervisorNode';
+import CrtGateNode from './nodes/CrtGateNode';
+import GaugeNode from './nodes/GaugeNode';
+import ThresholdRulerNode from './nodes/ThresholdRulerNode';
 
 const nodeTypes: NodeTypes = {
-  service:    ServiceNode     as any,
-  hypervisor: HypervisorNode  as any,
+  service:    ServiceNode       as any,
+  hypervisor: HypervisorNode    as any,
+  'crt-gate': CrtGateNode       as any,
+  gauge:      GaugeNode         as any,
+  ruler:      ThresholdRulerNode as any,
 };
 
 type Props = {

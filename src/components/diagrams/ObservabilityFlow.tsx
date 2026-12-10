@@ -1,7 +1,15 @@
 import DiagramShell from './DiagramShell';
-import { observabilityNodes, observabilityEdges } from '../../data/landsraad';
+import {
+  landsraadObservabilityNodes, landsraadObservabilityEdges,
+  ozonaObservabilityNodes, ozonaObservabilityEdges,
+  type ObservabilityVariant,
+} from '../../data/observability';
 import './diagram.css';
 
-export default function ObservabilityFlow() {
-  return <DiagramShell nodes={observabilityNodes} edges={observabilityEdges} />;
+type Props = { variant?: ObservabilityVariant };
+
+export default function ObservabilityFlow({ variant = 'landsraad' }: Props) {
+  const nodes = variant === 'ozona' ? ozonaObservabilityNodes : landsraadObservabilityNodes;
+  const edges = variant === 'ozona' ? ozonaObservabilityEdges : landsraadObservabilityEdges;
+  return <DiagramShell nodes={nodes} edges={edges} />;
 }

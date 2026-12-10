@@ -21,6 +21,8 @@ metrics:
   - { label: "Staleness alert", value: ">26h" }
 ---
 
+import CredentialCountdown from '../../../components/diagrams/CredentialCountdown.tsx';
+
 ## Context
 
 At Allenta Consulting. Internal product, now in live operation.
@@ -45,6 +47,21 @@ Microsoft Teams**, not another email that gets ignored.
   staleness (>26h) and on failure.
 - Pivoted from an earlier Power Automate design after limits and
   governance pain made it the wrong tool for the job.
+
+<figure class="diagram-wrap">
+  <div class="diagram-title">Scheduler · threshold ruler · self-observability</div>
+  <div class="diagram-shell">
+    <CredentialCountdown client:visible />
+  </div>
+  <figcaption>
+    Daily at 09:00 Madrid on weekdays: Entra ID → compute per-user
+    countdown → five thresholds (T-30 and T-15 as preventive nudges
+    in sea-green, T-7 and T-0 neutral, T+3 as amber escalation).
+    Self-observed through Zabbix on both <code>last_run_timestamp</code>
+    and <code>last_run_success</code> — staleness &gt;26h or failure
+    pages oncall.
+  </figcaption>
+</figure>
 
 ## Impact
 
