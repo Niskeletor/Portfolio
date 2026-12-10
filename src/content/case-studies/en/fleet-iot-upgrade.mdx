@@ -22,7 +22,7 @@ metrics:
   - { label: "OS jump",            value: "20.04 → 24.04" }
 ---
 
-import Mermaid from '../../../components/Mermaid.astro';
+import FleetIoTPipeline from '../../../components/diagrams/FleetIoTPipeline.tsx';
 
 ## Context
 
@@ -35,29 +35,20 @@ the earlier self-installing ISO campaign (~700 greenfield endpoints
 provisioned from zero); the two campaigns ran in different windows
 against overlapping-but-distinct populations.
 
-<Mermaid
-  title="ISO build → unattended rollout → first-boot registration"
-  code={`%%{init: {'theme':'base','themeVariables':{'primaryColor':'#5CB6A7','primaryBorderColor':'#1F6E63','primaryTextColor':'#11161A','lineColor':'#A7B7B9','tertiaryColor':'#8FAE6E','fontFamily':'IBM Plex Sans, system-ui, sans-serif'}}}%%
-flowchart TB
-    ISO[Base Ubuntu ISO]
-    REBUILD[xorriso rebuild · CI job]
-    SEED[cloud-init + autoinstall seed]
-    QEMU["QEMU/OVMF validation loop<br/>(CI gate)"]
-    BUCKET[Push to deployment bucket]
-    ENDP["700+ endpoints<br/>(reboot into autoinstall)"]
-    FBOOT["first-boot:<br/>provision_player.sh"]
-    REG["Register with Zabbix<br/>+ Headscale<br/>+ player-stack backend"]
-    ISO --> REBUILD
-    REBUILD --> SEED
-    SEED --> QEMU
-    QEMU --> BUCKET
-    BUCKET --> ENDP
-    ENDP --> FBOOT
-    FBOOT --> REG
-    classDef hot fill:#E9A23B,stroke:#1F6E63,color:#11161A;
-    class QEMU,FBOOT hot;
-`}
-/>
+<figure class="diagram-wrap">
+  <div class="diagram-title">ISO build → unattended rollout → first-boot registration</div>
+  <div class="diagram-shell">
+    <FleetIoTPipeline client:visible />
+  </div>
+  <figcaption>
+    Three-stage pipeline: CI build (Ubuntu ISO → xorriso → cloud-init
+    seed → QEMU/OVMF boot test — the amber scanline gate is the CI
+    verifier that stopped a real xorriso incident from ever shipping),
+    distribute via deployment bucket, endpoint reboots into autoinstall
+    and registers itself with Zabbix, Headscale and the player-stack
+    backend.
+  </figcaption>
+</figure>
 
 ## Problem
 

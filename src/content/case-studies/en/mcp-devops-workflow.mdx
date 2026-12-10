@@ -25,6 +25,8 @@ metrics:
   - { label: "Custom skills",          value: "in use" }
 ---
 
+import McpIsolationConstellation from '../../../components/diagrams/McpIsolationConstellation.tsx';
+
 ## Context
 
 At Allenta Consulting. A set of practices and tooling patterns I use
@@ -71,6 +73,20 @@ The three failure modes that matter:
   sensitive files.
 - Documented procedures — when and *how* to use AI in incident
   response, in playbook authoring, in on-call triage.
+
+<figure class="diagram-wrap has-barriers">
+  <div class="diagram-title">Per-workspace isolation — three columns, no shared surface</div>
+  <div class="diagram-shell">
+    <McpIsolationConstellation client:visible />
+  </div>
+  <figcaption>
+    Each client lives in its own Claude Code workspace: its own
+    <code>CLAUDE.md</code> scope, its own memory file, its own MCP server
+    set, its own governance hooks, its own write target. The vertical
+    amber dashed barriers carry an inline label — the absence of
+    horizontal edges that cross them is the architecture.
+  </figcaption>
+</figure>
 
 ## Impact
 

@@ -218,3 +218,138 @@
     animation: none !important;
   }
 }
+
+/* ---- CRT gate node (fleet-iot) ---- */
+.rf-node.rf-crt-gate {
+  position: relative;
+  border-color: var(--color-accent);
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent 0 3px,
+    color-mix(in oklab, var(--color-foreground) 6%, transparent) 3px 4px
+  );
+}
+.rf-crt-led {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 5px;
+  height: 5px;
+  background: #4C9F70;
+  border-radius: 1px;
+  box-shadow: 0 0 4px #4C9F70;
+}
+.rf-crt-wave {
+  width: 28px;
+  height: 14px;
+  color: var(--color-accent);
+  flex: 0 0 28px;
+  margin-top: 4px;
+}
+
+/* ---- Gauge node (ozona throughput) ---- */
+.rf-node.rf-gauge {
+  background: var(--color-surface, var(--color-card, #EEEBE3));
+  border-left: 3px solid var(--color-primary);
+  min-width: 190px;
+}
+.rf-gauge-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  justify-content: flex-end;
+  width: 10px;
+  flex: 0 0 10px;
+  height: 40px;
+  margin-top: 2px;
+}
+.rf-gauge-bar span {
+  display: block;
+  height: 5px;
+  background: var(--color-primary);
+  opacity: 0.35;
+}
+.rf-gauge-bar span:nth-child(5) { opacity: 1;    }
+.rf-gauge-bar span:nth-child(4) { opacity: 0.85; }
+.rf-gauge-bar span:nth-child(3) { opacity: 0.65; }
+.rf-gauge-bar span:nth-child(2) { opacity: 0.5;  }
+
+/* ---- Threshold ruler node (ai-alerting) ---- */
+.rf-node.rf-ruler {
+  flex-direction: column;
+  min-width: 420px;
+  padding: 10px 12px;
+  gap: 8px;
+}
+.rf-ruler-head {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-muted-foreground);
+}
+.rf-ruler-ticks {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.rf-tick {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 6px 4px 4px;
+  border-top: 2px solid var(--color-border);
+}
+.rf-tick-primary { border-top-color: var(--color-primary); }
+.rf-tick-accent  { border-top-color: var(--color-accent); }
+.rf-tick-mark {
+  display: block;
+  width: 1px;
+  height: 8px;
+  background: var(--color-muted-foreground);
+  margin-left: 6px;
+}
+.rf-tick-primary .rf-tick-mark { background: var(--color-primary); }
+.rf-tick-accent  .rf-tick-mark { background: var(--color-accent); }
+.rf-tick-label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-foreground);
+}
+.rf-tick-meaning {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--color-muted-foreground);
+  line-height: 1.2;
+}
+
+/* ---- MCP isolation barriers (vertical dashed amber overlays) ---- */
+.diagram-wrap.has-barriers {
+  position: relative;
+}
+.rf-barrier {
+  position: absolute;
+  top: 24px;
+  bottom: 24px;
+  width: 0;
+  border-left: 1px dashed var(--color-accent);
+  pointer-events: none;
+}
+.rf-barrier-label {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-90deg);
+  transform-origin: center;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  background: var(--color-background);
+  padding: 2px 6px;
+  white-space: nowrap;
+}

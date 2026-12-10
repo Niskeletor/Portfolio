@@ -1,14 +1,15 @@
-// Monochrome SVG path lookup for simple-icons slugs used by Landsraad diagrams.
-// Each entry: { path: string (single SVG path d), viewBox: "0 0 24 24" }.
-// Rendered in var(--color-muted-foreground) so the diagram stays Atlantic
-// (no rainbow of brand colors).
+// Monochrome SVG path lookup for simple-icons slugs used by the diagrams.
+// Each entry maps a slug to the single SVG path d-attribute (24x24 viewBox).
+// Rendered in var(--color-muted-foreground) so the diagrams stay Atlantic —
+// no rainbow of brand colors.
 
 import {
   siCloudflare, siKubernetes, siDocker, siJellyfin, siOllama, siNvidia,
   siTailscale, siRaspberrypi, siNginx, siNginxproxymanager, siGitea, siArgo,
   siAnsible, siLinux, siGrafana, siPrometheus, siTruenas, siPihole,
   siTraefikproxy, siOpenmediavault, siVictoriametrics, siLetsencrypt,
-  siGooglechrome, siNtfy, siFiles,
+  siGooglechrome, siNtfy, siFiles, siUbuntu, siGnu, siGnubash, siPython,
+  siGit, siGithub, siGitlab, siGithubactions, siRancher, siShell,
 } from 'simple-icons';
 
 export const LOGOS: Record<string, string> = {
@@ -37,4 +38,14 @@ export const LOGOS: Record<string, string> = {
   googlechrome:      siGooglechrome.path,
   ntfy:              siNtfy.path,
   files:             siFiles.path,
+  ubuntu:            siUbuntu.path,
+  gnu:               siGnu.path,
+  gnubash:           siGnubash.path,
+  python:            siPython.path,
+  git:               siGit.path,
+  github:            siGithub.path,
+  gitlab:            siGitlab.path,
+  githubactions:     siGithubactions.path,
+  rancher:           siRancher.path,
+  shell:             siShell.path,
 };
