@@ -1,4 +1,4 @@
-// Automated credential lifecycle monitoring (Allenta, in production).
+// Automated credential lifecycle monitoring (in production).
 // Two bands:
 //   Top: scheduler → identity source → compute delta → threshold ruler → Teams DM
 //   Bottom: self-observability — scheduler last-run → Zabbix items → triggers → oncall

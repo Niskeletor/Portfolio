@@ -1,7 +1,8 @@
 // Observability pipeline data for two deployments.
 // Shared shape: a left fan-in of sources, a central vmagent/VictoriaMetrics
-// spine, and right-hand sinks. The Ozona variant adds a gauge node
-// adjacent to VictoriaMetrics to make the 2M+ samples/min headline visible.
+// spine, and right-hand sinks. The production-rag variant adds a gauge
+// node adjacent to VictoriaMetrics to make the 2M+ samples/min headline
+// visible.
 
 import type { Node, Edge } from '@xyflow/react';
 import type { LandsraadNodeData } from './landsraad';
@@ -35,9 +36,9 @@ export const landsraadObservabilityEdges: Edge[] = [
   { id: 'o-am-n2',  source: 'am',       target: 'ntfy2',   label: 'digest', ...traffic } as Edge,
 ];
 
-// ---- Ozona Tech OVERA: Kubernetes workloads · 2M+ samples/min · Teams ----
+// ---- Production RAG platform: Kubernetes workloads · 2M+ samples/min · Teams ----
 // The gauge node carries the "2M+ samples/min" headline next to VictoriaMetrics.
-export const ozonaObservabilityNodes: Node<LandsraadNodeData>[] = [
+export const prodRagObservabilityNodes: Node<LandsraadNodeData>[] = [
   { id: 'apps',    type: 'service', position: { x: 20,  y: 140 }, data: { label: 'Application workloads', role: 'Rancher · AKS',          logo: 'kubernetes' } },
   { id: 'vmagent', type: 'service', position: { x: 280, y: 140 }, data: { label: 'vmagent',               role: 'scrape · remote write',  logo: 'victoriametrics' } },
   { id: 'vm',      type: 'service', position: { x: 520, y: 140 }, data: { label: 'VictoriaMetrics',       role: 'PromQL · storage',       logo: 'victoriametrics' } },
@@ -48,7 +49,7 @@ export const ozonaObservabilityNodes: Node<LandsraadNodeData>[] = [
   { id: 'teams',   type: 'service', position: { x: 1030, y: 260 }, data: { label: 'Microsoft Teams',       role: 'oncall channels' } },
 ];
 
-export const ozonaObservabilityEdges: Edge[] = [
+export const prodRagObservabilityEdges: Edge[] = [
   { id: 'oz-app-va', source: 'apps',    target: 'vmagent', ...traffic } as Edge,
   { id: 'oz-va-vm',  source: 'vmagent', target: 'vm',      ...traffic } as Edge,
   { id: 'oz-vm-gf',  source: 'vm',      target: 'grafana', ...structural } as Edge,
@@ -57,4 +58,4 @@ export const ozonaObservabilityEdges: Edge[] = [
   { id: 'oz-am-tm',  source: 'am',      target: 'teams',   label: 'Apprise', ...traffic } as Edge,
 ];
 
-export type ObservabilityVariant = 'landsraad' | 'ozona';
+export type ObservabilityVariant = 'landsraad' | 'production-rag';

@@ -1,6 +1,6 @@
 ---
 title: "Observability platform — 2M+ samples per minute"
-description: "Sole infrastructure engineer for the OVERA AI/RAG platform at Ozona Tech — 3 on-prem Rancher + 3 AKS clusters."
+description: "Sole infrastructure engineer for a production AI/RAG platform — 3 on-prem Rancher + 3 AKS clusters sustaining 99.9 % availability."
 oneLiner: "Built a centralized monitoring platform across 6 Kubernetes clusters."
 impact: "2M+ samples ingested/min · MTTD cut to under 2 minutes · 99.9% availability sustained."
 pubDate: 2026-10-20
@@ -29,15 +29,15 @@ import ObservabilityFlow from '../../../components/diagrams/ObservabilityFlow.ts
 
 ## Context
 
-At Ozona Tech, as the **sole infrastructure engineer** for the OVERA
-AI/RAG platform — responsible for **3 on-premises Rancher clusters
-plus 3 AKS clusters**, with ArgoCD, Grafana, VictoriaMetrics and ELK
-as the common stack.
+**Sole infrastructure engineer** for a production AI/RAG platform —
+responsible for **3 on-premises Rancher clusters plus 3 AKS clusters**,
+sustaining 99.9 % availability with ArgoCD, Grafana, VictoriaMetrics
+and ELK as the common stack.
 
 <figure class="diagram-wrap">
-  <div class="diagram-title">Metrics ingestion → alert pipeline (Ozona OVERA)</div>
+  <div class="diagram-title">Metrics ingestion → alert pipeline (production RAG platform)</div>
   <div class="diagram-shell">
-    <ObservabilityFlow variant="ozona" client:visible />
+    <ObservabilityFlow variant="production-rag" client:visible />
   </div>
   <figcaption>
     vmagent scrapes Kubernetes workloads into VictoriaMetrics — the

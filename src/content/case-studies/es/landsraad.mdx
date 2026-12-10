@@ -66,7 +66,7 @@ contra mi propia infraestructura, documentado en su propio
 
 <aside class="card p-5 my-6" style="border-left: 3px solid var(--color-primary)">
   <h3 class="text-sm font-semibold uppercase tracking-wider mb-2" style="color: var(--color-muted-foreground); letter-spacing: 0.08em">Dónde encaja Rancher</h3>
-  <p class="text-sm mb-0">Landsraad empezó con <strong>Rancher</strong> como capa de gestión visual mientras yo aprendía Kubernetes. Hoy el clúster es <strong>K3s</strong>, la distribución ligera de Rancher Labs, gobernado por <strong>Git y ArgoCD en lugar de una consola</strong>. Rancher como producto lo opero a escala en el trabajo: en <strong>Ozona Tech</strong> fui el único ingeniero de infraestructura en tres clústeres Rancher on-prem más tres AKS, sosteniendo la plataforma OVERA (IA/RAG) al 99,9 % de disponibilidad.</p>
+  <p class="text-sm mb-0">Landsraad empezó con <strong>Rancher</strong> como capa de gestión visual mientras yo aprendía Kubernetes. Hoy el clúster es <strong>K3s</strong>, la distribución ligera de Rancher Labs, gobernado por <strong>Git y ArgoCD en lugar de una consola</strong>. Rancher como producto lo opero a escala en el trabajo: único ingeniero de infraestructura en tres clústeres Rancher on-prem más tres AKS, sosteniendo una plataforma de IA/RAG al 99,9 % de disponibilidad.</p>
 </aside>
 
 ## Por qué lo monto
@@ -116,8 +116,8 @@ operativa tiene que aguantar a usuarios reales, no solo a mi paciencia.
   asignados).
 - **Triangulum** — Ryzen 5 5560U, 12 GB. Corre el host Docker `DUNE` y
   el resolver 3. **Ningún nodo K3s.**
-- **Dorado** — mini-PC Intel N100 con QuickSync, 15 GB. Un LXC con
-  Jellyfin 12.4 (futuro NISFLIX) y otro de desarrollo.
+- **Dorado** — mini-PC Intel N100, 15 GB. Un LXC con
+  Nextcloud e Immich para sync de ficheros y fotografías familiares, y otro de desarrollo.
 - **Perseus (+1)** — Xeon E5-2678 v3, 251 GB RAM, RTX 5060 Ti 16 GB por
   VFIO. **En reposo desde ~mayo 2026** (ver *La capa de IA* más abajo).
 
@@ -150,7 +150,7 @@ explosión de una mala actualización de hipervisor es un nodo, no cuatro.
   </figcaption>
 </figure>
 
-Cloudflare Tunnel es la entrada principal: NISFLIX, KCloud, Parody
+Cloudflare Tunnel es la entrada principal: Nextcloud, KCloud, Parody
 Critics y la puerta RDP de KC (tras Teleport) salen por `cloudflared`
 dentro de K3s (y un `cloudflared` en el host Docker DUNE para Parody
 Critics). No se abren puertos entrantes para esta vía.
@@ -168,7 +168,7 @@ deja de verse desde España:
    *Caída desde el 2-dic*; Odisea sale provisionalmente por el ISP
    secundario.
 2. **ISP secundario directo** — la línea DIGI expone `woke.nistall.es`
-   por Nginx Proxy Manager en DUNE: NISFLIX plan B, la puerta
+   por Nginx Proxy Manager en DUNE: Nextcloud plan B, la puerta
    provisional de Odisea, mailcow (993/465/587 por DNAT).
 
 La sonda TLS que detecta el bloqueo lee el certificado que sirven: cuando
@@ -405,7 +405,7 @@ demanda.
 - Repartir **control-plane 1 o 2** y al menos un worker fuera de
   Orion, para que la caída de un hipervisor deje de tumbar el clúster.
 - Completar **3-2-1** con un destino restic fuera de casa.
-- Cablear **SLOs** en el puñado de servicios que importan (NISFLIX,
+- Cablear **SLOs** en el puñado de servicios que importan (Nextcloud,
   KCloud, Odisea, esta web) — fase 5 pendiente; **hoy no reivindico
   ningún SLO**.
 - Montar **Loki + Alloy** para logs y un **Watchdog externo** como

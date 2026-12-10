@@ -12,7 +12,7 @@ export default function McpIsolationConstellation() {
         <div
           key={i}
           className="rf-barrier"
-          style={{ left: `${(100 / 3) * col}%` }}
+          style={{ left: `${(100 / 2) * col}%` }}
         >
           <span className="rf-barrier-label">No cross-client traffic</span>
         </div>

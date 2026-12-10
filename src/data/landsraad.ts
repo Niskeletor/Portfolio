@@ -63,14 +63,14 @@ export const topologyNodes: Node<LandsraadNodeData>[] = [
   { id: 'triangulum', type: 'hypervisor', position: { x: 920, y: 150 },
     style: { width: 240, height: 230 },
     data: { label: 'pve-03 · Triangulum', rackPlate: 'pve-03 · Triangulum\n12 GB · Docker media' } },
-  { id: 'dune',    parentId: 'triangulum', extent: 'parent', type: 'service', position: { x: 14, y: 58  }, data: { label: 'DUNE',     role: 'NISFLIX · NPM',   logo: 'docker' } },
+  { id: 'dune',    parentId: 'triangulum', extent: 'parent', type: 'service', position: { x: 14, y: 58  }, data: { label: 'DUNE',     role: 'Nextcloud · Immich · NPM',   logo: 'docker' } },
   { id: 'blocky3', parentId: 'triangulum', extent: 'parent', type: 'service', position: { x: 14, y: 128 }, data: { label: 'blocky-3', role: 'resolver · LXC',  logo: 'pihole' } },
 
   // Dorado
   { id: 'dorado', type: 'hypervisor', position: { x: 600, y: 510 },
     style: { width: 240, height: 140 },
     data: { label: 'pve-04 · Dorado', rackPlate: 'pve-04 · Dorado\nN100 · QuickSync' } },
-  { id: 'jellyfin', parentId: 'dorado', extent: 'parent', type: 'service', position: { x: 14, y: 58 }, data: { label: 'jellyfin', role: 'LXC · QuickSync', logo: 'jellyfin' } },
+  { id: 'nextcloud', parentId: 'dorado', extent: 'parent', type: 'service', position: { x: 14, y: 58 }, data: { label: 'nextcloud', role: 'LXC · file sync' } },
 
   // Perseus (dormant)
   { id: 'perseus', type: 'hypervisor', position: { x: 870, y: 510 },
@@ -97,7 +97,7 @@ export const laLigaNodes: Node<LandsraadNodeData>[] = [
   { id: 'cf-path', type: 'service', position: { x: 470, y: 40  }, data: { label: 'Cloudflare Tunnel',  role: 'cloudflared in K3s',    logo: 'cloudflare' } },
   { id: 'jct-path',type: 'service', position: { x: 470, y: 150 }, data: { label: 'junction · Pi 4',    role: 'Traefik + Netbird',     logo: 'raspberrypi' } },
   { id: 'digi-path',type: 'service', position: { x: 470, y: 260 }, data: { label: 'DIGI · NPM on DUNE', role: 'woke.nistall.es',       logo: 'nginxproxymanager' } },
-  { id: 'service', type: 'service', position: { x: 780, y: 140 }, data: { label: 'Service',            role: 'NISFLIX / Odisea / mailcow', logo: 'docker' } },
+  { id: 'service', type: 'service', position: { x: 780, y: 140 }, data: { label: 'Service',            role: 'Nextcloud / Odisea / mailcow', logo: 'docker' } },
 ];
 
 export const laLigaEdges: Edge[] = [
