@@ -26,8 +26,7 @@ import FleetIoTPipeline from '../../../components/diagrams/FleetIoTPipeline.tsx'
 
 ## Context
 
-At Allenta Consulting, for a major European out-of-home media
-operator.
+Inside a consulting engagement, for a European device-fleet operator.
 
 **Campaign scope:** 700+ endpoints already in production, migrated
 Ubuntu 20.04 → 24.04 remotely (OS LTS jump). This is separate from
@@ -45,7 +44,7 @@ against overlapping-but-distinct populations.
     seed → QEMU/OVMF boot test — the amber scanline gate is the CI
     verifier that stopped a real xorriso incident from ever shipping),
     distribute via deployment bucket, endpoint reboots into autoinstall
-    and registers itself with Zabbix, Headscale and the player-stack
+    and registers itself with Zabbix, Headscale and the device-management
     backend.
   </figcaption>
 </figure>
@@ -63,10 +62,10 @@ intervention budget and strict uptime windows during operating hours.
 - Pre-flight hardware/requirements checks executed by the ISO before
   touching disks.
 - A dedicated `CONFIG` partition created and populated before the
-  destructive step — saving the player's unique identity, WireGuard
-  keys, the proprietary player-stack config and inventory metadata for
+  destructive step — saving the device's unique identity, WireGuard
+  keys, the proprietary fleet-config schema and inventory metadata for
   automatic post-install restoration.
-- Full orchestration from Ansible (per-player play, serialized
+- Full orchestration from Ansible (per-device play, serialized
   rollouts, retry tooling for failed targets), with a retry list
   regenerator that iterates on the remaining population.
 - End-to-end monitoring from Zabbix: pre-upgrade dashboard, during-run

@@ -23,17 +23,19 @@ type ExpEntry = {
 const experiences: ExpEntry[] = [
   {
     title: isEN ? 'DevOps Engineer / Sysadmin' : 'Ingeniero DevOps / Sysadmin',
-    company: 'Allenta Consulting',
+    company: isEN
+      ? 'Consulting firm · observability partner (Zabbix / Grafana premium)'
+      : 'Consultora · partner premium de observabilidad (Zabbix / Grafana)',
     period: isEN ? 'Jan 2026 — Present' : 'Ene 2026 — Presente',
     bullets: isEN ? [
-      'Container-platform operations, automation and observability for large corporate clients. Allenta is a Zabbix training partner and a Grafana / Elastic / Splunk / Cribl / VictoriaMetrics / AWS premium partner.',
-      'Provisioned and upgraded more than 700 IoT endpoints fully remotely for a major European out-of-home media operator, Ubuntu 20.04 to 24.04 LTS, via a hands-off autoinstall ISO + Ansible — ≈98 % success without on-site intervention.',
+      'Container-platform operations, automation and observability for large corporate clients. The firm is a Zabbix training partner and a Grafana / Elastic / Splunk / Cribl / VictoriaMetrics / AWS premium partner.',
+      'Provisioned and upgraded more than 700 Linux IoT endpoints fully remotely for a European device-fleet operator, Ubuntu 20.04 to 24.04 LTS, via a hands-off autoinstall ISO + Ansible — ≈98 % success without on-site intervention.',
       'Multi-client observability stacks (Zabbix, VictoriaMetrics, Prometheus, Grafana) with dashboards, thresholds and alerting designed for production environments.',
       'Daily practitioner of AI-agent workflows via Claude Code and MCP servers (Atlassian, Git, Context7, Perplexity, Puppeteer), under per-directory isolation to prevent cross-client data leakage.',
       'Designed and operate an automated credential-lifecycle monitoring service in production (Azure Bot Service + botbuilder-python + Microsoft Teams): a scheduler that proactively DMs users ahead of VPN credential expiry, end-to-end observed via Zabbix.',
     ] : [
-      'Operación de plataformas de contenedores, automatización y observabilidad para grandes empresas corporativas. Allenta es partner oficial de formación Zabbix y partner premium de Grafana, Elastic, Splunk, Cribl, VictoriaMetrics y AWS.',
-      'Aprovisionamiento y actualización de más de 700 endpoints IoT en remoto para un operador europeo de medios OOH, Ubuntu 20.04 a 24.04 LTS, mediante ISO de autoinstalación sin intervención + Ansible — ≈98 % de éxito sin desplazamiento.',
+      'Operación de plataformas de contenedores, automatización y observabilidad para grandes empresas corporativas. La consultora es partner oficial de formación Zabbix y partner premium de Grafana, Elastic, Splunk, Cribl, VictoriaMetrics y AWS.',
+      'Aprovisionamiento y actualización de más de 700 endpoints IoT Linux en remoto para un operador europeo de parque de dispositivos, Ubuntu 20.04 a 24.04 LTS, mediante ISO de autoinstalación sin intervención + Ansible — ≈98 % de éxito sin desplazamiento.',
       'Stacks de observabilidad multicliente (Zabbix, VictoriaMetrics, Prometheus, Grafana) con dashboards, umbrales y alertado diseñados para producción.',
       'Uso diario de flujos con agentes de IA mediante Claude Code y servidores MCP (Atlassian, Git, Context7, Perplexity, Puppeteer), con aislamiento por directorio para evitar fugas de datos entre clientes.',
       'Diseño y operación de un servicio automatizado de monitorización del ciclo de vida de credenciales en producción (Azure Bot Service + botbuilder-python + Microsoft Teams): un planificador que avisa por DM a los usuarios antes de que les expiren las credenciales VPN, observado de punta a punta con Zabbix.',
@@ -42,7 +44,7 @@ const experiences: ExpEntry[] = [
   },
   {
     title: 'DevOps / SRE',
-    company: 'Ozona Tech (OVERA platform)',
+    company: isEN ? 'AI/RAG platform vendor' : 'Fabricante de plataforma AI/RAG',
     period: 'Nov 2024 — Jan 2026',
     tiles: [
       { value: '99.9 %', label: isEN ? 'availability on production Kubernetes' : 'disponibilidad en Kubernetes de producción' },
@@ -50,13 +52,13 @@ const experiences: ExpEntry[] = [
       { value: '80 %',  label: isEN ? 'deploy-time reduction after CI/CD automation' : 'reducción de tiempo de deploy tras automatización CI/CD' },
     ],
     bullets: isEN ? [
-      'Sole infrastructure engineer for OVERA, an AI/RAG software-development platform, sustaining 99.9 % availability on 6 production Kubernetes clusters.',
+      'Sole infrastructure engineer for a production AI/RAG software-development platform, sustaining 99.9 % availability on 6 production Kubernetes clusters.',
       'Day-to-day operation of Kubernetes managed with Rancher + K3s + AKS, applying GitOps with Argo CD, Helm, Kustomize and Terraform.',
       'Designed and implemented observability processing over 2M samples ingested per minute (VictoriaMetrics, Prometheus, Grafana, vmalert), cutting MTTD to under 2 minutes.',
       'Automated CI/CD pipelines in Azure DevOps (Python, Bash, PowerShell) reducing deployment times by 80 % (15 to 3 min) and raising the success rate to 98 %.',
       'Managed hybrid on-premise + Azure environments; administered Active Directory, HashiCorp Vault, Docker Registry, MinIO, VMware, Velero and Veeam Backup.',
     ] : [
-      'Único ingeniero de infraestructura de OVERA, una plataforma de desarrollo de software AI/RAG, sosteniendo 99,9 % de disponibilidad en 6 clústeres Kubernetes de producción.',
+      'Único ingeniero de infraestructura de una plataforma de desarrollo de software AI/RAG, sosteniendo 99,9 % de disponibilidad en 6 clústeres Kubernetes de producción.',
       'Operación diaria de Kubernetes gestionado con Rancher + K3s + AKS, aplicando GitOps con Argo CD, Helm, Kustomize y Terraform.',
       'Diseño e implementación de observabilidad que procesa más de 2M de muestras ingestadas/min (VictoriaMetrics, Prometheus, Grafana, vmalert), reduciendo el MTTD a menos de 2 minutos.',
       'Automatización de pipelines CI/CD en Azure DevOps (Python, Bash, PowerShell) reduciendo los tiempos de despliegue un 80 % (15 a 3 min) y elevando la tasa de éxito al 98 %.',
@@ -66,31 +68,37 @@ const experiences: ExpEntry[] = [
   },
   {
     title: isEN ? 'DevOps Engineer' : 'Ingeniero DevOps',
-    company: 'Altia',
+    company: isEN ? 'Enterprise .NET services firm' : 'Empresa de servicios IT (.NET)',
     period: 'Apr 2024 — Nov 2024',
     summary: isEN ? 'CI/CD across 40+ .NET microservices.' : 'CI/CD sobre más de 40 microservicios .NET.',
   },
   {
     title: isEN ? 'Sysadmin / Developer' : 'Sysadmin / Developer',
-    company: 'TABIGAL S.L.',
+    company: isEN
+      ? 'Mid-size manufacturing company (hybrid Windows/Linux fleet)'
+      : 'PYME industrial (parque híbrido Windows/Linux)',
     period: 'Nov 2021 — Apr 2024',
     summary: isEN ? 'Hybrid infrastructure for 150 employees across 6 sites.' : 'Infraestructura híbrida para 150 empleados en 6 sedes.',
   },
   {
     title: 'Sysadmin',
-    company: 'INCOGA',
+    company: isEN ? 'Civil-engineering firm' : 'Ingeniería civil',
     period: 'Feb 2020 — Nov 2021',
     summary: isEN ? '100+ users, VMware, AD/LDAP.' : '100+ usuarios, VMware, AD/LDAP.',
   },
   {
     title: isEN ? 'Technical Department' : 'Departamento técnico',
-    company: 'Toshiba',
+    company: isEN
+      ? 'OEM hardware vendor (enterprise MFP integration)'
+      : 'Fabricante OEM de hardware (integración MFP corporativa)',
     period: 'May 2017 — Jan 2020',
     summary: isEN ? 'Field interventions and document infrastructure integrations.' : 'Intervenciones en campo e integraciones de infraestructura documental.',
   },
   {
     title: isEN ? 'Technical Support' : 'Soporte técnico',
-    company: 'Atento (Movistar)',
+    company: isEN
+      ? 'Telecom BPO (large-account tech support, Spanish/English)'
+      : 'BPO de telecomunicaciones (soporte técnico corporativo, ES/EN)',
     period: 'Aug 2012 — May 2017',
     summary: isEN ? 'Bilingual ES/EN telecom support.' : 'Soporte bilingüe ES/EN para telecomunicaciones.',
   },

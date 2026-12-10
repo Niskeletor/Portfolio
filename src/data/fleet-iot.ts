@@ -1,4 +1,4 @@
-// Fleet IoT upgrade pipeline (Allenta — 700+ endpoints, Ubuntu 20.04 → 24.04).
+// Fleet IoT upgrade pipeline (700+ endpoints, Ubuntu 20.04 → 24.04).
 // Three stages: CI build · distribute bucket · endpoint first-boot.
 // The QEMU/OVMF CI gate node is the memorable element — it uses the
 // crt-gate type and renders with scanlines + amber border + a tiny LED.
@@ -22,7 +22,7 @@ export const fleetNodes: Node<LandsraadNodeData>[] = [
   // Stage 2 — distribute
   { id: 'stage-dist', type: 'hypervisor', position: { x: 340, y: 0 },
     style: { width: 220, height: 440 },
-    data: { label: 'stage-2 · distribute', rackPlate: 'stage-2 · distribute\nAllenta bucket' } },
+    data: { label: 'stage-2 · distribute', rackPlate: 'stage-2 · distribute\nfirm deployment bucket' } },
   { id: 'bucket',    parentId: 'stage-dist', extent: 'parent', type: 'service', position: { x: 14, y: 180 }, data: { label: 'Deployment bucket',  role: 'tagged v4.2.x',         logo: 'githubactions' } },
 
   // Stage 3 — endpoint

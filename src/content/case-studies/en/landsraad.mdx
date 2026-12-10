@@ -65,7 +65,7 @@ own infrastructure, documented in its own
 
 <aside class="card p-5 my-6" style="border-left: 3px solid var(--color-primary)">
   <h3 class="text-sm font-semibold uppercase tracking-wider mb-2" style="color: var(--color-muted-foreground); letter-spacing: 0.08em">Where Rancher fits</h3>
-  <p class="text-sm mb-0">Landsraad started with <strong>Rancher</strong> as a visual management layer while I was learning Kubernetes. Today the cluster is <strong>K3s</strong>, the lightweight Rancher Labs distribution, governed by <strong>Git and ArgoCD instead of a console</strong>. Rancher itself I operate at scale at work: at <strong>Ozona Tech</strong> I was the sole infrastructure engineer on three on-premise Rancher clusters plus three AKS clusters, sustaining the OVERA AI/RAG platform at 99.9 % availability.</p>
+  <p class="text-sm mb-0">Landsraad started with <strong>Rancher</strong> as a visual management layer while I was learning Kubernetes. Today the cluster is <strong>K3s</strong>, the lightweight Rancher Labs distribution, governed by <strong>Git and ArgoCD instead of a console</strong>. Rancher itself I operate at scale at work: as the sole infrastructure engineer on three on-prem Rancher clusters plus three AKS clusters sustaining an AI/RAG platform at 99.9 % availability.</p>
 </aside>
 
 ## Why I run this
@@ -112,8 +112,8 @@ just to my own patience.
   3, and resolver 2. RAM is at the limit (~14 GB assigned).
 - **Triangulum** — Ryzen 5 5560U, 12 GB. Runs the `DUNE` Docker host and
   resolver 3. **No K3s nodes.**
-- **Dorado** — Intel N100 mini-PC with QuickSync, 15 GB. An LXC with
-  Jellyfin 12.4 (future NISFLIX) plus a dev container.
+- **Dorado** — Intel N100 mini-PC, 15 GB. An LXC with Nextcloud and
+  Immich for family file and photo sync, plus a dev container.
 - **Perseus (+1)** — Xeon E5-2678 v3, 251 GB RAM, RTX 5060 Ti 16 GB via
   VFIO. **Dormant since ~May 2026** (see *The AI stack* below).
 
@@ -147,7 +147,7 @@ one node, not four.
   </figcaption>
 </figure>
 
-Cloudflare Tunnel is the primary way in: NISFLIX, KCloud, Parody Critics
+Cloudflare Tunnel is the primary way in: Nextcloud, KCloud, Parody Critics
 and the Teleport-fronted RDP gateway all exit through `cloudflared`
 running inside K3s (and one `cloudflared` on the DUNE Docker host for
 Parody Critics). No inbound ports are opened for this path.
@@ -163,7 +163,7 @@ anything that depends on Cloudflare falls off the map for Spanish users:
    the traffic travels over Netbird to the VMs. *Currently down since
    2-Dec*; Odisea egresses provisionally over the secondary ISP.
 2. **Secondary ISP direct** — the DIGI line exposes `woke.nistall.es`
-   through Nginx Proxy Manager on DUNE: NISFLIX plan B, the provisional
+   through Nginx Proxy Manager on DUNE: Nextcloud plan B, the provisional
    Odisea entrance, mailcow (993/465/587 by DNAT).
 
 The TLS probe that detects the block reads the certificate actually
@@ -395,7 +395,7 @@ demand.
 - Redistribute **control-plane 1 or 2** and at least one worker off
   Orion so a hypervisor loss no longer takes the cluster down with it.
 - Complete **3-2-1** with an off-site restic target.
-- Wire **SLOs** for the handful of services that matter (NISFLIX,
+- Wire **SLOs** for the handful of services that matter (Nextcloud,
   KCloud, Odisea, this website) — phase 5 is pending; I don't claim an
   SLO today.
 - Stand up **Loki + Alloy** for logs and an **external Watchdog** as

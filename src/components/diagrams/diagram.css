@@ -247,7 +247,7 @@
   margin-top: 4px;
 }
 
-/* ---- Gauge node (ozona throughput) ---- */
+/* ---- Gauge node (throughput headline) ---- */
 .rf-node.rf-gauge {
   background: var(--color-surface, var(--color-card, #EEEBE3));
   border-left: 3px solid var(--color-primary);

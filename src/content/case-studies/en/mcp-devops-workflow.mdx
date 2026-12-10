@@ -29,12 +29,13 @@ import McpIsolationConstellation from '../../../components/diagrams/McpIsolation
 
 ## Context
 
-At Allenta Consulting. A set of practices and tooling patterns I use
-*daily* to accelerate operations work — not a side-experiment. A
-consulting company that operates multiple clients' production
-environments gets a different problem than a solo developer: sessions
-must be strictly isolated per client, secrets must never leak into a
-context window, and any action with blast radius must be reviewable.
+Daily practice inside a consulting engagement that operates multiple
+clients' production environments. A set of practices and tooling
+patterns I use to accelerate operations work — not a side-experiment.
+Running multi-client production with an AI assistant is a different
+problem than using one on personal code: sessions must be strictly
+isolated per client, secrets must never leak into a context window,
+and any action with blast radius must be reviewable.
 
 ## Problem
 
@@ -64,9 +65,8 @@ The three failure modes that matter:
   docs), Perplexity (research), Puppeteer (web automation),
   Zabbix / Grafana / Loki ecosystems through custom skills.
 - Custom reusable **skills** encoding house conventions: Zabbix
-  partner workflows, Ansible conventions, player-stack / ISO
-  provisioning flows, Jira AL2S ticket creation, Jira worklog
-  backfill.
+  partner workflows, Ansible conventions, device-fleet provisioning
+  flows, internal-ticket creation, worklog backfill.
 - **Governance hooks**: pre-commit hooks that prevent the assistant
   from committing secret-shaped content, read-time filters that strip
   private keys from configuration dumps, deny-write patterns for
@@ -75,16 +75,19 @@ The three failure modes that matter:
   response, in playbook authoring, in on-call triage.
 
 <figure class="diagram-wrap has-barriers">
-  <div class="diagram-title">Per-workspace isolation — three columns, no shared surface</div>
+  <div class="diagram-title">Per-workspace isolation — one scope per engagement, no shared surface</div>
   <div class="diagram-shell">
     <McpIsolationConstellation client:visible />
   </div>
   <figcaption>
-    Each client lives in its own Claude Code workspace: its own
-    <code>CLAUDE.md</code> scope, its own memory file, its own MCP server
-    set, its own governance hooks, its own write target. The vertical
-    amber dashed barriers carry an inline label — the absence of
-    horizontal edges that cross them is the architecture.
+    Per-directory isolation model: each engagement lives in its own
+    Claude Code workspace with its own <code>CLAUDE.md</code> scope,
+    its own memory file, its own MCP server set, its own governance
+    hooks. Cross-scope data leakage is structurally prevented — no
+    shared session, no shared memory, no shared secret surface. The
+    diagram shows two scopes (a representative client workspace and
+    the personal homelab workspace); real deployments add one
+    workspace per engagement, same template.
   </figcaption>
 </figure>
 
