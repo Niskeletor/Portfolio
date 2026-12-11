@@ -21,18 +21,17 @@ Fuente de verdad del diseño del portfolio. Cualquier agente (Claude Design, Cla
 
 ## 3. Referencias y dirección elegida
 
-### Dirección elegida — **B — Mission control ligero** (2026-12-09)
+### Dirección vigente — **R7 "Atlantic editorial"** sobre la base B (actualizado 2026-12-11)
 
-De las direcciones exploradas en Claude Design (A, B, C), la elegida es **B — Mission control ligero**. Viva como fuente: `design-export/` (handoff local, no versionado).
+La dirección B — *Mission control ligero* (2026-12-09) evolucionó en las rondas R7–R9 hacia un tono más editorial. **Lo que manda hoy es esto** (y coincide con `src/styles/global.css`):
 
-Qué define la dirección:
-- **Densidad informativa controlada**: cada sección trabaja como un panel de telemetría (kickers mono `SYS-nn`, tablas compactas, grid de 24 px, bordes finos de 1 px).
-- **Tipografía única IBM Plex** (Sans + Mono). Sin tipografías de display adicionales; Space Grotesk sigue autoalojada pero ya no entra en `--font-display`.
-- **Ámbar como acento puro**: `--color-accent: #e9a23b`, usado solo en CTA, nodo activo del diagrama, bordes amarillos en recuadros de énfasis y la flecha del isotipo. Nunca para fondos amplios ni texto largo.
-- **Verde operacional** `#86b88c` y **violeta "Degraded"** `#b48ee0` (diamante) reservados a estados de fiabilidad.
-- **Tono monocromo**: iconos del stack vía Simple Icons inline en SVG con `currentColor` (nada multicolor).
-- **Franja de estado** fina (64 px) como pulso visible sobre el fold.
-- **Snapshots honestos**: la franja de estado, el grafo y "Observed · last 30 days" muestran cifras estáticas aprobadas por el owner, marcadas como *static snapshot · 2026-12* hasta que exista `/api/status` (ver `docs/plans/status-api.md`).
+- **Tipografía**: **Fraunces** (variable, OFL, autoalojada) solo para el nombre del hero y los títulos de sección (`.section-title`, en cursiva). **IBM Plex Sans** para texto e **IBM Plex Mono** para cifras, métricas y etiquetas técnicas. Space Grotesk ya no se usa.
+- **Color de marca estructural**: verde agua `--color-primary` (oscuro `#5CB6A7`, claro `#1F6E63`). Es el color de los CTA, los enlaces, las pastillas de stack y los trazos de los diagramas. **Nunca se escribe su hex en un componente**: se usa `var(--color-primary)` para que cambie con el tema (el antiguo `--color-sea-green`, que no cambiaba, rompía el contraste en tema claro y se eliminó en R10).
+- **Ámbar como acento puntual**: `--color-accent` (oscuro `#D97A2B`, claro `#8F5413`). Como mucho una vez por pantalla: nodo activo del diagrama, el elemento destacado de la flota y la flecha del isotipo.
+- **Verde operacional** `#86b88c` y **violeta "Degraded"** `#b48ee0` reservados a estados de fiabilidad.
+- **Iconos del stack monocromos**: Simple Icons inline con `currentColor`. Son **decorativos** (`aria-hidden`), porque siempre llevan el nombre en texto al lado.
+- **Fondo cartográfico** (puntos, cruces y líneas de rumbo) solo en el hero. Las coordenadas aparecen una sola vez, como texto.
+- **Snapshots honestos**: las cifras del homelab son estáticas y aprobadas por el owner, marcadas como *static snapshot · 2026-12*. **No se muestra ningún % de SLO ni de uptime** hasta que exista `/api/status` (ver `docs/plans/status-api.md`).
 
 ### Referencia principal — anthonypaulruiz.com
 Trasladar:
@@ -63,29 +62,35 @@ No trasladar:
 
 ## 5. Estructura de la home
 
-Orden propuesto (cambio respecto al actual: Landsraad sube y aparece una franja de estado):
+Orden actual (`src/pages/index.astro` y `src/pages/es/index.astro`):
 
-1. Nav (About, Case studies, Services, Landsraad, Experience, Contact, ES)
-2. **Hero**: nombre, rol, propuesta de valor en una frase, CTA principal (reservar llamada) + secundario (CV).
-3. **Franja de estado operacional** (compacta, una línea en desktop): disponibilidad 30 d del homelab, nodos Ready, apps de Argo CD Synced, fecha de los datos. Enlaza a la sección Landsraad.
-4. **Services** con precios y duración, y CTA.
-5. **Case studies** (tarjetas con una cifra destacada cada una).
-6. **Landsraad**: diagrama interactivo + SLO + enlace a design docs y postmortems.
-7. **Stack & edge** con iconos.
-8. Work history, certificaciones, contacto.
+1. Nav (About, Case studies, Services, Stack, Experience, Contact, tema, ES).
+2. **Hero**: nombre → **línea de oferta** (qué vendo, a quién y desde cuánto; `hero.offer`) → frase de personalidad → situación actual → CTA principal **"Reservar llamada de 30 min"** + secundario **CV**. Todo visible sin hacer scroll en 1440×900.
+3. **Trust zone**: tres cifras + "shipped via GitHub Actions" + frase de Landsraad. Ocupa el sitio de la franja de estado.
+4. **Services** con precios y duración, más **Engagement terms** con CTA.
+5. **Selected work** (caso destacado + tarjetas; con un número impar de tarjetas, la última ocupa las dos columnas).
+6. **Landsraad**: pipeline GitOps, topología, contadores verificados y enlace al case study.
+7. **Technical expertise** (stack con iconos).
+8. About, Experience, Certifications, Contact.
+
+**Franja de estado (`StatusStrip.astro`)**: está **sin conectar a propósito**. Sus valores (`≈99.9 %` de SLO, `12/12` apps) contradicen el "No uptime % claimed today" de Landsraad y las 11 apps del diagrama. Solo se conecta cuando lea de `/api/status` o con cifras verificadas.
+
+**Pendiente**: el caso destacado tenía un hueco para un extracto de dashboard. Está oculto hasta que exista la captura real anonimizada (claves `projects.grafana.*`).
 
 ## 6. Tokens visuales
 
-Valores de partida, a validar en la exploración visual. Una vez elegidos, se fijan aquí y en la config de Tailwind 4 (`@theme`).
+La fuente de verdad son los tokens de `src/styles/global.css` (`@theme` + `:root` / `[data-theme="light"]` / `prefers-color-scheme`).
 
-- **Tema**: oscuro por defecto, claro disponible (respeta `prefers-color-scheme`).
-- **Neutros**: escala grafito (no negro puro), fondo de superficies con diferencia sutil de luminosidad, sin glassmorphism.
-- **Acento**: un solo color de marca, usado con moderación (CTA, enlaces, nodo activo del diagrama).
-- **Colores semánticos reservados**: verde / ámbar / rojo **solo** para estado operacional. Nunca decorativos.
-- **Tipografía**: IBM Plex Sans (texto), IBM Plex Mono (cifras, métricas, etiquetas técnicas). Escala modular, cuerpo ≥ 16 px.
-- **Radios**: pequeños y consistentes (4–8 px). Sin píldoras gigantes.
-- **Sombras**: mínimas o ninguna; la jerarquía se construye con espaciado, borde y contraste.
-- **Contraste**: WCAG 2.1 AA como mínimo en ambos temas.
+- **Tema**: oscuro por defecto, claro disponible (respeta `prefers-color-scheme` y el selector manual).
+- **Neutros**: oscuro grafito `#0F1418` / superficie `#171C22`; claro papel `#F4EFE4` / superficie `#EBE4D5`. Sin glassmorphism.
+- **Marca**: `--color-primary` (ver §3). **Acento**: `--color-accent`, de forma puntual.
+- **Colores semánticos reservados**: `--color-success`, `--color-degraded`, `--color-warning`, solo para estado operacional.
+- **Tipografía**: Fraunces (display), IBM Plex Sans (texto, cuerpo ≥ 15–16 px), IBM Plex Mono (cifras).
+- **Radios**: 4 px en tarjetas y 6 px en los CTA del hero. Las pastillas `chip-mono` son la única forma de píldora.
+- **Sombras**: ninguna; la jerarquía la marcan el espaciado, los bordes de 1 px y el contraste.
+- **Contraste**: WCAG 2.1 AA en ambos temas, **verificado con axe-core** (EN/ES × claro/oscuro × 375/1440: 0 violaciones en R10).
+- **Tamaño mínimo de enlaces y botones**: 24 px (WCAG 2.2 SC 2.5.8) en nav y footer. Los enlaces dentro de un párrafo están exentos.
+- **Regla**: en los componentes no se escriben hex ni `onmouseover` en línea; los estados hover y focus van en CSS (`.nav-link`, `.footer-link`).
 
 ## 7. Movimiento
 

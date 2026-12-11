@@ -9,6 +9,10 @@
  * renders a dashed-square placeholder so the chip stays aligned.
  * Icon is rendered with currentColor so it inherits the chip's text colour
  * (we honour the "monocromo, no rellenar con hex de marca" rule).
+ *
+ * Accessibility: decorative by default (aria-hidden), because every usage
+ * sits next to a visible text label. Pass `title` only when the icon stands
+ * alone and must be announced.
  */
 import * as SI from 'simple-icons';
 
@@ -27,7 +31,8 @@ function camel(s: string): string {
 const icon = (SI as Record<string, any>)[camel(slug)] as
   | { title: string; path: string }
   | undefined;
-const label = title ?? icon?.title ?? slug;
+const label = title;
+const a11y = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': 'true' };
 ---
 {icon ? (
   <svg
@@ -35,8 +40,8 @@ const label = title ?? icon?.title ?? slug;
     viewBox="0 0 24 24"
     width={size}
     height={size}
-    role="img"
-    aria-label={label}
+    {...a11y}
+    focusable="false"
     class={className}
     style="flex: none; color: currentColor; fill: currentColor"
   >
@@ -45,8 +50,7 @@ const label = title ?? icon?.title ?? slug;
 ) : (
   <span
     class={`chip-slot ${className ?? ''}`}
-    aria-label={label}
-    title={label}
+    {...a11y}
     style={`width:${size}px;height:${size}px`}
   />
 )}

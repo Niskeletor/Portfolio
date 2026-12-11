@@ -88,10 +88,8 @@
   --color-warning:  #d69a67;
   --color-info:     #7ea6c9;
 
-  /* R7 Atlantic sea-green remains available as --color-sea-green for
-     consistency with earlier rounds; new code should prefer
-     var(--color-primary). */
-  --color-sea-green: #5CB6A7;
+  /* Brand colour lives in --color-primary (themed per light/dark below).
+     Never hard-code its hex in components: it breaks light-theme contrast. */
 
   /* Grid background (24px cells, 1px lines) */
   --grid-size: 24px;
@@ -145,10 +143,10 @@
   --color-primary-hover:  #2A8779;
   --color-primary-strong: #124A42;
   --color-primary-ink:    #F4EFE4;
-  --color-accent:         #9A5B16;
+  --color-accent:         #8F5413;   /* R10: 4.8:1 on surface (was 4.27) */
   --color-accent-hover:   #B06D1F;
   --color-accent-ink:     #FBF5E8;
-  --color-highlight:      #9A5B16;
+  --color-highlight:      #8F5413;   /* R10: 4.8:1 on surface (was 4.27) */
   --color-secondary:      #4e6b3a;
   --color-danger:         #6B1414;
 
@@ -174,10 +172,10 @@
     --color-primary-hover:  #2A8779;
     --color-primary-strong: #124A42;
     --color-primary-ink:    #F4EFE4;
-    --color-accent:         #9A5B16;
+    --color-accent:         #8F5413;   /* R10: 4.8:1 on surface (was 4.27) */
     --color-accent-hover:   #B06D1F;
     --color-accent-ink:     #FBF5E8;
-    --color-highlight:      #9A5B16;
+    --color-highlight:      #8F5413;   /* R10: 4.8:1 on surface (was 4.27) */
     --color-secondary:      #4e6b3a;
     --color-danger:         #6B1414;
 
@@ -198,7 +196,7 @@
     -moz-osx-font-smoothing: grayscale;
   }
   :focus-visible {
-    outline: 2px solid var(--color-sea-green);
+    outline: 2px solid var(--color-primary);
     outline-offset: 3px;
     border-radius: 4px;
   }
@@ -233,7 +231,7 @@
   /* R6.4 Part C — hero divider separating message from evidence. */
   .hero-divider {
     border: 0;
-    border-top: 1px solid color-mix(in oklab, var(--color-sea-green) 50%, transparent);
+    border-top: 1px solid color-mix(in oklab, var(--color-primary) 50%, transparent);
     margin: 48px 0 24px;
   }
 
@@ -281,7 +279,7 @@
     overflow-x: auto;
   }
   .terminal-prompt {
-    color: var(--color-sea-green);
+    color: var(--color-primary);
   }
   .terminal-out {
     color: #8a9096;
@@ -294,7 +292,7 @@
   }
   @media (min-width: 768px) {
     .exp-rail .exp-row .exp-date {
-      border-right: 1px solid color-mix(in oklab, var(--color-sea-green) 60%, transparent);
+      border-right: 1px solid color-mix(in oklab, var(--color-primary) 60%, transparent);
       padding-right: 20px;
     }
     .exp-rail .exp-row .exp-date::after {
@@ -305,14 +303,14 @@
       width: 9px;
       height: 9px;
       border-radius: 50%;
-      background: var(--color-sea-green);
+      background: var(--color-primary);
       border: 2px solid var(--color-background);
     }
   }
   @media (max-width: 767.98px) {
     .exp-rail .exp-row .exp-date {
       padding-left: 14px;
-      border-left: 2px solid var(--color-sea-green);
+      border-left: 2px solid var(--color-primary);
     }
   }
 
@@ -320,7 +318,7 @@
   blockquote.signature {
     margin: 2rem 0 0;
     padding: 0 0 0 16px;
-    border-left: 2px solid var(--color-sea-green);
+    border-left: 2px solid var(--color-primary);
     font-style: italic;
     font-size: 1.05em;
     line-height: 1.55;
@@ -421,7 +419,9 @@
     padding: 4px 10px;
     border-radius: 999px;
     background: color-mix(in oklab, var(--color-primary) 14%, transparent);
-    color: var(--color-primary);
+    /* R10 — ink pulled towards the foreground: lighter on dark, darker on
+       light. Keeps 11px mono text ≥ 4.5:1 in both themes (was 3.96:1 light). */
+    color: color-mix(in oklab, var(--color-primary) 70%, var(--color-foreground));
     font-family: var(--font-mono);
     font-size: 11px;
     line-height: 16px;
@@ -469,28 +469,38 @@
     color: var(--color-foreground);
     margin: 0;
   }
+  /* R10 — concrete offer, directly under the name: foreground, not muted. */
+  .hero-offer {
+    font-family: var(--font-sans);
+    font-weight: 500;
+    font-size: clamp(19px, 1.6vw, 23px);
+    line-height: 1.45;
+    color: var(--color-foreground);
+    max-width: 52ch;
+    margin: 28px 0 0;
+  }
   .hero-intro {
     font-family: var(--font-sans);
     font-weight: 400;
-    font-size: clamp(18px, 1.5vw, 22px);
+    font-size: clamp(16px, 1.2vw, 18px);
     line-height: 1.6;
     color: var(--color-muted-foreground);
-    max-width: 56ch;
-    margin: 32px 0 0;
+    max-width: 60ch;
+    margin: 16px 0 0;
   }
   .hero-coords {
     font-family: var(--font-mono);
     font-size: 12px;
     letter-spacing: 0.1em;
     color: var(--color-muted-foreground);
-    margin: 32px 0 0;
+    margin: 24px 0 0;
   }
   .hero-rule {
     border: 0;
     border-top: 1px solid var(--color-border);
     width: 320px;
     max-width: 100%;
-    margin: 40px 0;
+    margin: 28px 0;
   }
   .hero-status {
     font-family: var(--font-sans);
@@ -546,7 +556,7 @@
     border-color: var(--color-primary);
   }
 
-  /* R8 — hero CTAs: CV primary (sea-green), Calendly secondary (bordered). */
+  /* R10 — hero CTAs: call primary (filled), CV secondary (bordered). */
   .cta-primary,
   .cta-secondary {
     display: inline-flex;
@@ -859,4 +869,26 @@
   font-family: var(--font-mono);
   font-size: 13px !important;
   color: var(--color-muted-foreground) !important;
+}
+
+/* R10 — nav and footer links: CSS hover/focus instead of inline JS handlers,
+   and a 24px minimum target (WCAG 2.2 SC 2.5.8). */
+@layer components {
+  .nav-link,
+  .footer-link {
+    color: var(--color-muted-foreground);
+    text-decoration: none;
+    transition: color 150ms ease;
+  }
+  .footer-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    padding-block: 4px;
+    font-size: 14px;
+  }
+  .nav-link:hover, .nav-link:focus-visible,
+  .footer-link:hover, .footer-link:focus-visible {
+    color: var(--color-foreground);
+  }
 }

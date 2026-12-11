@@ -34,7 +34,7 @@ const altPath = altPathProp ?? (lang === 'en' ? '/es/' : '/');
     </a>
     <div class="hidden md:flex items-center gap-6" style="color: var(--color-muted-foreground);">
       {navLinks.map(link => (
-        <a href={link.href} class="text-sm text-muted transition-colors" style="transition-duration: 150ms" onmouseover="this.style.color='var(--color-foreground)'" onmouseout="this.style.color='var(--color-muted-foreground)'">
+        <a href={link.href} class="nav-link text-sm inline-flex items-center min-h-6 py-1">
           {t(link.key as any)}
         </a>
       ))}

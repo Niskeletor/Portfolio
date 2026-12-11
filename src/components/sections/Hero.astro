@@ -42,14 +42,13 @@ const isEN = lang === 'en';
     <use href="#hero-cross" x="640" y="480" />
     <use href="#hero-cross" x="800" y="480" />
     <use href="#hero-cross" x="960" y="480" />
-    <!-- Labeled cross-mark, top-right quadrant. Cross-mark pulses; label is static. -->
+    <!-- Pulsing cross-mark, top-right quadrant. The coordinates are rendered
+         once, as text, in the hero column (no duplicate SVG label). -->
     <g transform="translate(960 240)">
       <g class="hero-cross-primary">
         <line x1="-12" y1="0" x2="12" y2="0" stroke="var(--color-primary)" stroke-width="1.5" />
         <line x1="0" y1="-12" x2="0" y2="12" stroke="var(--color-primary)" stroke-width="1.5" />
       </g>
-      <text x="18" y="18" font-family="IBM Plex Mono, monospace" font-size="10"
-            fill="var(--color-primary)" fill-opacity="0.75">43.3851° N / 8.4007° W</text>
     </g>
   </svg>
 
@@ -59,6 +58,10 @@ const isEN = lang === 'en';
     <div style="max-width: 720px;">
       <h1 class="hero-name">Pablo Nistal</h1>
 
+      <!-- R10 — offer line: what is sold, to whom, from how much (DESIGN.md §1:
+           understood in <10 s). Names and price mirror the Services section. -->
+      <p class="hero-offer">{t('hero.offer')}</p>
+
       <p class="hero-intro">{t('hero.intro')}</p>
 
       <p class="hero-coords">43.3851° N · 8.4007° W</p>
@@ -67,14 +70,14 @@ const isEN = lang === 'en';
 
       <p class="hero-status" set:html={t('hero.status.prose')}></p>
 
-      <!-- R8 — CV first (primary, sea-green), Calendly second (secondary). -->
+      <!-- R10 — the call is the primary conversion (DESIGN.md §1); CV is secondary. -->
       <div class="hero-ctas" style="margin-top: 2rem; display: flex; gap: 1rem; flex-wrap: wrap;">
-        <a href="/cv.pdf?v=2026-12" class="cta-primary" download>
-          {isEN ? 'Download CV (PDF)' : 'Descargar CV (PDF)'}
-        </a>
-        <a href="https://calendly.com/nistall/30min" class="cta-secondary"
+        <a href="https://calendly.com/nistall/30min" class="cta-primary"
            target="_blank" rel="noopener noreferrer">
-          {isEN ? 'Book a 30-min call' : 'Reservar llamada de 30 min'}
+          {t('hero.cta.call')}
+        </a>
+        <a href="/cv.pdf?v=2026-12" class="cta-secondary" download>
+          {isEN ? 'Download CV (PDF)' : 'Descargar CV (PDF)'}
         </a>
       </div>
     </div>

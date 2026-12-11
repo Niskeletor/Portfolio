@@ -41,7 +41,7 @@ const nodes: Record<Tier, Node[]> = {
 const statTiles = [
   { value: '4+1', label: t('platform.stat.hypervisors') },
   { value: '~105 GB', label: t('platform.stat.ram') },
-  { value: '6', label: t('platform.stat.nodes') },
+  // R10 — the K3s node count already appears in "Known counters" above.
   { value: '270+', label: t('platform.stat.commits') },
 ];
 
@@ -95,13 +95,13 @@ const honestCounters = [
           <span aria-hidden="true" class="rounded-full" style="width: 8px; height: 8px; background: var(--color-success);"></span>
           <span>{t('platform.topology.title')}</span>
         </span>
-        <span style="color: var(--color-sea-green); font-size: 13px;">{isEN ? 'Expand topology ↗' : 'Expandir topología ↗'}</span>
+        <span style="color: var(--color-primary); font-size: 13px;">{isEN ? 'Expand topology ↗' : 'Expandir topología ↗'}</span>
       </summary>
       <div class="px-4 py-3" style="border-top: 1px solid var(--color-border);">
         <ul class="list-none m-0 p-0 flex flex-col gap-2">
           {Object.values(nodes).flat().map((n) => (
             <li class="flex items-center gap-2 font-mono-token" style="font-family: var(--font-mono); font-size: 12px; color: var(--color-muted-foreground);">
-              <span style="color: var(--color-sea-green);">{n.id}</span>
+              <span style="color: var(--color-primary);">{n.id}</span>
               <span style="color: var(--color-foreground);">{n.label}</span>
               <span>· {n.role}</span>
             </li>
@@ -154,12 +154,12 @@ const honestCounters = [
                   <svg viewBox="0 0 220 28" width="22" height="28" style="overflow: visible;">
                     <path d={tier === 'storage' ? 'M110 2 L110 26' : 'M110 2 L110 20'}
                           fill="none"
-                          stroke="var(--color-sea-green)"
+                          stroke="var(--color-primary)"
                           stroke-width="1.5"
                           stroke-dasharray={tier === 'storage' ? '4 3' : undefined}
                           stroke-opacity="0.7" />
                     {tier !== 'storage' && (
-                      <path d="M106 18 L110 24 L114 18" fill="none" stroke="var(--color-sea-green)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                      <path d="M106 18 L110 24 L114 18" fill="none" stroke="var(--color-primary)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
                     )}
                   </svg>
                 </div>
@@ -203,7 +203,7 @@ const honestCounters = [
     </div>
 
     <!-- Stat tiles -->
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
       {statTiles.map((s: typeof statTiles[0]) => (
         <div class="p-5" style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 4px;">
           <div class="font-mono-token font-medium" style="font-family: var(--font-mono); font-size: 24px; color: var(--color-foreground); line-height: 1.2;">{s.value}</div>
@@ -213,7 +213,7 @@ const honestCounters = [
     </div>
 
     <div class="flex flex-wrap gap-7 mt-6">
-      <a href={getLocalizedPath('/case-studies/landsraad', lang)} class="py-2" style="font-size: 15px; font-weight: 500; color: var(--color-sea-green); text-decoration: none;">{t('platform.cta.full')}</a>
+      <a href={getLocalizedPath('/case-studies/landsraad', lang)} class="py-2" style="font-size: 15px; font-weight: 500; color: var(--color-primary); text-decoration: none;">{t('platform.cta.full')}</a>
     </div>
   </div>
 </section>

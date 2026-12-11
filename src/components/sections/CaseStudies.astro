@@ -31,8 +31,8 @@ const [featured, ...rest] = studies;
     {featured && (
       <article class="mt-9" style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 4px;">
         <div class="overflow-hidden" style="border-radius: 4px;">
-          <div class="grid md:grid-cols-[minmax(0,1fr)_460px]">
-            <div class="p-8 min-w-0">
+          <div class="grid">
+            <div class="p-8 min-w-0 max-w-[760px]">
               <p class="m-0 mb-5 flex flex-wrap items-center gap-x-3.5 gap-y-1.5">
                 <span class="text-[12px] font-semibold px-2 py-0.5"
                       style="color: var(--color-foreground); border: 1px solid var(--color-border-strong); border-radius: 4px;">
@@ -67,18 +67,14 @@ const [featured, ...rest] = studies;
                 ))}
               </ul>
               <a href={getLocalizedPath(`/case-studies/${featured.id.split('/').slice(1).join('/')}`, lang)}
-                 class="inline-block mt-5 py-1.5 font-medium" style="font-size: 15px; color: var(--color-sea-green); text-decoration: none;">
+                 class="inline-block mt-5 py-1.5 font-medium" style="font-size: 15px; color: var(--color-primary); text-decoration: none;">
                 {t('projects.cta')}
               </a>
             </div>
-            <div class="p-8 flex flex-col justify-center grid-bg"
-                 style="background: var(--color-background-alt); border-left: 1px solid var(--color-border);">
-              <div aria-label={t('projects.grafana.alt')}
-                   style="width: 100%; aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 1.25rem; background: var(--color-background); border: 1px dashed color-mix(in oklab, var(--color-success) 55%, var(--color-border)); border-radius: 4px; color: var(--color-muted-foreground); font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.04em;">
-                {t('projects.grafana.alt')}
-              </div>
-              <p class="mt-2.5" style="font-size: 12px; color: var(--color-muted-foreground);">{t('projects.grafana.caption')}</p>
-            </div>
+            {/* R10 — the right-hand "dashboard excerpt" placeholder is hidden until
+                 the redacted screenshot exists: an empty box in the most visible
+                 slot of the section reads as unfinished. Restore it with the
+                 real image (i18n keys projects.grafana.alt / .caption). */}
           </div>
         </div>
       </article>
@@ -86,20 +82,22 @@ const [featured, ...rest] = studies;
 
     {rest.length > 0 && (
       <div class="grid md:grid-cols-2 gap-4 mt-6">
-        {rest.map((study: Study) => {
+        {rest.map((study: Study, i: number) => {
           const slug = study.id.split('/').slice(1).join('/');
           const href = getLocalizedPath(`/case-studies/${slug}`, lang);
           const isLandsraad = slug === 'landsraad';
           const isFleet = slug === 'fleet-iot-upgrade' || slug === 'self-installing-iso';
           const isMcp = slug === 'mcp-devops-workflow';
+          // R10 — odd count: the last card spans both columns instead of orphaning.
+          const spanFull = rest.length % 2 === 1 && i === rest.length - 1;
           return (
-            <a href={href} class="block p-6"
+            <a href={href} class:list={['block p-6', spanFull && 'md:col-span-2']}
                style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 4px;">
               <h3 class="m-0 mb-2 text-[17px] font-semibold" style="color: var(--color-foreground);">
                 {study.data.title}
               </h3>
               {isLandsraad && (
-                <p class="text-[11px] font-mono-token mb-3" style="font-family: var(--font-mono); color: var(--color-sea-green); letter-spacing: 0.15em;">
+                <p class="text-[11px] font-mono-token mb-3" style="font-family: var(--font-mono); color: var(--color-primary); letter-spacing: 0.15em;">
                   {landsraadTag}
                 </p>
               )}
@@ -123,7 +121,7 @@ const [featured, ...rest] = studies;
                           ? 'var(--color-accent)'
                           : muted
                             ? 'var(--color-faint)'
-                            : '#5CB6A7';
+                            : 'var(--color-primary)';
                         return <rect x={c * 18 + 4} y={r * 18 + 4} width="14" height="14" rx="2" fill={fill} fill-opacity={amber || muted ? '0.9' : '0.75'} />;
                       })
                     )}
@@ -137,8 +135,8 @@ const [featured, ...rest] = studies;
                 <figure class="m-0 mb-4" aria-label={isEN ? 'Operational boundary — scoped per client' : 'Perímetro operacional — aislamiento por cliente'}>
                   <svg viewBox="0 0 320 110" width="100%" role="img" aria-hidden="true" style="display: block; max-width: 320px;">
                     <rect x="4" y="4" width="312" height="100" rx="6"
-                          fill="none" stroke="#5CB6A7" stroke-width="1.5" stroke-dasharray="6 4" stroke-opacity="0.75" />
-                    <g fill="var(--color-surface)" stroke="#5CB6A7" stroke-width="1.25">
+                          fill="none" stroke="var(--color-primary)" stroke-width="1.5" stroke-dasharray="6 4" stroke-opacity="0.75" />
+                    <g fill="var(--color-surface)" stroke="var(--color-primary)" stroke-width="1.25">
                       <rect x="20"  y="34" width="82" height="42" rx="4" />
                       <rect x="119" y="34" width="82" height="42" rx="4" />
                       <rect x="218" y="34" width="82" height="42" rx="4" />
