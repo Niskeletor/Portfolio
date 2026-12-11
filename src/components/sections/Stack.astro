@@ -77,8 +77,8 @@ const groups: { key: string; label: string; items: Item[] }[] = [
 
       <div class="mt-7">
         {groups.map((g) => (
-          <div class="grid gap-6 py-5" style="grid-template-columns: 240px minmax(0, 1fr); border-top: 1px solid var(--color-border);">
-            <h3 class="m-0 font-semibold" style="font-size: 15px; color: var(--color-foreground); line-height: 34px;">{g.label}</h3>
+          <div class="grid grid-cols-1 gap-3 md:grid-cols-[240px_minmax(0,1fr)] md:gap-6 py-5" style="border-top: 1px solid var(--color-border);">
+            <h3 class="m-0 font-semibold md:leading-[34px]" style="font-size: 15px; color: var(--color-foreground);">{g.label}</h3>
             <ul class="list-none m-0 p-0 flex flex-wrap gap-2">
               {g.items.map((item: Item) => (
                 <li class="chip">

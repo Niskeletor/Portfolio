@@ -44,10 +44,10 @@ const cards = [
       {cards.map((c) => (
         <a href={c.href} target="_blank" rel="noopener noreferrer"
            class="flex items-center gap-3.5 p-4"
-           style={`min-height: 72px; background: var(--color-surface); border: 1px solid ${c.accent ? 'var(--color-sea-green)' : 'var(--color-border)'}; border-radius: 4px; color: ${c.accent ? 'var(--color-sea-green)' : 'var(--color-muted-foreground)'}; text-decoration: none;`}>
+           style={`min-height: 72px; background: var(--color-surface); border: 1px solid ${c.accent ? 'var(--color-primary)' : 'var(--color-border)'}; border-radius: 4px; color: ${c.accent ? 'var(--color-primary)' : 'var(--color-muted-foreground)'}; text-decoration: none;`}>
           <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex: none;" set:html={c.svg}></svg>
           <span class="min-w-0">
-            <span class="block text-[13px] font-semibold leading-snug" style={`color: ${c.accent ? 'var(--color-sea-green)' : 'var(--color-muted-foreground)'};`}>{c.label}</span>
+            <span class="block text-[13px] font-semibold leading-snug" style={`color: ${c.accent ? 'var(--color-primary)' : 'var(--color-muted-foreground)'};`}>{c.label}</span>
             <span class="block mt-0.5 text-[14px] break-all" style="color: var(--color-foreground);">{c.sub}</span>
           </span>
         </a>
