@@ -12,5 +12,5 @@ export default function ObservabilityFlow({ variant = 'landsraad' }: Props) {
   const isRag = variant === 'production-rag';
   const nodes = isRag ? prodRagObservabilityNodes : landsraadObservabilityNodes;
   const edges = isRag ? prodRagObservabilityEdges : landsraadObservabilityEdges;
-  return <DiagramShell nodes={nodes} edges={edges} />;
+  return <DiagramShell diagramId={isRag ? 'prod-rag-observability' : 'landsraad-observability'} nodes={nodes} edges={edges} />;
 }

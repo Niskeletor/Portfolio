@@ -6,12 +6,16 @@
     "node": ">=22.12.0"
   },
   "scripts": {
+    "predev": "npm run build:diagrams --silent",
     "dev": "astro dev",
+    "prebuild": "npm run build:diagrams --silent",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
     "build:cv": "bash scripts/build-cv.sh",
-    "build:og": "python3 scripts/build-og.py"
+    "build:og": "python3 scripts/build-og.py",
+    "build:diagrams": "node --experimental-strip-types --no-warnings scripts/layout-diagrams.ts",
+    "check:diagrams": "node --experimental-strip-types --no-warnings scripts/layout-diagrams.ts --check"
   },
   "dependencies": {
     "@astrojs/mdx": "^5.0.3",
@@ -30,6 +34,7 @@
     "tailwindcss": "^4.2.2"
   },
   "devDependencies": {
-    "@types/node": "^25.5.2"
+    "@types/node": "^25.5.2",
+    "elkjs": "^0.12.2"
   }
 }

@@ -106,20 +106,36 @@ La fuente de verdad son los tokens de `src/styles/global.css` (`@theme` + `:root
 - Agrupados por categoría (Orquestación, Observabilidad, GitOps/IaC, Edge/Red, Virtualización/Almacenamiento), con nombre en texto junto a cada icono (accesibilidad y escaneo rápido).
 - Uso nominativo de marcas: solo para indicar que uso la herramienta.
 
-## 9. Diagrama de infraestructura (Landsraad)
+## 9. Diagramas (React Flow + layout ELK en build)
 
-Sustituye a los diagramas Mermaid de la home.
+Estado R10: **implementado** para los 5 diagramas de Landsraad y la variante prod-RAG de observabilidad. Fleet-IoT, ai-alerting y MCP siguen con posiciones a mano (modo legacy) hasta que se migren.
 
-- **Librería**: React Flow (`@xyflow/react`, MIT) como isla de Astro con `client:visible`, para que su JS solo se cargue al llegar a la sección.
-- **Datos generados, no dibujados a mano**: un script en el repo de Landsraad exporta un `landsraad-graph.json` (nodos, aristas, capa, descripción) a partir de lo que hay desplegado (Applications de Argo CD, nodos, servicios de edge). Una GitHub Action abre un PR en este repo actualizando `src/data/landsraad-graph.json`. El diagrama cambia por PR, como cualquier otro cambio GitOps.
-- **Layout calculado en build** con ELK (`elkjs`, algoritmo `layered`): las posiciones se guardan en el JSON y el cliente no descarga ELK.
-- **Saneado**: el JSON no contiene IPs, hostnames internos, puertos ni versiones exactas. Solo nombres funcionales.
-- **Solo lectura**: nodos no arrastrables ni conectables; zoom con la rueda y scroll sobre el canvas desactivados para no secuestrar el scroll de la página. Controles de zoom explícitos con botones.
-- **Nodos personalizados** por capa (Edge → Ingress → K3s workloads → Storage → Hypervisors), con icono del stack, nombre y una línea de función. Al hacer clic se abre un panel lateral: qué es, por qué está ahí y enlace al design doc o postmortem relevante.
-- **Aristas**: flujo de tráfico con animación sutil, desactivada con `prefers-reduced-motion`.
-- **Overlay de estado** opcional por nodo, alimentado por `/api/status` (ver `docs/plans/status-api.md`), con colores semánticos.
-- **Móvil**: por debajo de ~768 px se muestra una imagen estática (SVG exportado en build) con la misma información y enlace a la versión interactiva. El pan táctil choca con el scroll de la página.
-- **Sin JS**: la misma imagen estática dentro de `<noscript>` o como contenido por defecto de la isla.
+- **Librería**: React Flow (`@xyflow/react`, MIT) como isla de Astro con `client:visible`.
+- **Los datos no llevan coordenadas.** Cada diagrama es un grafo semántico en `src/data/*.ts`: nodos (`service`, `hypervisor` como contenedor con `parentId`) y aristas con tipo (`traffic`, `bypass`, `structural`). La intención de layout se expresa con `data.rank`, que solo indica **orden**: fila o columna en raíz y fila dentro de un contenedor.
+- **Layout en build** con ELK (`elkjs`, `layered` + rutas ortogonales): `scripts/layout-diagrams.ts` → `src/data/diagram-layouts.json` (versionado). Se ejecuta en `prebuild`/`predev`, y CI falla con `npm run check:diagrams` si el JSON no está al día. El cliente no descarga ELK.
+- **Dos variantes por diagrama**, las dos renderizadas en servidor; CSS muestra la que toca, así que no hay salto de layout al hidratar:
+  - `wide` (escritorio): dirección del registro. **Preferir `DOWN`**: la columna del artículo mide ~760 px y una pipeline horizontal de 5+ etapas se encoge hasta ser ilegible.
+  - `narrow` (≤ 640 px): **una sola columna**, un nodo por capa en el orden de los datos. Sustituye a la imagen estática que proponía la versión anterior de este apartado.
+- **Caja con el tamaño justo**: el contenedor toma el `aspect-ratio` del layout (nada recortado, sin espacio muerto) y la escala máxima es 1.
+- **Medida compartida**: `layout/measure.ts` calcula el tamaño de cada nodo igual en el script y en el render. El audit falla si un texto se desborda.
+- **Aristas**: solo el tráfico real se anima (verde agua, discontinua y lenta); `bypass` es ámbar discontinua estática; `structural` es punteada gris. Todas llevan flecha. Las etiquetas son píldoras HTML con fondo. Sin animación con `prefers-reduced-motion`.
+- **Orden de capas**: aristas < contenedores < nodos (`zIndexMode="manual"`), para que una ruta que entra en un hipervisor no tache su placa.
+- **Estados**: `degraded` = rombo violeta (`--color-degraded`); `dormant` = contorno punteado sin relleno (no `opacity`, que rompía el contraste AA); SPOF = badge ámbar bajo la placa.
+- **Leyenda automática**: solo aparecen los tipos que el diagrama usa, en EN/ES según `<html lang>`.
+- **Solo lectura**: sin arrastrar, conectar, zoom ni pan; puntos de conexión ocultos.
+- **Saneado**: sin IPs, hostnames internos, puertos de gestión ni versiones exactas en los datos.
+
+### Reglas aprendidas de ELK (para quien añada diagramas)
+1. Una **arista entre dos contenedores** (p. ej. TrueNAS → OpenMediaVault) obliga a que el contenedor destino vaya entero después del origen. Diseña los `rank` contando con ello.
+2. Una **etiqueta en una arista** ocupa una capa propia. En aristas entre contenedores o dentro de ellos, mejor pon el dato en el `role` del nodo.
+3. Con contenedores, ELK ignora las particiones anidadas: el script convierte los `rank` en aristas invisibles de restricción (`__rank:*`) que no se exportan.
+4. Si un contenedor usa `rank`, todos sus hijos deben tenerlo: el script falla en lugar de dibujar algo engañoso.
+
+### Pendiente
+- Panel lateral al hacer clic (qué es, por qué está, enlace al doc o postmortem): falta añadir `description`/`href` a los datos.
+- Migrar fleet-IoT, ai-alerting (nodo regla) y MCP (barreras superpuestas en %) al layout ELK.
+- Overlay de estado por nodo desde `/api/status`.
+- Generar los datos desde el repo de Landsraad (Argo CD Applications, inventario Ansible) y abrir PR aquí.
 
 ## 10. Rendimiento y calidad (criterios de aceptación)
 

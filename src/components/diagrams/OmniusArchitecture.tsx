@@ -3,5 +3,5 @@ import { omniusNodes, omniusEdges } from '../../data/landsraad';
 import './diagram.css';
 
 export default function OmniusArchitecture() {
-  return <DiagramShell nodes={omniusNodes} edges={omniusEdges} />;
+  return <DiagramShell diagramId="landsraad-omnius" nodes={omniusNodes} edges={omniusEdges} />;
 }
