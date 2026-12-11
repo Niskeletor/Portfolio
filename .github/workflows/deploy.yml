@@ -42,5 +42,10 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Diagram positions are generated (ELK) and committed: the PR diff shows
+      # how a diagram moved. Fail if someone edited the data but not the JSON.
+      - name: Check diagram layouts are committed
+        run: npm run check:diagrams
+
       - name: Build
         run: npm run build

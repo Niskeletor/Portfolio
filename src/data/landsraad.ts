@@ -3,6 +3,10 @@
 //
 // Keep ALL data here — components render it. If Ansible ever auto-generates
 // this file, the diagrams keep working without touching the components.
+//
+// R10 — diagrams registered in components/diagrams/layout/registry.ts are
+// laid out by ELK at build time (scripts/layout-diagrams.ts). Their `position`
+// is ignored: express intent with `data.rank` instead of moving pixels.
 
 import type { Node, Edge } from '@xyflow/react';
 
@@ -17,9 +21,11 @@ export type LandsraadNodeData = {
   rackPlate?: string;    // two-line monospace label for hypervisor subflows
   role?: string;         // e.g. "control-plane + etcd"
   logo?: string;         // simple-icons slug
-  status?: 'active' | 'dormant';
+  status?: 'active' | 'dormant' | 'degraded';
   spof?: boolean;
   variant?: 'edge' | 'default';
+  /** Layout hint: layer index inside its container (ELK partition). No coordinates. */
+  rank?: number;
 };
 
 export type EdgeKind = 'traffic' | 'bypass' | 'structural';
@@ -31,94 +37,101 @@ const edgeOf = (kind: EdgeKind, extra: Partial<Edge> = {}): Partial<Edge> => ({
 });
 
 // ---------- §3 Topology ----------
+// Ranks (DOWN = rows, order only): 0 visitors · 1 entry paths · 2 Orion and
+// Triangulum (public traffic lands there) · 3 the rest.
+// Andromeda cannot share a row with Orion: ELK lays out an edge between two
+// containers (TrueNAS → OpenMediaVault, restic) as an order between the whole
+// containers. Inside a hypervisor, rank orders its rows.
 export const topologyNodes: Node<LandsraadNodeData>[] = [
-  // Top row — public entry
-  { id: 'isp1',       type: 'service', position: { x: 20,  y: 20 }, data: { label: 'ISP #1 · primary',                      variant: 'edge' } },
-  { id: 'cloudflare', type: 'service', position: { x: 220, y: 20 }, data: { label: 'Cloudflare Tunnel',  logo: 'cloudflare',  variant: 'edge' } },
-  { id: 'isp2',       type: 'service', position: { x: 440, y: 20 }, data: { label: 'ISP #2 · DIGI',                          variant: 'edge' } },
-  { id: 'junction',   type: 'service', position: { x: 640, y: 20 }, data: { label: 'junction · Pi 4',    logo: 'raspberrypi', variant: 'edge' } },
+  { id: 'visitors',   type: 'service', position: { x: 0, y: 0 }, data: { label: 'Visitors · Internet', logo: 'googlechrome', variant: 'edge', rank: 0 } },
+  { id: 'cloudflare', type: 'service', position: { x: 0, y: 0 }, data: { label: 'Cloudflare Tunnel', role: 'primary · via ISP #1', logo: 'cloudflare', rank: 1 } },
+  { id: 'isp2',       type: 'service', position: { x: 0, y: 0 }, data: { label: 'ISP #2 · DIGI',     role: 'woke.nistall.es · plan B', rank: 1 } },
+  { id: 'junction',   type: 'service', position: { x: 0, y: 0 }, data: { label: 'junction · Pi 4',   role: 'Betanzos · down since 2-Dec', logo: 'raspberrypi', status: 'degraded', rank: 1 } },
 
-  // Orion — the dominant subflow
-  { id: 'orion', type: 'hypervisor', position: { x: 20, y: 150 },
-    style: { width: 560, height: 330 },
-    data: { label: 'pve-01 · Orion', rackPlate: 'pve-01 · Orion\n62 GB · 5 K3s + NAS', spof: true } },
-  { id: 'k3s-cp1',    parentId: 'orion', extent: 'parent', type: 'service', position: { x: 16,  y: 58  }, data: { label: 'k3s-master-1',       role: 'control-plane + etcd', logo: 'kubernetes' } },
-  { id: 'k3s-cp2',    parentId: 'orion', extent: 'parent', type: 'service', position: { x: 16,  y: 118 }, data: { label: 'k3s-master-2',       role: 'control-plane + etcd', logo: 'kubernetes' } },
-  { id: 'k3s-w-apps', parentId: 'orion', extent: 'parent', type: 'service', position: { x: 282, y: 58  }, data: { label: 'worker-apps-1',      role: 'workloads · apps',     logo: 'kubernetes' } },
-  { id: 'k3s-w-med',  parentId: 'orion', extent: 'parent', type: 'service', position: { x: 282, y: 118 }, data: { label: 'worker-media-1',     role: 'workloads · media',    logo: 'kubernetes' } },
-  { id: 'k3s-w-mon',  parentId: 'orion', extent: 'parent', type: 'service', position: { x: 282, y: 178 }, data: { label: 'worker-monitoring-1', role: 'workloads · monitoring', logo: 'kubernetes' } },
-  { id: 'nas',        parentId: 'orion', extent: 'parent', type: 'service', position: { x: 16,  y: 232 }, data: { label: 'TrueNAS',            role: 'ZFS · NFS · CSI',      logo: 'truenas' } },
-  { id: 'blocky1',    parentId: 'orion', extent: 'parent', type: 'service', position: { x: 282, y: 238 }, data: { label: 'blocky-1',           role: 'resolver · LXC',       logo: 'pihole' } },
+  // Orion — the dominant container: 5 of 6 K3s nodes + the NAS (SPOF)
+  { id: 'orion', type: 'hypervisor', position: { x: 0, y: 0 },
+    data: { label: 'pve-01 · Orion', rackPlate: 'pve-01 · Orion\n62 GB · 5 K3s + NAS', spof: true, rank: 2 } },
+  { id: 'k3s-cp1',    parentId: 'orion', extent: 'parent', type: 'service', position: { x: 0, y: 0 }, data: { label: 'k3s-master-1',        role: 'control-plane + etcd',   logo: 'kubernetes', rank: 0 } },
+  { id: 'k3s-cp2',    parentId: 'orion', extent: 'parent', type: 'service', position: { x: 0, y: 0 }, data: { label: 'k3s-master-2',        role: 'control-plane + etcd',   logo: 'kubernetes', rank: 0 } },
+  { id: 'k3s-w-apps', parentId: 'orion', extent: 'parent', type: 'service', position: { x: 0, y: 0 }, data: { label: 'worker-apps-1',       role: 'workloads · apps',       logo: 'kubernetes', rank: 1 } },
+  { id: 'k3s-w-med',  parentId: 'orion', extent: 'parent', type: 'service', position: { x: 0, y: 0 }, data: { label: 'worker-media-1',      role: 'workloads · media',      logo: 'kubernetes', rank: 1 } },
+  { id: 'nas',        parentId: 'orion', extent: 'parent', type: 'service', position: { x: 0, y: 0 }, data: { label: 'TrueNAS',             role: 'ZFS · NFS · CSI',        logo: 'truenas', rank: 2 } },
+  { id: 'k3s-w-mon',  parentId: 'orion', extent: 'parent', type: 'service', position: { x: 0, y: 0 }, data: { label: 'worker-monitoring-1', role: 'workloads · monitoring', logo: 'kubernetes', rank: 2 } },
+  { id: 'blocky1',    parentId: 'orion', extent: 'parent', type: 'service', position: { x: 0, y: 0 }, data: { label: 'blocky-1',            role: 'resolver · LXC',         logo: 'pihole', rank: 3 } },
 
   // Andromeda
-  { id: 'andromeda', type: 'hypervisor', position: { x: 600, y: 150 },
-    style: { width: 300, height: 330 },
-    data: { label: 'pve-02 · Andromeda', rackPlate: 'pve-02 · Andromeda\n15.5 GB · 1 K3s + edge' } },
-  { id: 'k3s-cp3',   parentId: 'andromeda', extent: 'parent', type: 'service', position: { x: 14, y: 58  }, data: { label: 'k3-master-3', role: 'control-plane + etcd', logo: 'kubernetes' } },
-  { id: 'foldspace', parentId: 'andromeda', extent: 'parent', type: 'service', position: { x: 14, y: 128 }, data: { label: 'foldspace',   role: 'Traefik · CrowdSec',   logo: 'traefikproxy' } },
-  { id: 'omv',       parentId: 'andromeda', extent: 'parent', type: 'service', position: { x: 14, y: 198 }, data: { label: 'OpenMediaVault', role: 'restic target',     logo: 'openmediavault' } },
-  { id: 'blocky2',   parentId: 'andromeda', extent: 'parent', type: 'service', position: { x: 14, y: 258 }, data: { label: 'blocky-2',    role: 'resolver · LXC',       logo: 'pihole' } },
+  { id: 'andromeda', type: 'hypervisor', position: { x: 0, y: 0 },
+    data: { label: 'pve-02 · Andromeda', rackPlate: 'pve-02 · Andromeda\n15.5 GB · 1 K3s + edge', rank: 3 } },
+  { id: 'k3s-cp3',   parentId: 'andromeda', extent: 'parent', type: 'service', position: { x: 0, y: 0 }, data: { label: 'k3s-master-3',   role: 'control-plane + etcd', logo: 'kubernetes', rank: 0 } },
+  { id: 'foldspace', parentId: 'andromeda', extent: 'parent', type: 'service', position: { x: 0, y: 0 }, data: { label: 'foldspace',      role: 'Traefik · CrowdSec',   logo: 'traefikproxy', rank: 1 } },
+  { id: 'omv',       parentId: 'andromeda', extent: 'parent', type: 'service', position: { x: 0, y: 0 }, data: { label: 'OpenMediaVault', role: 'restic target',        logo: 'openmediavault', rank: 2 } },
+  { id: 'blocky2',   parentId: 'andromeda', extent: 'parent', type: 'service', position: { x: 0, y: 0 }, data: { label: 'blocky-2',       role: 'resolver · LXC',       logo: 'pihole', rank: 3 } },
 
   // Triangulum
-  { id: 'triangulum', type: 'hypervisor', position: { x: 920, y: 150 },
-    style: { width: 240, height: 230 },
-    data: { label: 'pve-03 · Triangulum', rackPlate: 'pve-03 · Triangulum\n12 GB · Docker media' } },
-  { id: 'dune',    parentId: 'triangulum', extent: 'parent', type: 'service', position: { x: 14, y: 58  }, data: { label: 'DUNE',     role: 'Nextcloud · Immich · NPM',   logo: 'docker' } },
-  { id: 'blocky3', parentId: 'triangulum', extent: 'parent', type: 'service', position: { x: 14, y: 128 }, data: { label: 'blocky-3', role: 'resolver · LXC',  logo: 'pihole' } },
+  { id: 'triangulum', type: 'hypervisor', position: { x: 0, y: 0 },
+    data: { label: 'pve-03 · Triangulum', rackPlate: 'pve-03 · Triangulum\n12 GB · Docker media', rank: 2 } },
+  { id: 'dune',    parentId: 'triangulum', extent: 'parent', type: 'service', position: { x: 0, y: 0 }, data: { label: 'DUNE',     role: 'Nextcloud · Immich · NPM', logo: 'docker', rank: 0 } },
+  { id: 'blocky3', parentId: 'triangulum', extent: 'parent', type: 'service', position: { x: 0, y: 0 }, data: { label: 'blocky-3', role: 'resolver · LXC',           logo: 'pihole', rank: 1 } },
 
   // Dorado
-  { id: 'dorado', type: 'hypervisor', position: { x: 600, y: 510 },
-    style: { width: 240, height: 140 },
-    data: { label: 'pve-04 · Dorado', rackPlate: 'pve-04 · Dorado\nN100 · QuickSync' } },
-  { id: 'nextcloud', parentId: 'dorado', extent: 'parent', type: 'service', position: { x: 14, y: 58 }, data: { label: 'nextcloud', role: 'LXC · file sync' } },
+  { id: 'dorado', type: 'hypervisor', position: { x: 0, y: 0 },
+    data: { label: 'pve-04 · Dorado', rackPlate: 'pve-04 · Dorado\nN100 · QuickSync', rank: 3 } },
+  { id: 'nextcloud', parentId: 'dorado', extent: 'parent', type: 'service', position: { x: 0, y: 0 }, data: { label: 'family-sync', role: 'LXC · Nextcloud + Immich', rank: 0 } },
 
   // Perseus (dormant)
-  { id: 'perseus', type: 'hypervisor', position: { x: 870, y: 510 },
-    style: { width: 290, height: 140 },
-    data: { label: 'pve-gpu · Perseus', rackPlate: 'pve-gpu · Perseus\n251 GB · RTX 5060 Ti', status: 'dormant' } },
-  { id: 'omnius', parentId: 'perseus', extent: 'parent', type: 'service', position: { x: 14, y: 58 }, data: { label: 'Omnius VM', role: 'Ollama · WebUI · ComfyUI', logo: 'ollama', status: 'dormant' } },
+  { id: 'perseus', type: 'hypervisor', position: { x: 0, y: 0 },
+    data: { label: 'pve-gpu · Perseus', rackPlate: 'pve-gpu · Perseus\n251 GB · RTX 5060 Ti', status: 'dormant', rank: 3 } },
+  { id: 'omnius', parentId: 'perseus', extent: 'parent', type: 'service', position: { x: 0, y: 0 }, data: { label: 'Omnius VM', role: 'Ollama · WebUI · ComfyUI', logo: 'ollama', status: 'dormant', rank: 0 } },
 ];
 
+// R10 fixes, aligned with the article prose:
+//  - DIGI publishes through NPM on DUNE (was drawn into foldspace).
+//  - junction is down since 2-Dec → degraded, not healthy.
+//  - ISP #1 is the uplink of the tunnel, not a separate public entry.
 export const topologyEdges: Edge[] = [
-  { id: 't-isp1-cf',   source: 'isp1',       target: 'cloudflare', ...edgeOf('traffic') } as Edge,
-  { id: 't-cf-apps',   source: 'cloudflare', target: 'k3s-w-apps', ...edgeOf('traffic') } as Edge,
+  { id: 't-vis-cf',    source: 'visitors',   target: 'cloudflare', ...edgeOf('traffic') } as Edge,
+  { id: 'b-vis-isp2',  source: 'visitors',   target: 'isp2',       ...edgeOf('bypass') } as Edge,
+  { id: 'b-vis-jct',   source: 'visitors',   target: 'junction',   ...edgeOf('bypass') } as Edge,
+  { id: 't-cf-apps',   source: 'cloudflare', target: 'k3s-w-apps', label: 'cloudflared', ...edgeOf('traffic') } as Edge,
   { id: 't-cf-dune',   source: 'cloudflare', target: 'dune',       ...edgeOf('traffic') } as Edge,
-  { id: 'b-isp2-fold', source: 'isp2',       target: 'foldspace',  label: 'DIGI plan B', ...edgeOf('bypass') } as Edge,
-  { id: 'b-jct-orion', source: 'junction',   target: 'k3s-w-apps', label: 'Netbird',     ...edgeOf('bypass') } as Edge,
+  { id: 'b-isp2-dune', source: 'isp2',       target: 'dune',       label: 'NPM',     ...edgeOf('bypass') } as Edge,
+  { id: 'b-jct-apps',  source: 'junction',   target: 'k3s-w-apps', label: 'Netbird', ...edgeOf('bypass') } as Edge,
   { id: 's-apps-nas',  source: 'k3s-w-apps', target: 'nas',        ...edgeOf('structural') } as Edge,
   { id: 's-med-nas',   source: 'k3s-w-med',  target: 'nas',        ...edgeOf('structural') } as Edge,
-  { id: 's-omv-nas',   source: 'nas',        target: 'omv',        label: 'restic', ...edgeOf('structural') } as Edge,
+  { id: 's-nas-omv',   source: 'nas',        target: 'omv',        ...edgeOf('structural') } as Edge,
 ];
 
 // ---------- §5.3 LaLiga workaround ----------
+// R10 — the TLS probe observes the Cloudflare path and raises the alert; it
+// is not a router in the request path, so it hangs off the edge it watches.
 export const laLigaNodes: Node<LandsraadNodeData>[] = [
-  { id: 'visitor', type: 'service', position: { x: 20,  y: 140 }, data: { label: 'Visitor (Spain)', logo: 'googlechrome', variant: 'edge' } },
-  { id: 'switch',  type: 'service', position: { x: 220, y: 140 }, data: { label: 'TLS probe · cert check', role: 'LaLigaBloqueando alert', logo: 'prometheus' } },
-  { id: 'cf-path', type: 'service', position: { x: 470, y: 40  }, data: { label: 'Cloudflare Tunnel',  role: 'cloudflared in K3s',    logo: 'cloudflare' } },
-  { id: 'jct-path',type: 'service', position: { x: 470, y: 150 }, data: { label: 'junction · Pi 4',    role: 'Traefik + Netbird',     logo: 'raspberrypi' } },
-  { id: 'digi-path',type: 'service', position: { x: 470, y: 260 }, data: { label: 'DIGI · NPM on DUNE', role: 'woke.nistall.es',       logo: 'nginxproxymanager' } },
-  { id: 'service', type: 'service', position: { x: 780, y: 140 }, data: { label: 'Service',            role: 'Nextcloud / Odisea / mailcow', logo: 'docker' } },
+  { id: 'visitor',   type: 'service', position: { x: 0, y: 0 }, data: { label: 'Visitor (Spain)', logo: 'googlechrome', variant: 'edge', rank: 0 } },
+  { id: 'switch',    type: 'service', position: { x: 0, y: 0 }, data: { label: 'TLS probe · cert check', role: 'fires LaLigaBloqueando', logo: 'prometheus', rank: 0 } },
+  { id: 'cf-path',   type: 'service', position: { x: 0, y: 0 }, data: { label: 'Cloudflare Tunnel',  role: 'cloudflared in K3s', logo: 'cloudflare', rank: 1 } },
+  { id: 'jct-path',  type: 'service', position: { x: 0, y: 0 }, data: { label: 'junction · Pi 4',    role: 'Traefik + Netbird · down', logo: 'raspberrypi', status: 'degraded', rank: 1 } },
+  { id: 'digi-path', type: 'service', position: { x: 0, y: 0 }, data: { label: 'DIGI · NPM on DUNE', role: 'woke.nistall.es', logo: 'nginxproxymanager', rank: 1 } },
+  { id: 'service',   type: 'service', position: { x: 0, y: 0 }, data: { label: 'Service', role: 'Nextcloud / Odisea / mailcow', logo: 'docker', rank: 2 } },
 ];
 
 export const laLigaEdges: Edge[] = [
-  { id: 'll-v-s',   source: 'visitor',  target: 'switch', ...edgeOf('traffic') } as Edge,
-  { id: 'll-s-cf',  source: 'switch',   target: 'cf-path',   label: 'path 0 · default', ...edgeOf('traffic') } as Edge,
-  { id: 'll-s-jct', source: 'switch',   target: 'jct-path',  label: 'path 1 · bypass',  ...edgeOf('bypass')  } as Edge,
-  { id: 'll-s-dg',  source: 'switch',   target: 'digi-path', label: 'path 2 · bypass',  ...edgeOf('bypass')  } as Edge,
-  { id: 'll-cf-sv', source: 'cf-path',  target: 'service', ...edgeOf('traffic') } as Edge,
-  { id: 'll-jct-sv',source: 'jct-path', target: 'service', ...edgeOf('bypass')  } as Edge,
-  { id: 'll-dg-sv', source: 'digi-path',target: 'service', ...edgeOf('bypass')  } as Edge,
+  { id: 'll-v-cf',   source: 'visitor',   target: 'cf-path',   label: 'path 0 · default', ...edgeOf('traffic') } as Edge,
+  { id: 'll-v-jct',  source: 'visitor',   target: 'jct-path',  label: 'path 1 · bypass',  ...edgeOf('bypass')  } as Edge,
+  { id: 'll-v-dg',   source: 'visitor',   target: 'digi-path', label: 'path 2 · bypass',  ...edgeOf('bypass')  } as Edge,
+  { id: 'll-s-cf',   source: 'switch',    target: 'cf-path',   label: 'probes cert', ...edgeOf('structural') } as Edge,
+  { id: 'll-cf-sv',  source: 'cf-path',   target: 'service', ...edgeOf('traffic') } as Edge,
+  { id: 'll-jct-sv', source: 'jct-path',  target: 'service', ...edgeOf('bypass')  } as Edge,
+  { id: 'll-dg-sv',  source: 'digi-path', target: 'service', ...edgeOf('bypass')  } as Edge,
 ];
 
 // ---------- §5.4 GitOps ----------
 export const gitopsNodes: Node<LandsraadNodeData>[] = [
-  { id: 'gitea',    type: 'service', position: { x: 20,  y: 130 }, data: { label: 'Gitea · push',           role: 'self-hosted repos',       logo: 'gitea' } },
-  { id: 'argocd',   type: 'service', position: { x: 260, y: 130 }, data: { label: 'ArgoCD · detects drift', role: '11 Apps · 10 Synced',     logo: 'argo' } },
-  { id: 'sync',     type: 'service', position: { x: 500, y: 130 }, data: { label: 'Sync',                   role: 'manual · 2 apps auto',    logo: 'argo' } },
-  { id: 'apply',    type: 'service', position: { x: 740, y: 130 }, data: { label: 'ArgoCD applies',         role: 'compare · rollout',       logo: 'kubernetes' } },
-  { id: 'pods',     type: 'service', position: { x: 980, y: 130 }, data: { label: 'Pod rollout',            role: 'health checks',           logo: 'kubernetes' } },
-  { id: 'sealed',   type: 'service', position: { x: 500, y: 20  }, data: { label: 'SealedSecrets',          role: 'cert-manager · CA',       logo: 'letsencrypt' } },
-  { id: 'ansible',  type: 'service', position: { x: 500, y: 240 }, data: { label: 'Ansible · OpenTofu',     role: 'provisions nodes',        logo: 'ansible' } },
+  { id: 'gitea',    type: 'service', position: { x: 20,  y: 130 }, data: { label: 'Gitea · push',           role: 'self-hosted repos',       logo: 'gitea', rank: 0 } },
+  { id: 'argocd',   type: 'service', position: { x: 260, y: 130 }, data: { label: 'ArgoCD · detects drift', role: '11 Apps · 10 Synced',     logo: 'argo', rank: 1 } },
+  { id: 'sync',     type: 'service', position: { x: 500, y: 130 }, data: { label: 'Sync',                   role: 'manual · 2 apps auto',    logo: 'argo', rank: 2 } },
+  { id: 'apply',    type: 'service', position: { x: 740, y: 130 }, data: { label: 'ArgoCD applies',         role: 'compare · rollout',       logo: 'kubernetes', rank: 3 } },
+  { id: 'pods',     type: 'service', position: { x: 980, y: 130 }, data: { label: 'Pod rollout',            role: 'health checks',           logo: 'kubernetes', rank: 4 } },
+  { id: 'sealed',   type: 'service', position: { x: 500, y: 20  }, data: { label: 'SealedSecrets',          role: 'cert-manager · CA',       logo: 'letsencrypt', rank: 2 } },
+  { id: 'ansible',  type: 'service', position: { x: 500, y: 240 }, data: { label: 'Ansible · OpenTofu',     role: 'provisions nodes',        logo: 'ansible', rank: 2 } },
 ];
 
 export const gitopsEdges: Edge[] = [
