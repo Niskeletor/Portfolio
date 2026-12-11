@@ -30,7 +30,7 @@ export type LandsraadNodeData = {
 
 export type EdgeKind = 'traffic' | 'bypass' | 'structural';
 
-const edgeOf = (kind: EdgeKind, extra: Partial<Edge> = {}): Partial<Edge> => ({
+export const edgeOf = (kind: EdgeKind, extra: Partial<Edge> = {}): Partial<Edge> => ({
   className: kind === 'traffic' ? 'rf-traffic' : kind === 'bypass' ? 'rf-bypass' : 'rf-structural',
   animated: kind !== 'structural',
   ...extra,

@@ -15,7 +15,8 @@
     "build:cv": "bash scripts/build-cv.sh",
     "build:og": "python3 scripts/build-og.py",
     "build:diagrams": "node --experimental-strip-types --no-warnings scripts/layout-diagrams.ts",
-    "check:diagrams": "node --experimental-strip-types --no-warnings scripts/layout-diagrams.ts --check"
+    "check:diagrams": "node --experimental-strip-types --no-warnings scripts/layout-diagrams.ts --check",
+    "audit:diagrams": "node scripts/diagram-audit.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^5.0.3",
