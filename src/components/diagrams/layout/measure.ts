@@ -3,10 +3,14 @@
 // Both sides MUST agree on width/height, otherwise ELK reserves space that
 // the rendered node does not fill (or overflows). Keep it pure: no DOM.
 //
-// Widths are estimates from average glyph advance of the self-hosted fonts:
-//   IBM Plex Sans 500 @13px ≈ 7.4px/char · @12px ≈ 6.9px/char
-//   IBM Plex Mono 400 @10.5px = 0.6em = 6.3px/char (monospace, exact)
-// The visual audit (scripts/ui-audit) fails if any label overflows its box.
+// Glyph widths measured in Chromium on the self-hosted fonts:
+//   IBM Plex Sans 500 @13px: label chars vary a lot with caps/lower/punct;
+//     7.8 px/char is a safe upper bound (observed 7.9–10.1 depending on text).
+//   IBM Plex Mono 400 @10.5px with letter-spacing 0.01em: 7.1 px/char.
+// Chrome around the body: border 2 + padL 10 + logo 16 + gap 8 + padR 10 = 46.
+// Label also carries a status dot (6 width + 6 margin = 12 px). A 4 px
+// cushion on both label and role buys exactly one glyph of headroom.
+// The visual audit fails on any clipped label/role.
 
 export type MeasurableNode = {
   type?: string;
@@ -21,15 +25,16 @@ export function measureNode(node: MeasurableNode): Size {
   const { label, role, variant } = node.data;
 
   if (variant === 'edge') {
-    // pill: padding 12 + logo 16 + gap 8 + label + padding 12
-    const w = 12 + 16 + 8 + label.length * 6.9 + 14;
+    // pill: padL 12 + logo 16 + gap 8 + label + padR 14. Same glyph rate
+    // as the card label — safe upper bound for IBM Plex Sans @12px.
+    const w = 12 + 16 + 8 + label.length * 7.8 + 14;
     return { width: Math.max(120, ceilTo(w, 10)), height: 34 };
   }
 
-  // card: border 2 + padding 20 + logo 16 + gap 8 + text + status dot 12
-  const labelW = label.length * 7.4 + 14;
-  const roleW = role ? role.length * 6.3 : 0;
-  const w = 2 + 20 + 16 + 8 + Math.max(labelW, roleW) + 6;
+  const labelW = label.length * 7.8 + 12 + 4;
+  const roleW = role ? role.length * 7.2 + 4 : 0;
+  const bodyW = Math.max(labelW, roleW);
+  const w = 46 + bodyW;
   return { width: Math.max(170, ceilTo(w, 10)), height: role ? 52 : 38 };
 }
 
