@@ -3,5 +3,5 @@ import { fleetNodes, fleetEdges } from '../../data/fleet-iot';
 import './diagram.css';
 
 export default function FleetIoTPipeline() {
-  return <DiagramShell nodes={fleetNodes} edges={fleetEdges} />;
+  return <DiagramShell diagramId="fleet-iot-pipeline" nodes={fleetNodes} edges={fleetEdges} />;
 }

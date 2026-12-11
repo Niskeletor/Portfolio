@@ -31,12 +31,25 @@ export function measureNode(node: MeasurableNode): Size {
     return { width: Math.max(120, ceilTo(w, 10)), height: 34 };
   }
 
+  // The CRT gate replaces the 16 px logo with a 28 px scanline svg and
+  // puts the "linked" LED in absolute top-right (no flow cost). No status
+  // dot either. Chrome = border 2 + padL 10 + wave 28 + gap 8 + padR 10.
+  if (node.type === 'crt-gate') {
+    const labelW = label.length * 7.8 + 4;
+    const roleW = role ? role.length * 7.2 + 4 : 0;
+    const w = 58 + Math.max(labelW, roleW);
+    return { width: Math.max(170, ceilTo(w, 10)), height: role ? 52 : 38 };
+  }
+
   const labelW = label.length * 7.8 + 12 + 4;
   const roleW = role ? role.length * 7.2 + 4 : 0;
   const bodyW = Math.max(labelW, roleW);
   const w = 46 + bodyW;
   return { width: Math.max(170, ceilTo(w, 10)), height: role ? 52 : 38 };
 }
+
+// Nodes not yet migrated (gauge, ruler) keep their legacy hand-positioned
+// layout. Add their cases here when they move to ELK.
 
 // Edge labels are rendered in a mono pill (10px, padding 6px).
 export function measureEdgeLabel(text: string): Size {
