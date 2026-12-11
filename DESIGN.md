@@ -108,7 +108,7 @@ La fuente de verdad son los tokens de `src/styles/global.css` (`@theme` + `:root
 
 ## 9. Diagramas (React Flow + layout ELK en build)
 
-Estado R10: **implementado** para los 5 diagramas de Landsraad y la variante prod-RAG de observabilidad. Fleet-IoT, ai-alerting y MCP siguen con posiciones a mano (modo legacy) hasta que se migren.
+Estado R10: **implementado** para los 5 diagramas de Landsraad, la variante prod-RAG de observabilidad y fleet-IoT. Ai-alerting (nodo regla) y MCP (barreras superpuestas en %) siguen con posiciones a mano (modo legacy) hasta que se migren.
 
 - **Librería**: React Flow (`@xyflow/react`, MIT) como isla de Astro con `client:visible`.
 - **Los datos no llevan coordenadas.** Cada diagrama es un grafo semántico en `src/data/*.ts`: nodos (`service`, `hypervisor` como contenedor con `parentId`) y aristas con tipo (`traffic`, `bypass`, `structural`). La intención de layout se expresa con `data.rank`, que solo indica **orden**: fila o columna en raíz y fila dentro de un contenedor.
@@ -133,7 +133,7 @@ Estado R10: **implementado** para los 5 diagramas de Landsraad y la variante pro
 
 ### Pendiente
 - Panel lateral al hacer clic (qué es, por qué está, enlace al doc o postmortem): falta añadir `description`/`href` a los datos.
-- Migrar fleet-IoT, ai-alerting (nodo regla) y MCP (barreras superpuestas en %) al layout ELK.
+- Migrar ai-alerting (nodo regla) y MCP (barreras superpuestas en %) al layout ELK.
 - Overlay de estado por nodo desde `/api/status`.
 - Generar los datos desde el repo de Landsraad (Argo CD Applications, inventario Ansible) y abrir PR aquí.
 
