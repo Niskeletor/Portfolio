@@ -21,7 +21,8 @@ const NODE_ENTRIES: Record<string, Entry> = {
 export default function Legend({ nodes, edges }: { nodes: Node[]; edges: Edge[] }) {
   const entries: Entry[] = [];
   for (const [cls, entry] of Object.entries(EDGE_ENTRIES)) {
-    if (edges.some((e) => e.className === cls)) entries.push(entry);
+    // Multi-class classNames (e.g. "rf-traffic pc-wg") must still match.
+    if (edges.some((e) => e.className?.split(' ').includes(cls))) entries.push(entry);
   }
   const data = nodes.map((n) => (n.data ?? {}) as { status?: string; spof?: boolean });
   if (data.some((d) => d.status === 'degraded')) entries.push(NODE_ENTRIES.degraded);

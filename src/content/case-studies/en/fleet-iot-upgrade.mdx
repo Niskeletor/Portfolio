@@ -23,6 +23,7 @@ metrics:
 ---
 
 import FleetIoTPipeline from '../../../components/diagrams/FleetIoTPipeline.tsx';
+import FleetSystemArchitectureFlow from '../../../components/diagrams/FleetSystemArchitectureFlow.tsx';
 
 ## Context
 
@@ -33,6 +34,21 @@ Ubuntu 20.04 → 24.04 remotely (OS LTS jump). This is separate from
 the earlier self-installing ISO campaign (~700 greenfield endpoints
 provisioned from zero); the two campaigns ran in different windows
 against overlapping-but-distinct populations.
+
+<figure class="diagram-wrap">
+  <div class="diagram-title">System architecture — dual-connectivity management topology</div>
+  <div class="diagram-shell">
+    <FleetSystemArchitectureFlow client:visible />
+  </div>
+  <figcaption>
+    Fleet-wide OS replacement across dual connectivity paths. GitLab CI
+    produces a signed Ubuntu 24.04 ISO; an orchestration VM runs Ansible
+    over two parallel management paths (WireGuard for new enrolments,
+    carrier NAT for the legacy population); both lines of endpoints
+    converge on the same post-migration operational state. Click a node
+    for a short description; hover a path to dim the other.
+  </figcaption>
+</figure>
 
 <figure class="diagram-wrap">
   <div class="diagram-title">ISO build → unattended rollout → first-boot registration</div>

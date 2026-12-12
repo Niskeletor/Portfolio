@@ -469,3 +469,93 @@ html[lang|="es"] .rf-i18n-en { display: none; }
   padding: 2px 6px;
   white-space: nowrap;
 }
+
+/* ───────── Fleet system architecture: dual-path hover sync + popover ───────── */
+.fsa-wrap { position: relative; }
+
+/* Hovering any WG node/edge dims every carrier node/edge, and vice versa. */
+.fsa-wrap.is-highlight-wg .react-flow__node.pc-carrier,
+.fsa-wrap.is-highlight-wg .react-flow__edge.pc-carrier,
+.fsa-wrap.is-highlight-carrier .react-flow__node.pc-wg,
+.fsa-wrap.is-highlight-carrier .react-flow__edge.pc-wg {
+  opacity: 0.35;
+  transition: opacity 160ms ease-out;
+}
+
+/* Honour prefers-reduced-motion. */
+@media (prefers-reduced-motion: reduce) {
+  .fsa-wrap.is-highlight-wg .react-flow__node.pc-carrier,
+  .fsa-wrap.is-highlight-wg .react-flow__edge.pc-carrier,
+  .fsa-wrap.is-highlight-carrier .react-flow__node.pc-wg,
+  .fsa-wrap.is-highlight-carrier .react-flow__edge.pc-wg {
+    transition: none;
+  }
+}
+
+/* Popover — side is picked at click time to avoid covering the clicked node. */
+.fsa-popover {
+  position: absolute;
+  top: 16px;
+  max-width: 300px;
+  padding: 14px 16px;
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.45;
+  z-index: 20;
+}
+.fsa-popover.is-right { right: 16px; }
+.fsa-popover.is-left  { left: 16px; }
+.fsa-popover-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+.fsa-popover-head strong { font-weight: 600; color: var(--color-foreground); }
+.fsa-popover-close {
+  background: transparent;
+  border: 0;
+  color: var(--color-foreground);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 4px;
+}
+.fsa-popover-close:focus-visible {
+  outline: 2px solid var(--color-primary-dark);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.fsa-popover-role {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-muted, var(--color-foreground));
+  opacity: 0.75;
+  margin-bottom: 8px;
+}
+.fsa-popover-bullets {
+  margin: 0;
+  padding-left: 18px;
+}
+.fsa-popover-bullets li { margin-bottom: 4px; }
+
+/* Mobile: the side-popover would cover the diagram.
+   Drop it as a bottom sheet so the canvas stays visible. */
+@media (max-width: 600px) {
+  .fsa-popover,
+  .fsa-popover.is-left,
+  .fsa-popover.is-right {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    max-width: none;
+    border-radius: 12px 12px 0 0;
+    box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.14);
+  }
+}
