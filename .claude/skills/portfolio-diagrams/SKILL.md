@@ -70,6 +70,18 @@ Dirección (`registry.ts`): **usa `DOWN` por defecto**. Una pipeline `RIGHT` de 
 3. **ELK ignora las particiones anidadas** cuando enruta entre contenedores. El script convierte los `rank` en aristas invisibles `__rank:*`, que no se exportan. Si tocas el script, no rompas eso.
 4. **El tamaño lo decide `measure.ts`**, no el CSS. Si cambias tipografía, padding o iconos del nodo, ajusta `measure.ts` y regenera; si no, el texto se corta (el audit lo detecta).
 
+## Patrones HA y antipatrones (las aprendimos en el diagrama test-ha)
+
+El audit no detecta problemas de modelado. Antes de registrar un diagrama HA, piensa con las reglas de ELK en mano:
+
+1. **Dos contenedores que representan "el mismo rol en nodos distintos" NO deben tener aristas directas entre sus hijos.** Un `postgres-primary` (en `pve-a`) → `postgres-replica` (en `pve-b`) basta para que ELK meta `pve-b` entero bajo `pve-a` (regla 1), y la metáfora HA en paralelo se pierde. **Patrón**: sube ese servicio a un **contenedor compartido** en la siguiente capa (`stateful-ha` con `pg-primary` y `pg-replica` dentro); los hipervisores HA quedan limpios del acoplamiento.
+
+2. **Failover entre pares (VRRP, VIP, heartbeat) no se modela como arista bypass direccional entre los pares.** `haproxy-a → haproxy-b` (`label: 'VRRP failover'`) empuja al backup a la capa posterior. **Patrón**: modela el VIP como **nodo raíz** aparte, al que ambos pares apuntan en el mismo rank (`vip → haproxy-a` traffic, `vip → haproxy-b` bypass o traffic degraded). El par queda lado a lado y el VIP es además información real que el lector agradece.
+
+3. **Contenedor vacío = rack-plate rotado letra a letra.** Un `hypervisor` sin hijos cae al ancho mínimo y el `rackPlate` (`white-space: pre-line`) se parte vertical. **Patrón**: añade un hijo placeholder (`cold-ready` con `status: 'dormant'`) que cuente algo real — o usa un `service` plano con `status: 'dormant'` y deja el contenedor sólo para agrupaciones con contenido.
+
+4. **Aristas structural entre hijos del mismo contenedor crean layering dentro del contenedor, aunque les pongas el mismo rank.** `pg-primary → pg-replica` con `structural` dentro de `stateful-ha` apila primary arriba y replica abajo, no en 2 filas de 2. **Patrón**: si quieres lado a lado puro, **omite la arista** y cuenta la relación en el `role` (`leader` / `follower`, `primary` / `replica`). Es el mismo trade que la regla 2 de arriba (ocupa capa), llevado al caso sin label.
+
 ## Procedimientos
 
 ### Mejorar un diagrama existente
