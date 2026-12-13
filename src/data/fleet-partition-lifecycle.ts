@@ -1,0 +1,72 @@
+// Disk partition lifecycle for the fleet-iot case study (D4).
+//
+// Four conceptual snapshots of the same disk across the migration.
+// Representation is conceptual: partition sizes are illustrative, and
+// absolute vocabulary stays anonymised (OSS + protocols only).
+
+export type SegmentKind = 'ubuntu-old' | 'ubuntu-new' | 'upgrade' | 'upgrade-reserved';
+
+export type DiskSegment = {
+  kind: SegmentKind;
+  label: string;
+  widthPct: number;
+};
+
+export type PartitionStep = {
+  id: string;
+  index: string;      // "01" … "04"
+  title: string;
+  segments: DiskSegment[];
+  narration: string;
+};
+
+export const STEPS: PartitionStep[] = [
+  {
+    id: 'original',
+    index: '01',
+    title: 'Original system',
+    segments: [
+      { kind: 'ubuntu-old', label: 'Ubuntu 20.04', widthPct: 100 },
+    ],
+    narration:
+      'The device holds its original operating system and configuration.',
+  },
+  {
+    id: 'staging',
+    index: '02',
+    title: 'Installation staging',
+    segments: [
+      { kind: 'ubuntu-old', label: 'Ubuntu 20.04',          widthPct: 70 },
+      { kind: 'upgrade',    label: 'UPGRADE (ISO + config)', widthPct: 30 },
+    ],
+    narration:
+      'A reusable partition is reformatted to hold the custom ISO and the device’s own configuration, so the installer can run locally without external media.',
+  },
+  {
+    id: 'install',
+    index: '03',
+    title: 'Unattended installation',
+    segments: [
+      { kind: 'ubuntu-new', label: 'Ubuntu 24.04',         widthPct: 70 },
+      { kind: 'upgrade',    label: 'UPGRADE (preserved)',  widthPct: 30 },
+    ],
+    narration:
+      'GRUB boots the local installer. The operating system is replaced while the UPGRADE partition is marked as preserved so the installer does not touch it.',
+  },
+  {
+    id: 'final',
+    index: '04',
+    title: 'Final storage layout',
+    segments: [
+      { kind: 'ubuntu-new',       label: 'Ubuntu 24.04',        widthPct: 70 },
+      { kind: 'upgrade-reserved', label: 'UPGRADE (reserved)',  widthPct: 30 },
+    ],
+    narration:
+      'The UPGRADE partition stays allocated. It is reserved for the fleet application stack to reuse in subsequent over-the-air operations, not released.',
+  },
+];
+
+export const HONESTY_LINES: string[] = [
+  'Representation is conceptual. Partition sizes are illustrative.',
+  'Secure Boot on: the UPGRADE partition splits — the ISO is written raw to the disk partition and bootable artifacts live in the ESP. The data model is otherwise identical to the diagram above.',
+];

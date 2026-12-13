@@ -24,6 +24,10 @@ metrics:
 
 import FleetIoTPipeline from '../../../components/diagrams/FleetIoTPipeline.tsx';
 import FleetSystemArchitectureFlow from '../../../components/diagrams/FleetSystemArchitectureFlow.tsx';
+import ManagementPathToggle from '../../../components/diagrams/ManagementPathToggle.tsx';
+import ReinstallLifecycleFlow from '../../../components/diagrams/ReinstallLifecycleFlow.tsx';
+import PartitionLifecycleStepper from '../../../components/diagrams/PartitionLifecycleStepper.tsx';
+import InstallDisplayComparison from '../../../components/diagrams/InstallDisplayComparison.tsx';
 
 ## Context
 
@@ -47,6 +51,51 @@ against overlapping-but-distinct populations.
     carrier NAT for the legacy population); both lines of endpoints
     converge on the same post-migration operational state. Click a node
     for a short description; hover a path to dim the other.
+  </figcaption>
+</figure>
+
+<figure class="diagram-wrap">
+  <div class="diagram-title">Management path per device — WireGuard or carrier NAT</div>
+  <div class="diagram-shell diagram-shell--html">
+    <ManagementPathToggle client:visible />
+  </div>
+  <figcaption>
+    Pick an enrolment state above to trace the management path the
+    orchestrator uses. Both routes converge on the same post-migration
+    stack; the selection is declared in the Ansible inventory, not
+    probed from the host.
+  </figcaption>
+</figure>
+
+<figure class="diagram-wrap">
+  <div class="diagram-title">Endpoint reinstall lifecycle</div>
+  <div class="diagram-shell diagram-shell--html">
+    <ReinstallLifecycleFlow client:visible />
+  </div>
+  <figcaption>
+    Zero-touch reinstall path with an explicit safety gate before any
+    destructive step.
+  </figcaption>
+</figure>
+
+<figure class="diagram-wrap">
+  <div class="diagram-title">Disk partition lifecycle</div>
+  <div class="diagram-shell diagram-shell--html">
+    <PartitionLifecycleStepper client:visible />
+  </div>
+  <figcaption>
+    How the on-disk layout evolves across the migration.
+  </figcaption>
+</figure>
+
+<figure class="diagram-wrap">
+  <div class="diagram-title">On-screen behaviour during migration</div>
+  <div class="diagram-shell diagram-shell--html">
+    <InstallDisplayComparison client:visible />
+  </div>
+  <figcaption>
+    On-screen behaviour during migration: suppressing installer output
+    on public-facing displays.
   </figcaption>
 </figure>
 
