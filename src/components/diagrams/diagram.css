@@ -36,6 +36,16 @@
   .diagram-shell { height: 340px; }
 }
 
+/* HTML-stepper components (D2+) grow with their content, so the fixed
+   height of .diagram-shell would clip them. Opt them out with a single
+   marker class on the shell. React Flow diagrams keep the fixed height. */
+.diagram-shell--html {
+  height: auto;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+}
+
 /* React Flow surface */
 .diagram-shell .react-flow {
   background: var(--color-background);
