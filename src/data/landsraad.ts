@@ -63,14 +63,14 @@ export const topologyNodes: Node<LandsraadNodeData>[] = [
   { id: 'andromeda', type: 'hypervisor', position: { x: 0, y: 0 },
     data: { label: 'pve-02 · Andromeda', rackPlate: 'pve-02 · Andromeda\n15.5 GB · 1 K3s + edge', rank: 3 } },
   { id: 'k3s-cp3',   parentId: 'andromeda', extent: 'parent', type: 'service', position: { x: 0, y: 0 }, data: { label: 'k3s-master-3',   role: 'control-plane + etcd', logo: 'kubernetes', rank: 0 } },
-  { id: 'foldspace', parentId: 'andromeda', extent: 'parent', type: 'service', position: { x: 0, y: 0 }, data: { label: 'cold-storage',   role: 'Traefik · CrowdSec',   logo: 'traefikproxy', rank: 1 } },
+  { id: 'cold-storage', parentId: 'andromeda', extent: 'parent', type: 'service', position: { x: 0, y: 0 }, data: { label: 'cold-storage',   role: 'Traefik · CrowdSec',   logo: 'traefikproxy', rank: 1 } },
   { id: 'omv',       parentId: 'andromeda', extent: 'parent', type: 'service', position: { x: 0, y: 0 }, data: { label: 'OpenMediaVault', role: 'restic target',        logo: 'openmediavault', rank: 2 } },
   { id: 'blocky2',   parentId: 'andromeda', extent: 'parent', type: 'service', position: { x: 0, y: 0 }, data: { label: 'blocky-2',       role: 'resolver · LXC',       logo: 'pihole', rank: 3 } },
 
   // Triangulum
   { id: 'triangulum', type: 'hypervisor', position: { x: 0, y: 0 },
     data: { label: 'pve-03 · Triangulum', rackPlate: 'pve-03 · Triangulum\n12 GB · Docker media', rank: 2 } },
-  { id: 'dune',    parentId: 'triangulum', extent: 'parent', type: 'service', position: { x: 0, y: 0 }, data: { label: 'edge-host', role: 'Nextcloud · Immich · reverse proxy', logo: 'docker', rank: 0 } },
+  { id: 'edge-host', parentId: 'triangulum', extent: 'parent', type: 'service', position: { x: 0, y: 0 }, data: { label: 'edge-host', role: 'Nextcloud · Immich · reverse proxy', logo: 'docker', rank: 0 } },
   { id: 'blocky3', parentId: 'triangulum', extent: 'parent', type: 'service', position: { x: 0, y: 0 }, data: { label: 'blocky-3', role: 'resolver · LXC',           logo: 'pihole', rank: 1 } },
 
   // Dorado
@@ -81,7 +81,7 @@ export const topologyNodes: Node<LandsraadNodeData>[] = [
   // Perseus (dormant)
   { id: 'perseus', type: 'hypervisor', position: { x: 0, y: 0 },
     data: { label: 'pve-gpu · Perseus', rackPlate: 'pve-gpu · Perseus\n251 GB · RTX 5060 Ti', status: 'dormant', rank: 3 } },
-  { id: 'omnius', parentId: 'perseus', extent: 'parent', type: 'service', position: { x: 0, y: 0 }, data: { label: 'control-host VM', role: 'Ollama · WebUI · ComfyUI', logo: 'ollama', status: 'dormant', rank: 0 } },
+  { id: 'control-host', parentId: 'perseus', extent: 'parent', type: 'service', position: { x: 0, y: 0 }, data: { label: 'control-host VM', role: 'Ollama · WebUI · ComfyUI', logo: 'ollama', status: 'dormant', rank: 0 } },
 ];
 
 // R10 fixes, aligned with the article prose:
@@ -93,8 +93,8 @@ export const topologyEdges: Edge[] = [
   { id: 'b-vis-isp2',  source: 'visitors',   target: 'isp2',       ...edgeOf('bypass') } as Edge,
   { id: 'b-vis-jct',   source: 'visitors',   target: 'junction',   ...edgeOf('bypass') } as Edge,
   { id: 't-cf-apps',   source: 'cloudflare', target: 'k3s-w-apps', label: 'cloudflared', ...edgeOf('traffic') } as Edge,
-  { id: 't-cf-dune',   source: 'cloudflare', target: 'dune',       ...edgeOf('traffic') } as Edge,
-  { id: 'b-isp2-dune', source: 'isp2',       target: 'dune',       label: 'NPM',     ...edgeOf('bypass') } as Edge,
+  { id: 't-cf-edge',   source: 'cloudflare', target: 'edge-host',  ...edgeOf('traffic') } as Edge,
+  { id: 'b-isp2-edge', source: 'isp2',       target: 'edge-host',  label: 'proxy',   ...edgeOf('bypass') } as Edge,
   { id: 'b-jct-apps',  source: 'junction',   target: 'k3s-w-apps', label: 'Netbird', ...edgeOf('bypass') } as Edge,
   { id: 's-apps-nas',  source: 'k3s-w-apps', target: 'nas',        ...edgeOf('structural') } as Edge,
   { id: 's-med-nas',   source: 'k3s-w-med',  target: 'nas',        ...edgeOf('structural') } as Edge,
@@ -109,18 +109,18 @@ export const laLigaNodes: Node<LandsraadNodeData>[] = [
   { id: 'switch',    type: 'service', position: { x: 0, y: 0 }, data: { label: 'TLS probe · cert check', role: 'fires IspReachabilityDegraded', logo: 'prometheus', rank: 0 } },
   { id: 'cf-path',   type: 'service', position: { x: 0, y: 0 }, data: { label: 'Cloudflare Tunnel',  role: 'cloudflared in K3s', logo: 'cloudflare', rank: 1 } },
   { id: 'jct-path',  type: 'service', position: { x: 0, y: 0 }, data: { label: 'junction · Pi 4',    role: 'Traefik + Netbird · offline', logo: 'raspberrypi', status: 'degraded', rank: 1 } },
-  { id: 'digi-path', type: 'service', position: { x: 0, y: 0 }, data: { label: 'Secondary ISP · reverse proxy on edge-host', role: 'plan-B entrypoint', logo: 'nginxproxymanager', rank: 1 } },
+  { id: 'secondary-isp-path', type: 'service', position: { x: 0, y: 0 }, data: { label: 'Secondary ISP · reverse proxy on edge-host', role: 'plan-B entrypoint', logo: 'nginxproxymanager', rank: 1 } },
   { id: 'service',   type: 'service', position: { x: 0, y: 0 }, data: { label: 'Service', role: 'Nextcloud / Odisea / mailcow', logo: 'docker', rank: 2 } },
 ];
 
 export const laLigaEdges: Edge[] = [
   { id: 'll-v-cf',   source: 'visitor',   target: 'cf-path',   label: 'path 0 · default', ...edgeOf('traffic') } as Edge,
   { id: 'll-v-jct',  source: 'visitor',   target: 'jct-path',  label: 'path 1 · bypass',  ...edgeOf('bypass')  } as Edge,
-  { id: 'll-v-dg',   source: 'visitor',   target: 'digi-path', label: 'path 2 · bypass',  ...edgeOf('bypass')  } as Edge,
+  { id: 'll-v-sip',  source: 'visitor',   target: 'secondary-isp-path', label: 'path 2 · bypass',  ...edgeOf('bypass')  } as Edge,
   { id: 'll-s-cf',   source: 'switch',    target: 'cf-path',   label: 'probes cert', ...edgeOf('structural') } as Edge,
   { id: 'll-cf-sv',  source: 'cf-path',   target: 'service', ...edgeOf('traffic') } as Edge,
   { id: 'll-jct-sv', source: 'jct-path',  target: 'service', ...edgeOf('bypass')  } as Edge,
-  { id: 'll-dg-sv',  source: 'digi-path', target: 'service', ...edgeOf('bypass')  } as Edge,
+  { id: 'll-sip-sv', source: 'secondary-isp-path', target: 'service', ...edgeOf('bypass')  } as Edge,
 ];
 
 // ---------- §5.4 GitOps ----------
