@@ -96,7 +96,7 @@ just to my own patience.
     Four hypervisors (plus one dormant). Five of six K3s nodes and the
     TrueNAS VM live on Orion — the SPOF badge marks it as a deliberate,
     RAM-driven choice. Sea-green edges carry real traffic; amber edges
-    are bypass paths (DIGI + junction) used when Cloudflare is blocked;
+    are bypass paths (secondary ISP + remote site) used when Cloudflare is blocked;
     gray dashed edges are structural (NFS, restic).
   </figcaption>
 </figure>
@@ -108,14 +108,14 @@ just to my own patience.
   tenant segment, mailcow, Immich, Teleport, Vault and one of the three
   Blocky resolvers.
 - **Andromeda** — i5-7500, 15.5 GB. Hosts the edge Traefik VM
-  (foldspace), the `harkonnen` Docker host, OpenMediaVault, control-plane
-  3, and resolver 2. RAM is at the limit (~14 GB assigned).
-- **Triangulum** — Ryzen 5 5560U, 12 GB. Runs the `DUNE` Docker host and
-  resolver 3. **No K3s nodes.**
+  (cold-storage), the `media-host` Docker host, OpenMediaVault,
+  control-plane 3, and resolver 2. RAM is at the limit (~14 GB assigned).
+- **Triangulum** — Ryzen 5 5560U, 12 GB. Runs the `edge-host` Docker
+  host and resolver 3. **No K3s nodes.**
 - **Dorado** — Intel N100 mini-PC, 15 GB. An LXC with Nextcloud and
   Immich for family file and photo sync, plus a dev container.
 - **Perseus (+1)** — Xeon E5-2678 v3, 251 GB RAM, RTX 5060 Ti 16 GB via
-  VFIO. **Dormant since ~May 2026** (see *The AI stack* below).
+  VFIO. **Dormant several months ago** (see *The AI stack* below).
 
 **The concentration on Orion is deliberate and is the primary single
 point of failure.** 5 of 6 K3s nodes live there; 2 of 3 etcd members
@@ -140,41 +140,41 @@ one node, not four.
   </div>
   <figcaption>
     Path 0 (sea-green) is the default Cloudflare Tunnel. When the TLS
-    probe sees a foreign cert it fires the <code>LaLigaBloqueando</code>
+    probe sees a foreign cert it fires the <code>IspReachabilityDegraded</code>
     alert and the two bypass paths (amber) carry traffic: a remote
-    Raspberry Pi over Netbird, or the DIGI secondary ISP exposing NPM
-    on DUNE.
+    Raspberry Pi over Netbird, or the secondary residential ISP exposing
+    a reverse proxy on `edge-host`.
   </figcaption>
 </figure>
 
 Cloudflare Tunnel is the primary way in: Nextcloud, KCloud, Parody Critics
 and the Teleport-fronted RDP gateway all exit through `cloudflared`
-running inside K3s (and one `cloudflared` on the DUNE Docker host for
-Parody Critics). No inbound ports are opened for this path.
+running inside K3s (and one `cloudflared` on the `edge-host` Docker host
+for Parody Critics). No inbound ports are opened for this path.
 
 Two **bypass paths** exist because of the LaLiga block — Spanish ISPs
 court-ordered to block Cloudflare IP ranges during football matches, so
 anything that depends on Cloudflare falls off the map for Spanish users:
 
 1. **Remote site (junction)** — a Raspberry Pi 4 at a second physical
-   location in Betanzos, with its own public IP (no CGNAT), running
-   Traefik and **Netbird self-hosted** (WireGuard, `vpn.nistall.es`) that
-   stitches it to Landsraad over a tunnel. The public reaches Betanzos,
-   the traffic travels over Netbird to the VMs. *Currently down since
-   2-Dec*; Odisea egresses provisionally over the secondary ISP.
-2. **Secondary ISP direct** — the DIGI line exposes `woke.nistall.es`
-   through Nginx Proxy Manager on DUNE: Nextcloud plan B, the provisional
-   Odisea entrance, mailcow (993/465/587 by DNAT).
+   location, with its own public IP (no CGNAT), running Traefik and
+   **Netbird self-hosted** (WireGuard, the WireGuard gateway) that
+   stitches it to Landsraad over a tunnel. The public reaches that site,
+   the traffic travels over Netbird to the VMs. *Currently offline*;
+   Odisea egresses provisionally over the secondary ISP.
+2. **Secondary ISP direct** — a secondary residential ISP exposes a
+   plan-B entrypoint via a reverse proxy: Nextcloud plan B, the
+   provisional Odisea entrance, mailcow (mail services proxied by DNAT).
 
 The TLS probe that detects the block reads the certificate actually
 served: when the response carries `CN=core1.netops.test` instead of ours,
-the `LaLigaBloqueando` alert fires and **inhibits** everything that
+the `IspReachabilityDegraded` alert fires and **inhibits** everything that
 depends on Cloudflare, so on-call sees one meaningful alert instead of
 twenty.
 
-Honest footnote: since 2-Dec the DIGI line is exposing inbound 443 and
-mail ports to the Internet, so **the "no inbound ports" claim no longer
-holds** — it was true for Cloudflare-only days, not today.
+Honest footnote: the secondary ISP currently exposes inbound web and mail
+ports, so **the "no inbound ports" claim no longer holds** — it was true
+for Cloudflare-only days, not today.
 
 ## GitOps — Gitea → ArgoCD, sync manual on purpose
 
@@ -209,9 +209,10 @@ Repositories:
   vmagent targets and complains when they diverge.
 - **`landsraad-helm`** — the whole monitoring stack, Sealed Secrets and
   supporting apps as ArgoCD Applications defined in Git.
-- **`landsraad-docker`** — one directory per Docker host (DUNE,
-  harkonnen, indie, correo, kcita, immich, sietch, teleport-auth,
-  erasmus, servidor-cosmico) with its Compose files.
+- **`landsraad-docker`** — one directory per Docker host (`edge-host`,
+  `media-host`, `app-host`, `mail-host`, `collab-host`, `photo-host`,
+  `storage-host`, teleport-auth, and two additional application hosts)
+  with its Compose files.
 - **`landsraad-tofu`** — OpenTofu with `bpg/proxmox`, scoped to a
   dedicated resource pool with a plan-guard wrapper. Lab for VM creation
   is on Dorado.
@@ -241,17 +242,17 @@ machine-side secrets live in `.env` files or Vault; TLS comes from
 - **Synthetic monitoring**: blackbox exporter with **21 probes**,
   content-validating (the app must answer "Healthy"; Nextcloud must
   report *installed and not in maintenance*) and labelled by **path**
-  (tunnel / DIGI / junction / internal), so a degraded alternate path is
-  distinguished from a real outage.
+  (tunnel / secondary-isp / remote-site / internal), so a degraded
+  alternate path is distinguished from a real outage.
 - **Alerting**: `vmalert` → Alertmanager → **ntfy**, two channels:
   *urgent* (pages, repeats every 4 h) and *digest* (max once a day).
   **13 rules** authored one by one: public service down, path down,
   disk almost full / full, NAS down, NFS probe silent, host down,
-  backup failed / too old / no data, Watchdog, `DiscoWindowsCasiLleno`
-  (added 30-Nov), and the `LaLigaBloqueando` ISP-block detector.
+  backup failed / too old / no data, Watchdog, `HostDiskCritical`
+  (recently added), and the `IspReachabilityDegraded` ISP-block detector.
 - **Inhibition**: *NAS down* silences every alert labelled
-  `depends_on=nas`; *LaLigaBloqueando* silences the services behind that
-  path. One meaningful page, not twenty.
+  `depends_on=storage`; *IspReachabilityDegraded* silences the services
+  behind that path. One meaningful page, not twenty.
 - **Dashboards**: Grafana (node resources, K3s workloads, probe
   results).
 - **Validation before deploy**: rules are dry-run (`vmalert -dryRun`,
@@ -265,34 +266,34 @@ Pending (phase 5): Loki + Alloy for logs, an external Watchdog for the
 dead-man switch, and SLOs for the services that matter. I do not claim
 an SLO or an error budget today.
 
-## The AI stack — Perseus + Omnius, dormant
+## The AI stack — Perseus + control-host, dormant
 
-**Status: in reposo (dormant) since ~May 2026** — idle by cost decision,
-not failure. The hardware and the stack are intact and come back on
-demand.
+**Status: in reposo (dormant) several months ago** — idle by cost
+decision, not failure. The hardware and the stack are intact and come
+back on demand.
 
 <figure class="diagram-wrap">
-  <div class="diagram-title">Perseus / Omnius — local LLM + image generation (dormant)</div>
+  <div class="diagram-title">Perseus / control-host — local LLM + image generation (dormant)</div>
   <div class="diagram-shell">
     <OmniusArchitecture client:visible />
   </div>
   <figcaption>
     Perseus is a dedicated Proxmox hypervisor with 251 GB RAM and an
-    RTX 5060 Ti 16 GB passed through via VFIO to the Omnius VM (Ollama,
-    Open WebUI, ComfyUI). The whole subflow renders dimmed with a
-    ⏸ marker — in reposo since ~May 2026.
+    RTX 5060 Ti 16 GB passed through via VFIO to the control-host VM
+    (Ollama, Open WebUI, ComfyUI). The whole subflow renders dimmed with
+    a ⏸ marker — in reposo several months ago.
   </figcaption>
 </figure>
 
 - **Perseus** — Proxmox VE, Xeon E5-2678 v3 (12c/24t), **251 GB RAM**,
-  232 GB NVMe. Lives on a separate 192.168.2.x segment; never migrated
+  232 GB NVMe. Lives on an isolated private segment; never migrated
   to the main LAN.
-- **Omnius** (VM 200) — Ollama (`:11434`), Open WebUI (`:8080`), ComfyUI
-  (`:8188`). Models: `mistral-small3.1:24b` (primary), `qwen3:14b`,
-  `gemma3:27b`, `qwen3.5:35b`.
-- **GPU** — RTX 5060 Ti 16 GB via **VFIO passthrough** to Omnius. **Not
-  passed to K3s workers** — a correction to an earlier revision of this
-  page that claimed otherwise.
+- **control-host** (VM 200) — Ollama, Open WebUI, ComfyUI. Models:
+  `mistral-small3.1:24b` (primary), `qwen3:14b`, `gemma3:27b`,
+  `qwen3.5:35b`.
+- **GPU** — RTX 5060 Ti 16 GB via **VFIO passthrough** to control-host.
+  **Not passed to K3s workers** — a correction to an earlier revision
+  of this page that claimed otherwise.
 - **Why dormant** — 251 GB of RAM and a GPU on 24/7 did not pay back the
   actual usage pattern. Cost decision, not an outage. Comes back on
   demand.
@@ -307,8 +308,8 @@ demand.
 
 <article class="card p-5 my-6" style="border-left: 3px solid var(--color-accent)">
   <header class="flex flex-wrap gap-x-6 gap-y-1 text-xs font-mono-token mb-4 pb-3" style="font-family: var(--font-mono); color: var(--color-muted-foreground); border-bottom: 1px solid var(--color-border)">
-    <span><strong style="color: var(--color-foreground)">Incident:</strong> INC-2026-07</span>
-    <span><strong style="color: var(--color-foreground)">Date:</strong> 2026-11-29</span>
+    <span><strong style="color: var(--color-foreground)">Incident:</strong> a recent incident</span>
+    <span><strong style="color: var(--color-foreground)">Date:</strong> late 2026</span>
     <span><strong style="color: var(--color-foreground)">Duration:</strong> ~1 day of degraded DNS</span>
     <span><strong style="color: var(--color-foreground)">Severity:</strong> SEV-3</span>
   </header>
@@ -334,9 +335,9 @@ demand.
   backup dataset, so a compromised hypervisor cannot destroy its own
   backups.
 - Docker hosts: database dumps *inside* each container + **restic**
-  (7 daily + 4 weekly). `kcita` and `correo` push over SFTP to
-  **OpenMediaVault** (a different VM, not the NAS); `servidor-cosmico`
-  pushes to TrueNAS.
+  (7 daily + 4 weekly). `collab-host` and `mail-host` push over SFTP to
+  **OpenMediaVault** (a different VM, not the NAS); an additional
+  application host pushes to TrueNAS.
 - Restores are **part of the host onboarding checklist**; a backup only
   counts once a restore has been tested.
 - Honest status: **3-2-1 is incomplete** — the off-site copy is still
@@ -410,9 +411,10 @@ demand.
 - **25** hosts with metrics · **21** blackbox probes · **13** alert
   rules.
 - **11** ArgoCD Applications (10 Synced, 1 Unknown — `kavita`).
-- **9** Docker hosts: DUNE, harkonnen, indie, correo, kcita, immich,
-  sietch, teleport-auth, erasmus (plus `servidor-cosmico`, a friend's
-  machine managed under the same standards).
+- **9** Docker hosts: `edge-host`, `media-host`, `app-host`, `mail-host`,
+  `collab-host`, `photo-host`, `storage-host`, teleport-auth and one more
+  application host (plus a friend's machine managed under the same
+  standards).
 - Storage: tens of TB on ZFS across the TrueNAS pools; **mirrors
   pending**.
 - **DNS**: ~3 s → ~4 ms per lookup after the fleet-wide Ansible fix.
