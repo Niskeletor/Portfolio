@@ -45,8 +45,8 @@ const edgeOf = (kind: EdgeKind, extra: Partial<Edge> = {}): Partial<Edge> => ({
 export const topologyNodes: Node<LandsraadNodeData>[] = [
   { id: 'visitors',   type: 'service', position: { x: 0, y: 0 }, data: { label: 'Visitors · Internet', logo: 'googlechrome', variant: 'edge', rank: 0 } },
   { id: 'cloudflare', type: 'service', position: { x: 0, y: 0 }, data: { label: 'Cloudflare Tunnel', role: 'primary · via ISP #1', logo: 'cloudflare', rank: 1 } },
-  { id: 'isp2',       type: 'service', position: { x: 0, y: 0 }, data: { label: 'ISP #2 · DIGI',     role: 'woke.nistall.es · plan B', rank: 1 } },
-  { id: 'junction',   type: 'service', position: { x: 0, y: 0 }, data: { label: 'junction · Pi 4',   role: 'Betanzos · down since 2-Dec', logo: 'raspberrypi', status: 'degraded', rank: 1 } },
+  { id: 'isp2',       type: 'service', position: { x: 0, y: 0 }, data: { label: 'ISP #2 · Secondary residential', role: 'plan-B entrypoint', rank: 1 } },
+  { id: 'junction',   type: 'service', position: { x: 0, y: 0 }, data: { label: 'junction · Pi 4',   role: 'Secondary site · temporarily offline', logo: 'raspberrypi', status: 'degraded', rank: 1 } },
 
   // Orion — the dominant container: 5 of 6 K3s nodes + the NAS (SPOF)
   { id: 'orion', type: 'hypervisor', position: { x: 0, y: 0 },
@@ -63,14 +63,14 @@ export const topologyNodes: Node<LandsraadNodeData>[] = [
   { id: 'andromeda', type: 'hypervisor', position: { x: 0, y: 0 },
     data: { label: 'pve-02 · Andromeda', rackPlate: 'pve-02 · Andromeda\n15.5 GB · 1 K3s + edge', rank: 3 } },
   { id: 'k3s-cp3',   parentId: 'andromeda', extent: 'parent', type: 'service', position: { x: 0, y: 0 }, data: { label: 'k3s-master-3',   role: 'control-plane + etcd', logo: 'kubernetes', rank: 0 } },
-  { id: 'foldspace', parentId: 'andromeda', extent: 'parent', type: 'service', position: { x: 0, y: 0 }, data: { label: 'foldspace',      role: 'Traefik · CrowdSec',   logo: 'traefikproxy', rank: 1 } },
+  { id: 'cold-storage', parentId: 'andromeda', extent: 'parent', type: 'service', position: { x: 0, y: 0 }, data: { label: 'cold-storage',   role: 'Traefik · CrowdSec',   logo: 'traefikproxy', rank: 1 } },
   { id: 'omv',       parentId: 'andromeda', extent: 'parent', type: 'service', position: { x: 0, y: 0 }, data: { label: 'OpenMediaVault', role: 'restic target',        logo: 'openmediavault', rank: 2 } },
   { id: 'blocky2',   parentId: 'andromeda', extent: 'parent', type: 'service', position: { x: 0, y: 0 }, data: { label: 'blocky-2',       role: 'resolver · LXC',       logo: 'pihole', rank: 3 } },
 
   // Triangulum
   { id: 'triangulum', type: 'hypervisor', position: { x: 0, y: 0 },
     data: { label: 'pve-03 · Triangulum', rackPlate: 'pve-03 · Triangulum\n12 GB · Docker media', rank: 2 } },
-  { id: 'dune',    parentId: 'triangulum', extent: 'parent', type: 'service', position: { x: 0, y: 0 }, data: { label: 'DUNE',     role: 'Nextcloud · Immich · NPM', logo: 'docker', rank: 0 } },
+  { id: 'edge-host', parentId: 'triangulum', extent: 'parent', type: 'service', position: { x: 0, y: 0 }, data: { label: 'edge-host', role: 'Nextcloud · Immich · reverse proxy', logo: 'docker', rank: 0 } },
   { id: 'blocky3', parentId: 'triangulum', extent: 'parent', type: 'service', position: { x: 0, y: 0 }, data: { label: 'blocky-3', role: 'resolver · LXC',           logo: 'pihole', rank: 1 } },
 
   // Dorado
@@ -81,20 +81,20 @@ export const topologyNodes: Node<LandsraadNodeData>[] = [
   // Perseus (dormant)
   { id: 'perseus', type: 'hypervisor', position: { x: 0, y: 0 },
     data: { label: 'pve-gpu · Perseus', rackPlate: 'pve-gpu · Perseus\n251 GB · RTX 5060 Ti', status: 'dormant', rank: 3 } },
-  { id: 'omnius', parentId: 'perseus', extent: 'parent', type: 'service', position: { x: 0, y: 0 }, data: { label: 'Omnius VM', role: 'Ollama · WebUI · ComfyUI', logo: 'ollama', status: 'dormant', rank: 0 } },
+  { id: 'control-host', parentId: 'perseus', extent: 'parent', type: 'service', position: { x: 0, y: 0 }, data: { label: 'control-host VM', role: 'Ollama · WebUI · ComfyUI', logo: 'ollama', status: 'dormant', rank: 0 } },
 ];
 
 // R10 fixes, aligned with the article prose:
-//  - DIGI publishes through NPM on DUNE (was drawn into foldspace).
-//  - junction is down since 2-Dec → degraded, not healthy.
+//  - the secondary ISP publishes through a reverse proxy on edge-host.
+//  - junction is currently offline → degraded, not healthy.
 //  - ISP #1 is the uplink of the tunnel, not a separate public entry.
 export const topologyEdges: Edge[] = [
   { id: 't-vis-cf',    source: 'visitors',   target: 'cloudflare', ...edgeOf('traffic') } as Edge,
   { id: 'b-vis-isp2',  source: 'visitors',   target: 'isp2',       ...edgeOf('bypass') } as Edge,
   { id: 'b-vis-jct',   source: 'visitors',   target: 'junction',   ...edgeOf('bypass') } as Edge,
   { id: 't-cf-apps',   source: 'cloudflare', target: 'k3s-w-apps', label: 'cloudflared', ...edgeOf('traffic') } as Edge,
-  { id: 't-cf-dune',   source: 'cloudflare', target: 'dune',       ...edgeOf('traffic') } as Edge,
-  { id: 'b-isp2-dune', source: 'isp2',       target: 'dune',       label: 'NPM',     ...edgeOf('bypass') } as Edge,
+  { id: 't-cf-edge',   source: 'cloudflare', target: 'edge-host',  ...edgeOf('traffic') } as Edge,
+  { id: 'b-isp2-edge', source: 'isp2',       target: 'edge-host',  label: 'proxy',   ...edgeOf('bypass') } as Edge,
   { id: 'b-jct-apps',  source: 'junction',   target: 'k3s-w-apps', label: 'Netbird', ...edgeOf('bypass') } as Edge,
   { id: 's-apps-nas',  source: 'k3s-w-apps', target: 'nas',        ...edgeOf('structural') } as Edge,
   { id: 's-med-nas',   source: 'k3s-w-med',  target: 'nas',        ...edgeOf('structural') } as Edge,
@@ -106,21 +106,21 @@ export const topologyEdges: Edge[] = [
 // is not a router in the request path, so it hangs off the edge it watches.
 export const laLigaNodes: Node<LandsraadNodeData>[] = [
   { id: 'visitor',   type: 'service', position: { x: 0, y: 0 }, data: { label: 'Visitor (Spain)', logo: 'googlechrome', variant: 'edge', rank: 0 } },
-  { id: 'switch',    type: 'service', position: { x: 0, y: 0 }, data: { label: 'TLS probe · cert check', role: 'fires LaLigaBloqueando', logo: 'prometheus', rank: 0 } },
+  { id: 'switch',    type: 'service', position: { x: 0, y: 0 }, data: { label: 'TLS probe · cert check', role: 'fires IspReachabilityDegraded', logo: 'prometheus', rank: 0 } },
   { id: 'cf-path',   type: 'service', position: { x: 0, y: 0 }, data: { label: 'Cloudflare Tunnel',  role: 'cloudflared in K3s', logo: 'cloudflare', rank: 1 } },
-  { id: 'jct-path',  type: 'service', position: { x: 0, y: 0 }, data: { label: 'junction · Pi 4',    role: 'Traefik + Netbird · down', logo: 'raspberrypi', status: 'degraded', rank: 1 } },
-  { id: 'digi-path', type: 'service', position: { x: 0, y: 0 }, data: { label: 'DIGI · NPM on DUNE', role: 'woke.nistall.es', logo: 'nginxproxymanager', rank: 1 } },
+  { id: 'jct-path',  type: 'service', position: { x: 0, y: 0 }, data: { label: 'junction · Pi 4',    role: 'Traefik + Netbird · offline', logo: 'raspberrypi', status: 'degraded', rank: 1 } },
+  { id: 'secondary-isp-path', type: 'service', position: { x: 0, y: 0 }, data: { label: 'Secondary ISP · reverse proxy on edge-host', role: 'plan-B entrypoint', logo: 'nginxproxymanager', rank: 1 } },
   { id: 'service',   type: 'service', position: { x: 0, y: 0 }, data: { label: 'Service', role: 'Nextcloud / Odisea / mailcow', logo: 'docker', rank: 2 } },
 ];
 
 export const laLigaEdges: Edge[] = [
   { id: 'll-v-cf',   source: 'visitor',   target: 'cf-path',   label: 'path 0 · default', ...edgeOf('traffic') } as Edge,
   { id: 'll-v-jct',  source: 'visitor',   target: 'jct-path',  label: 'path 1 · bypass',  ...edgeOf('bypass')  } as Edge,
-  { id: 'll-v-dg',   source: 'visitor',   target: 'digi-path', label: 'path 2 · bypass',  ...edgeOf('bypass')  } as Edge,
+  { id: 'll-v-sip',  source: 'visitor',   target: 'secondary-isp-path', label: 'path 2 · bypass',  ...edgeOf('bypass')  } as Edge,
   { id: 'll-s-cf',   source: 'switch',    target: 'cf-path',   label: 'probes cert', ...edgeOf('structural') } as Edge,
   { id: 'll-cf-sv',  source: 'cf-path',   target: 'service', ...edgeOf('traffic') } as Edge,
   { id: 'll-jct-sv', source: 'jct-path',  target: 'service', ...edgeOf('bypass')  } as Edge,
-  { id: 'll-dg-sv',  source: 'digi-path', target: 'service', ...edgeOf('bypass')  } as Edge,
+  { id: 'll-sip-sv', source: 'secondary-isp-path', target: 'service', ...edgeOf('bypass')  } as Edge,
 ];
 
 // ---------- §5.4 GitOps ----------
@@ -148,15 +148,15 @@ export const gitopsEdges: Edge[] = [
 // ---------- §5.2 Omnius (entirely dormant) ----------
 export const omniusNodes: Node<LandsraadNodeData>[] = [
   { id: 'user',  type: 'service', position: { x: 20,  y: 130 }, data: { label: 'User (LAN / Tailscale)', logo: 'tailscale', variant: 'edge' } },
-  { id: 'apps',  type: 'service', position: { x: 20,  y: 240 }, data: { label: 'Own apps',               role: 'API :11434', logo: 'docker', variant: 'edge' } },
+  { id: 'apps',  type: 'service', position: { x: 20,  y: 240 }, data: { label: 'Own apps',               role: 'local API', logo: 'docker', variant: 'edge' } },
 
   { id: 'perseus-sub', type: 'hypervisor', position: { x: 260, y: 40 },
     style: { width: 440, height: 340 },
     data: { label: 'Perseus · dormant', rackPlate: 'pve-gpu · Perseus\n251 GB · RTX 5060 Ti', status: 'dormant' } },
 
-  { id: 'ollama', parentId: 'perseus-sub', extent: 'parent', type: 'service', position: { x: 20,  y: 70  }, data: { label: 'Ollama',     role: ':11434 · mistral-small 3.1', logo: 'ollama', status: 'dormant' } },
-  { id: 'webui',  parentId: 'perseus-sub', extent: 'parent', type: 'service', position: { x: 240, y: 70  }, data: { label: 'Open WebUI', role: ':8080',                      logo: 'ollama', status: 'dormant' } },
-  { id: 'comfy',  parentId: 'perseus-sub', extent: 'parent', type: 'service', position: { x: 240, y: 170 }, data: { label: 'ComfyUI',    role: ':8188',                      logo: 'nvidia', status: 'dormant' } },
+  { id: 'ollama', parentId: 'perseus-sub', extent: 'parent', type: 'service', position: { x: 20,  y: 70  }, data: { label: 'Ollama',     role: 'mistral-small 3.1',         logo: 'ollama', status: 'dormant' } },
+  { id: 'webui',  parentId: 'perseus-sub', extent: 'parent', type: 'service', position: { x: 240, y: 70  }, data: { label: 'Open WebUI', role: 'chat UI',                   logo: 'ollama', status: 'dormant' } },
+  { id: 'comfy',  parentId: 'perseus-sub', extent: 'parent', type: 'service', position: { x: 240, y: 170 }, data: { label: 'ComfyUI',    role: 'image generation',          logo: 'nvidia', status: 'dormant' } },
   { id: 'gpu',    parentId: 'perseus-sub', extent: 'parent', type: 'service', position: { x: 20,  y: 220 }, data: { label: 'RTX 5060 Ti 16 GB', role: 'VFIO passthrough',    logo: 'nvidia', status: 'dormant' } },
 ];
 
