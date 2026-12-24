@@ -188,9 +188,9 @@
 }
 
 /* ---- Edges (R10) ----
-   Three kinds, three treatments — and only real traffic moves:
+   Three kinds, three treatments:
    traffic    solid sea-green, slow flowing dash
-   bypass     dashed amber, static
+   bypass     dashed amber, slow opacity pulse
    structural dotted, thin, muted, static                                 */
 .react-flow__edge-path {
   stroke: var(--color-muted-foreground);
@@ -211,7 +211,7 @@
   stroke: var(--color-accent);
   stroke-width: 1.6;
   stroke-dasharray: 6 4;
-  animation: none;
+  animation: rf-bypass-pulse 3s ease-in-out infinite;
 }
 .react-flow__edge.rf-bypass .rf-arrow { fill: var(--color-accent); }
 
@@ -250,6 +250,11 @@
 
 @keyframes rf-dash-flow {
   to { stroke-dashoffset: -28; }
+}
+
+@keyframes rf-bypass-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
 }
 
 @media (prefers-reduced-motion: reduce) {
