@@ -56,7 +56,7 @@ DevOps engineer with almost three years in the role and over six years in infras
 
 #role("DevOps Engineer / Sysadmin", "Allenta Consulting", "A Coruña, Spain", "Jan 2026 – present")
 
-- Designed and ran the remote migration of more than 700 terminals to Ubuntu 24.04 LTS, with hardware checks, batched rollout and retries after 5G drops. Implemented with Ansible and WireGuard, with AI assistance.
+- Designed and ran the remote migration of more than 600 terminals to Ubuntu 24.04 LTS, with hardware checks, batched rollout and retries after mobile network drops. Implemented with Ansible and WireGuard, with AI assistance.
 - Defined an Ubuntu image that installs offline and adapts to the hardware. The client builds new versions through a GitLab CI pipeline.
 - Designed and deployed a Python service that sends VPN credential expiry alerts to Microsoft Teams. Zabbix detects failed or late runs.
 - Maintain monitoring with Zabbix and VictoriaMetrics, review CVEs and take part in security updates.

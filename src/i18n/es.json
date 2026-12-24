@@ -8,7 +8,7 @@
   "hero.greeting": "Pablo Nistal",
   "hero.role": "DevOps & SRE Engineer",
   "hero.offer": "Ingeniero DevOps especializado en Kubernetes, GitOps y automatización.",
-  "hero.intro": "He llevado Argo CD a seis clústeres y he migrado en remoto más de 700 equipos Linux. Aquí cuento cómo, y qué salió mal.",
+  "hero.intro": "He llevado Argo CD a seis clústeres y he migrado en remoto más de 600 equipos Linux. Aquí cuento cómo, y qué salió mal.",
   "hero.status.prose": "DevOps y administrador de sistemas en una consultora tecnológica. En A Coruña, en remoto.",
   "hero.cta.cv": "Descargar CV",
   "hero.cta.projects": "Ver casos de estudio",
