@@ -1,124 +1,144 @@
 ---
-title: "How I migrated more than 600 Linux machines without visiting them"
-description: "Remote reinstall of more than 600 machines, from Ubuntu 20.04 to 24.04, with no way back. Design, testing and what went wrong."
-oneLiner: "Each machine reinstalls itself and comes back with its identity."
-impact: "More than 600 machines migrated remotely. Three were left needing a visit."
+title: "Fleet-wide IoT platform upgrade — 600+ endpoints, remotely"
+description: "Remote migration of more than 600 geographically distributed Linux terminals to Ubuntu 24.04 LTS."
+oneLiner: "Autoinstall ISO + Ansible + WireGuard: a single reboot replaces an on-site visit."
+impact: "More than 600 terminals migrated remotely · Ansible + WireGuard, AI-assisted implementation."
 pubDate: 2026-11-01
 order: 10
 stack:
-  - "Ubuntu autoinstall"
-  - "Ansible"
-  - "Bash"
+  - "Ubuntu 24.04 live-server"
   - "GRUB"
-  - "WireGuard"
+  - "systemd"
+  - "cloud-init / autoinstall"
+  - "Bash"
+  - "Ansible"
   - "Zabbix"
-  - "Btrfs"
-  - "QEMU"
-tags: ["fleet-ops", "ansible", "zero-touch"]
+  - "WireGuard"
+tags: ["fleet-ops", "ansible", "iso-provisioning", "zero-touch"]
 metrics:
-  - { label: "Machines migrated",   value: "600+" }
-  - { label: "Left needing a visit", value: "3" }
-  - { label: "Time per machine",    value: "8–14 min" }
+  - { label: "Terminals migrated", value: "600+" }
+  - { label: "OS jump",            value: "20.04 → 24.04" }
+  - { label: "Implementation",     value: "Ansible + WireGuard" }
 type: client
 category: Fleet operations
 ---
 
+import FleetIoTPipeline from '../../../components/diagrams/FleetIoTPipeline.tsx';
+import FleetSystemArchitectureFlow from '../../../components/diagrams/FleetSystemArchitectureFlow.tsx';
+import ManagementPathToggle from '../../../components/diagrams/ManagementPathToggle.tsx';
 import ReinstallLifecycleFlow from '../../../components/diagrams/ReinstallLifecycleFlow.tsx';
 import PartitionLifecycleStepper from '../../../components/diagrams/PartitionLifecycleStepper.tsx';
-import FleetTestingFlow from '../../../components/diagrams/FleetTestingFlow.tsx';
+import InstallDisplayComparison from '../../../components/diagrams/InstallDisplayComparison.tsx';
 
-More than 600 Linux machines, spread across many locations, connected over mobile networks, with nobody technical nearby. I reinstalled them remotely, from Ubuntu 20.04 to 24.04. Only three were left needing a visit.
+## Summary
 
-**My role:** the idea, the design, the testing and the rollout. I wrote the code with AI assistance.
-
-## The problem
-
-The machines ran Ubuntu 20.04, which was already out of standard support. All of them had to move to 24.04.
-
-Reaching them was the hard part. Each had its own mobile connection, and the expectation was that more than half would need a visit.
-
-## The idea
-
-I tried the usual route first: upgrade from 20.04 to 22.04, then to 24.04. It took fifteen stages and about three hours per machine, and any package could leave it half-finished.
-
-I had already built an image that installed new machines unattended. It read their data from a partition on a USB stick. So I thought: what if that partition were on the machine's own disk?
-
-That way, each machine could reinstall itself:
-
-1. Ansible checks whether the machine is suitable. If not, it is left alone.
-2. The image is copied in advance. If the network drops, the copy continues from where it stopped.
-3. The machine's identity is saved: name, network, keys, VPN and monitoring.
-4. A partition is freed to hold the image and that data.
-5. The machine boots from it once, installs without internet and gets its identity back.
-6. It shows up in monitoring again.
+Remote migration of more than 600 Linux endpoints to Ubuntu 24.04
+LTS, with hardware pre-checks, batch rollout and retries over 5G
+drops. Implementation with Ansible and WireGuard, AI-assisted.
 
 <figure class="diagram-wrap">
-  <div class="diagram-title">How a machine reinstalls itself</div>
-  <div class="diagram-shell diagram-shell--html">
-    <ReinstallLifecycleFlow lang="en" client:visible />
-  </div>
-  <figcaption>
-    Everything that can fail safely sits above the line.
-  </figcaption>
-</figure>
-
-With the image already copied, the machines I timed took between 8 and 14 minutes.
-
-<figure class="diagram-wrap">
-  <div class="diagram-title">The disk before, during and after</div>
-  <div class="diagram-shell diagram-shell--html">
-    <PartitionLifecycleStepper lang="en" client:visible />
-  </div>
-  <figcaption>
-    The installer replaces the system and leaves the machine's data partition alone. Sizes are illustrative.
-  </figcaption>
-</figure>
-
-## No way back
-
-The method had one limit, and everyone knew it before we started: once the disk was formatted, there was no way back remotely. So most of the work happened before launch.
-
-I looked for reasons it might fail. What if there is not enough memory? What if the network card changes name, or there are two? What if there is no internet? What if the disk has bad sectors? Every question became a check or a design change.
-
-I also grouped the machines by disk type, boot mode, memory and network. I tested on virtual machines, then in the lab, and finally on a few real machines that were very different from each other. Only then did I start in batches.
-
-<figure class="diagram-wrap">
-  <div class="diagram-title">From a test to the whole fleet</div>
+  <div class="diagram-title">System architecture — dual-connectivity management topology</div>
   <div class="diagram-shell">
-    <FleetTestingFlow lang="en" client:visible />
+    <FleetSystemArchitectureFlow client:visible />
   </div>
   <figcaption>
-    if something fails, fix it and test again
+    Fleet-wide OS replacement across dual connectivity paths. GitLab CI
+    produces a signed Ubuntu 24.04 ISO; an orchestration VM runs Ansible
+    over two parallel management paths (WireGuard for new enrolments,
+    carrier NAT for the legacy population); both lines of endpoints
+    converge on the same post-migration operational state.
   </figcaption>
 </figure>
 
-## What went wrong
+<figure class="diagram-wrap">
+  <div class="diagram-title">Management path per device — WireGuard or carrier NAT</div>
+  <div class="diagram-shell diagram-shell--html">
+    <ManagementPathToggle client:visible />
+  </div>
+  <figcaption>
+    Pick an enrolment state above to trace the management path the
+    orchestrator uses. Both routes converge on the same post-migration
+    stack; the selection is declared in the Ansible inventory, not
+    probed from the host.
+  </figcaption>
+</figure>
 
-### The first real machine disappeared for an hour and a half
+<figure class="diagram-wrap">
+  <div class="diagram-title">Endpoint reinstall lifecycle</div>
+  <div class="diagram-shell diagram-shell--html">
+    <ReinstallLifecycleFlow client:visible />
+  </div>
+  <figcaption>
+    Zero-touch reinstall path with an explicit safety gate before any
+    destructive step.
+  </figcaption>
+</figure>
 
-I prepared two fixes that same day and withdrew both, because they were based on the wrong cause. The system had installed correctly. I could never prove why it was not visible: I did not have the logs. From then on, every machine reported its progress to a server.
+<figure class="diagram-wrap">
+  <div class="diagram-title">Disk partition lifecycle</div>
+  <div class="diagram-shell diagram-shell--html">
+    <PartitionLifecycleStepper client:visible />
+  </div>
+  <figcaption>
+    How the on-disk layout evolves across the migration.
+  </figcaption>
+</figure>
 
-### A fix for a few machines broke a normal one
+<figure class="diagram-wrap">
+  <div class="diagram-title">On-screen behaviour during migration</div>
+  <div class="diagram-shell diagram-shell--html">
+    <InstallDisplayComparison client:visible />
+  </div>
+  <figcaption>
+    On-screen behaviour during migration: suppressing installer output
+    on public-facing displays.
+  </figcaption>
+</figure>
 
-To support an uncommon boot mode, I added a package that was not included in the image. The installer tried to download it and hung. I stopped, compared it with the last good version and went back to a fully offline install.
+<figure class="diagram-wrap">
+  <div class="diagram-title">ISO build → unattended rollout → first-boot registration</div>
+  <div class="diagram-shell">
+    <FleetIoTPipeline client:visible />
+  </div>
+  <figcaption>
+    Three-stage pipeline: CI build (Ubuntu ISO → xorriso → cloud-init
+    seed → QEMU/OVMF boot test — the amber scanline gate is the CI
+    verifier that stopped a real xorriso incident from ever shipping),
+    distribute via deployment bucket, endpoint reboots into autoinstall
+    and registers itself with Zabbix, Headscale and the device-management
+    backend.
+  </figcaption>
+</figure>
 
-### Dozens of machines disappeared at once
+## Problem
 
-They had been migrated and were online, and suddenly none of them responded. It was not the migration: the power at that site was cut at night. The next morning they all came back.
+More than 600 endpoints already in production, geographically
+distributed, with 5G connectivity and no reasonable on-site access.
+They had to jump from Ubuntu 20.04 to 24.04 without sending anyone to
+each location.
 
-## The result
+## What I did
 
-- More than 600 machines on Ubuntu 24.04.
-- Three left needing a visit: one with a failed disk and two with no connection.
-- The expectation had been to visit more than half.
+- Self-installing Ubuntu 24.04 ISO that upgrades while preserving the
+  device's identity and adapts to the hardware it finds.
+- Orchestration from Ansible over WireGuard, in batches, with retries
+  for 5G drops.
+- Zabbix watches before, during and after: noise is silenced during
+  the migration window and smoke checks run once the batch is done.
 
-## How I used AI
+## Decisions and alternatives
 
-I used Claude to analyse logs and write code. The idea, the design and the decisions were mine.
+ISO + reboot instead of an in-place upgrade: more predictable, resets
+inconsistent state, and the pipeline base already existed. 5G-specific
+retries instead of a "we will fix it later" footnote.
 
-I also had to rein it in. It suggested hard-coding the network card's name; I changed that so the process detects which one has traffic. And when it produced several failed versions in a row, I stopped and went back to comparing with the last one that worked.
+## Result
 
-## What I would do differently
+More than 600 endpoints migrated remotely. The ISO + Ansible layer
+becomes the standard remote upgrade path for that client's fleet.
 
-- Set up progress logs before the first real machine, not after.
-- Test every version on every type of machine, even when the change affects only one.
+## What I learned
+
+The decisive design choice was making the process **idempotent against
+partial failures** — if a box reboots mid-process, the next boot
+resumes correctly. Everything else was plumbing.
