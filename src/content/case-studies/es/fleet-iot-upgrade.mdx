@@ -1,12 +1,50 @@
 ---
-title: "Actualización de flota IoT — 700+ endpoints Linux en remoto"
-description: "Cero intervenciones en campo en más de 700 terminales distribuidos geográficamente."
-pubDate: 2026-12-04
-draft: true
-order: 999
-tags: []
-stack: []
+title: "Actualización de una flota IoT — más de 700 endpoints Linux en remoto"
+description: "Migración remota de más de 700 terminales Linux distribuidos a Ubuntu 24.04 LTS."
+oneLiner: "ISO autoinstalable + Ansible + WireGuard: un reinicio sustituye a una visita presencial."
+impact: "Más de 700 terminales migrados en remoto · implementado con Ansible y WireGuard, asistido por IA."
+pubDate: 2026-11-01
+order: 10
+stack:
+  - "Ubuntu 24.04 live-server"
+  - "GRUB"
+  - "systemd"
+  - "cloud-init / autoinstall"
+  - "Bash"
+  - "Ansible"
+  - "Zabbix"
+  - "WireGuard"
+tags: ["flota", "ansible", "iso", "zero-touch"]
+metrics:
+  - { label: "Terminales migrados", value: "700+" }
+  - { label: "Salto de SO",         value: "20.04 → 24.04" }
+  - { label: "Implementación",      value: "Ansible + WireGuard" }
+type: client
+category: Operaciones de flota
 ---
 
-> Traducción pendiente de revisión por el autor. La versión en inglés
-> es la autorizada: véase `/case-studies/fleet-iot-upgrade`.
+## Resumen
+
+Migración remota de más de 700 terminales Linux a Ubuntu 24.04 LTS, con comprobaciones de hardware, despliegue por lotes y reintentos tras cortes de 5G. Implementación con Ansible y WireGuard, con asistencia de IA.
+
+## Problema
+
+Más de 700 terminales ya en producción, repartidos geográficamente, con conectividad por 5G y sin acceso físico razonable. Había que saltar de Ubuntu 20.04 a 24.04 sin desplazar a nadie.
+
+## Lo que hice
+
+- ISO autoinstalable de Ubuntu 24.04 que actualiza manteniendo la identidad del equipo y se adapta al hardware encontrado.
+- Orquestación en Ansible a través de WireGuard, en lotes, con reintentos para los cortes de 5G.
+- Zabbix vigila antes, durante y después: silenciado de ruido en la ventana de migración y comprobaciones de humo al terminar.
+
+## Decisiones y alternativas
+
+ISO + reboot en lugar de upgrade in-place: más predecible, resetea estado inconsistente, y ya existía la base del pipeline para construirla. Reintentos específicos para 5G, no un "lo haremos luego".
+
+## Resultado
+
+Más de 700 terminales migrados en remoto. La capa ISO + Ansible queda como el camino estándar de actualización remota para esa flota.
+
+## Qué aprendí
+
+Lo decisivo fue hacer el proceso **idempotente ante fallos parciales**: si un equipo se reinicia a medias, al siguiente arranque retoma donde estaba.
