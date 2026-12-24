@@ -1,38 +1,51 @@
 ---
-title: "Observability platform — 2M+ samples per minute"
-description: "Sole infrastructure engineer for a production AI/RAG platform — 3 on-prem Rancher + 3 AKS clusters sustaining 99.9 % availability."
-oneLiner: "Built a centralized monitoring platform across 6 Kubernetes clusters."
-impact: "2M+ samples ingested/min · MTTD cut to under 2 minutes · 99.9% availability sustained."
+title: "Argo CD and monitoring across six Kubernetes clusters"
+description: "Rolled out Argo CD across the six Kubernetes clusters of an AI (RAG) platform — three K3s managed with Rancher and three AKS."
+oneLiner: "Argo CD across six Kubernetes clusters, with monitoring and alerting on VictoriaMetrics."
+impact: "GitOps across all six clusters · shared monitoring and alerting · TLS trust fix without touching devices."
 pubDate: 2026-10-20
-order: 10
+order: 30
 stack:
   - "Kubernetes (Rancher, K3s, AKS)"
+  - "Argo CD"
   - "VictoriaMetrics"
   - "Prometheus"
   - "Grafana"
   - "vmalert"
   - "Apprise"
-  - "ArgoCD"
   - "Helm"
   - "Kustomize"
-  - "Terraform"
   - "Azure DevOps"
-tags: ["observability", "kubernetes", "sre", "slo"]
+tags: ["observability", "kubernetes", "argocd", "gitops"]
 metrics:
-  - { label: "Samples ingested / min",  value: "2M+" }
-  - { label: "MTTD, critical",    value: "<2 min" }
-  - { label: "Availability",      value: "99.9%" }
-  - { label: "Clusters run solo", value: "3+3" }
+  - { label: "Clusters",      value: "6 (3 K3s + 3 AKS)" }
+  - { label: "Managed with",  value: "Argo CD" }
+  - { label: "Monitoring",    value: "VictoriaMetrics + Grafana" }
+type: client
+category: GitOps / Observability
 ---
 
 import ObservabilityFlow from '../../../components/diagrams/ObservabilityFlow.tsx';
 
-## Context
+## Summary
 
-**Sole infrastructure engineer** for a production AI/RAG platform —
-responsible for **3 on-premises Rancher clusters plus 3 AKS clusters**,
-sustaining 99.9 % availability with ArgoCD, Grafana, VictoriaMetrics
-and ELK as the common stack.
+Rolled out Argo CD across the six Kubernetes clusters of an AI (RAG) platform — three K3s managed with Rancher and three AKS. Shared monitoring and alerting on VictoriaMetrics, Prometheus, Grafana and vmalert. Diagnosed a TLS trust failure that kept IoT probes from connecting, and fixed it with an intermediate certificate without touching devices one by one.
+
+## Problem
+
+An AI (RAG) platform spread across three on-premises Rancher-managed K3s clusters and three AKS clusters, with deployments done through a mix of ad-hoc pipelines. Hard to see what was deployed where, and harder to roll back. Monitoring was fragmented per cluster.
+
+## What I did
+
+- Introduced Argo CD as the single deployment path across the six clusters, with the manifests and Helm values in Git.
+- Automated the CI side with Azure DevOps YAML pipelines, plus Python, Bash and PowerShell scripts to keep the per-cluster differences explicit instead of hidden.
+- Deployed VictoriaMetrics with vmagent as the common metrics store, Grafana for dashboards, vmalert for alert rules and Apprise to route the notifications.
+- Diagnosed a TLS trust failure that kept IoT probes from connecting: one missing intermediate certificate on the ingress side. Fix shipped once, no per-device change.
+- Reviewed the work of a junior DevOps colleague on parts of this platform.
+
+## Decisions and alternatives
+
+Argo CD rather than Flux: closer to how the client already thought about applications. VictoriaMetrics rather than vanilla Prometheus long-term storage: less to operate at this ingestion rate. Apprise rather than a direct webhook: the notification targets changed often and I did not want to redeploy for that.
 
 <figure class="diagram-wrap">
   <div class="diagram-title">Metrics ingestion → alert pipeline (production RAG platform)</div>
@@ -40,46 +53,14 @@ and ELK as the common stack.
     <ObservabilityFlow variant="production-rag" client:visible />
   </div>
   <figcaption>
-    vmagent scrapes Kubernetes workloads into VictoriaMetrics — the
-    sea-green gauge marks the 2M+ samples per minute sustained at
-    steady state. Grafana serves dashboards; vmalert evaluates rules;
-    Alertmanager fans out to Microsoft Teams via Apprise.
+    vmagent scrapes the Kubernetes workloads into VictoriaMetrics. Grafana serves dashboards, vmalert evaluates rules, and Alertmanager routes to a Microsoft Teams channel through Apprise.
   </figcaption>
 </figure>
 
-## Problem
+## Result
 
-An AI software-development platform that was growing in complexity
-faster than its visibility. Mean time to detection was measured in
-tens of minutes; incidents were first reported by users, not by
-monitoring.
-
-## What I built
-
-- Full observability stack on VictoriaMetrics + Prometheus + Grafana,
-  with `vmalert` for alert rules and Apprise for notification routing.
-- Instrumentation across Kubernetes workloads (Rancher-managed
-  clusters, K3s, AKS) — node, workload, app-level metrics and SLI
-  signals.
-- Dashboards and alert rules co-designed with product owners to
-  reflect actual service-level objectives, not vanity graphs.
-- Capacity-aware retention policy — keeping raw high-cardinality data
-  only where it earned its keep.
-
-## Impact
-
-- **Over 2 million samples ingested per minute** at steady state
-  (VictoriaMetrics ingestion rate across the 6 production clusters).
-- **Mean time to detection cut to under 2 minutes** on critical
-  signals.
-- **Proactive alerting** replaced reactive user-reported incidents as
-  the primary detection path.
-- **99.9% availability** on the monitored production surface; SLO
-  defined as synthetic probe + ingress success rate over a rolling
-  30-day window, excluding planned maintenance.
+GitOps across all six clusters. Shared monitoring and alerting instead of a stack per cluster. The TLS fix unblocked IoT probes without needing on-site work.
 
 ## What I learned
 
-Observability isn't a stack problem, it's a conversation problem.
-Half the gain came from sitting with product and agreeing *what
-matters*. The stack just enforced the agreement.
+Observability is not a stack problem, it is a conversation problem. Half of the gain came from sitting down with product and agreeing *what matters*. The stack just enforced the agreement.

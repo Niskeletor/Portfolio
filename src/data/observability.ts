@@ -1,8 +1,6 @@
 // Observability pipeline data for two deployments.
 // Shared shape: a left fan-in of sources, a central vmagent/VictoriaMetrics
-// spine, and right-hand sinks. The production-rag variant adds a gauge
-// node adjacent to VictoriaMetrics to make the 2M+ samples/min headline
-// visible.
+// spine, and right-hand sinks.
 
 import type { Node, Edge } from '@xyflow/react';
 import type { LandsraadNodeData } from './landsraad';
@@ -36,17 +34,17 @@ export const landsraadObservabilityEdges: Edge[] = [
   { id: 'o-am-n2',  source: 'am',       target: 'ntfy2',   label: 'digest', ...traffic } as Edge,
 ];
 
-// ---- Production RAG platform: Kubernetes workloads · 2M+ samples/min · Teams ----
-// The gauge node carries the "2M+ samples/min" headline next to VictoriaMetrics.
+// ---- Production RAG platform: Kubernetes workloads · Teams channel ----
+// Argo CD across six Kubernetes clusters (three Rancher-managed K3s + three AKS),
+// shared VictoriaMetrics with Grafana + vmalert pushing to a Teams channel.
 export const prodRagObservabilityNodes: Node<LandsraadNodeData>[] = [
-  { id: 'apps',    type: 'service', position: { x: 20,  y: 140 }, data: { label: 'Application workloads', role: 'Rancher · AKS',          logo: 'kubernetes' } },
+  { id: 'apps',    type: 'service', position: { x: 20,  y: 140 }, data: { label: '6 clusters (K3s + AKS)', role: 'Rancher · AKS',          logo: 'kubernetes' } },
   { id: 'vmagent', type: 'service', position: { x: 280, y: 140 }, data: { label: 'vmagent',               role: 'scrape · remote write',  logo: 'victoriametrics' } },
   { id: 'vm',      type: 'service', position: { x: 520, y: 140 }, data: { label: 'VictoriaMetrics',       role: 'PromQL · storage',       logo: 'victoriametrics' } },
-  { id: 'gauge',   type: 'gauge',   position: { x: 520, y: 220 }, data: { label: '2M+ samples / min',      role: 'steady-state ingest' } },
   { id: 'grafana', type: 'service', position: { x: 780, y: 40  }, data: { label: 'Grafana',               role: 'dashboards',             logo: 'grafana' } },
   { id: 'vmalert', type: 'service', position: { x: 780, y: 160 }, data: { label: 'vmalert',               role: 'alert rules',            logo: 'victoriametrics' } },
   { id: 'am',      type: 'service', position: { x: 780, y: 260 }, data: { label: 'Alertmanager',          role: 'via Apprise',            logo: 'prometheus' } },
-  { id: 'teams',   type: 'service', position: { x: 1030, y: 260 }, data: { label: 'Microsoft Teams',       role: 'oncall channels' } },
+  { id: 'teams',   type: 'service', position: { x: 1030, y: 260 }, data: { label: 'Microsoft Teams',       role: 'alerts channel' } },
 ];
 
 export const prodRagObservabilityEdges: Edge[] = [

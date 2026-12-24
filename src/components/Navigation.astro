@@ -14,19 +14,22 @@ const homePathNormalised = homeHref.replace(/\/$/, '') || '/';
 const isHome = currentPath === homePathNormalised;
 const anchor = (id: string) => (isHome ? `#${id}` : `${homeHref}#${id}`);
 
+// Menu order matches landing page order (DESIGN.md §5):
+// Cases · Experience · Lab · About · Contact.
 const navLinks = [
-  { key: 'nav.about', href: anchor('about') },
-  { key: 'nav.projects', href: anchor('projects') },
-  { key: 'nav.services', href: anchor('services') },
-  { key: 'nav.stack', href: anchor('stack') },
-  { key: 'nav.experience', href: anchor('experience') },
-  { key: 'nav.contact', href: anchor('contact') },
+  { key: 'nav.projects', href: anchor('projects'), id: 'projects' },
+  { key: 'nav.experience', href: anchor('experience'), id: 'experience' },
+  { key: 'nav.platform', href: anchor('platform'), id: 'platform' },
+  { key: 'nav.about', href: anchor('about'), id: 'about' },
+  { key: 'nav.contact', href: anchor('contact'), id: 'contact' },
 ] as const;
 
 const altPath = altPathProp ?? (lang === 'en' ? '/es/' : '/');
+const menuLabel = lang === 'en' ? 'Menu' : 'Menú';
+const closeLabel = lang === 'en' ? 'Close menu' : 'Cerrar menú';
 ---
-<nav class="relative z-50" style="background-color: var(--color-background); border-bottom: 1px solid var(--color-border);">
-  <div class="mx-auto px-6 h-16 flex items-center justify-between" style="max-width: 1200px;">
+<nav class="site-nav" aria-label={lang === 'en' ? 'Primary' : 'Principal'}>
+  <div class="mx-auto px-6 h-16 flex items-center justify-between site-nav-inner" style="max-width: 1200px;">
     <a href={homeHref} class="font-semibold text-base tracking-tight inline-flex items-center gap-2.5" style="color: var(--color-foreground)">
       <span aria-hidden="true" style="color: var(--color-foreground);"><Isotype size={22} /></span>
       <span>nistall.dev</span>
@@ -34,7 +37,7 @@ const altPath = altPathProp ?? (lang === 'en' ? '/es/' : '/');
     </a>
     <div class="hidden md:flex items-center gap-6" style="color: var(--color-muted-foreground);">
       {navLinks.map(link => (
-        <a href={link.href} class="nav-link text-sm inline-flex items-center min-h-6 py-1">
+        <a href={link.href} data-nav-target={link.id} class="nav-link text-sm inline-flex items-center min-h-6 py-1">
           {t(link.key as any)}
         </a>
       ))}
@@ -71,25 +74,69 @@ const altPath = altPathProp ?? (lang === 'en' ? '/es/' : '/');
         </span>
       )}
     </div>
-    <button class="md:hidden text-muted" aria-label="Menu">
-      <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
-      </svg>
-    </button>
+    <!-- Mobile menu: progressive-enhancement <details>. Works without JS; JS
+         adds aria-expanded sync, Escape-to-close and auto-close on link select. -->
+    <details class="md:hidden site-nav-mobile" id="site-nav-mobile">
+      <summary
+        class="site-nav-toggle"
+        aria-label={menuLabel}
+        aria-controls="site-nav-mobile-panel"
+      >
+        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" class="icon-open" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" class="icon-close" aria-hidden="true">
+          <line x1="6" y1="6" x2="18" y2="18"/><line x1="6" y1="18" x2="18" y2="6"/>
+        </svg>
+        <span class="sr-only">{menuLabel}</span>
+      </summary>
+      <div id="site-nav-mobile-panel" class="site-nav-panel" role="menu" aria-label={menuLabel}>
+        {navLinks.map(link => (
+          <a href={link.href} class="site-nav-panel-link" role="menuitem">
+            {t(link.key as any)}
+          </a>
+        ))}
+        <div class="site-nav-panel-row">
+          <button
+            id="theme-toggle-mobile"
+            type="button"
+            aria-label="Toggle colour theme"
+            class="site-nav-panel-button"
+          >
+            <svg class="theme-icon-dark" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <svg class="theme-icon-light hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+            </svg>
+            <span>{lang === 'en' ? 'Theme' : 'Tema'}</span>
+          </button>
+          {altAvailable && (
+            <a
+              href={altPath}
+              class="site-nav-panel-button"
+              style="font-family: var(--font-mono)"
+            >
+              {t('lang.switch')}
+            </a>
+          )}
+        </div>
+      </div>
+    </details>
   </div>
 </nav>
 
 <script is:inline>
   (function () {
-    var btn = document.getElementById('theme-toggle');
-    if (!btn) return;
     var root = document.documentElement;
     function currentTheme() {
       var attr = root.getAttribute('data-theme');
       if (attr === 'light' || attr === 'dark') return attr;
       return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
     }
-    function syncIcons() {
+    function syncIcons(btn) {
+      if (!btn) return;
       var t = currentTheme();
       var dark = btn.querySelector('.theme-icon-dark');
       var light = btn.querySelector('.theme-icon-light');
@@ -97,12 +144,58 @@ const altPath = altPathProp ?? (lang === 'en' ? '/es/' : '/');
       if (t === 'light') { dark.classList.add('hidden'); light.classList.remove('hidden'); }
       else { light.classList.add('hidden'); dark.classList.remove('hidden'); }
     }
-    syncIcons();
-    btn.addEventListener('click', function () {
+    function toggleTheme() {
       var next = currentTheme() === 'light' ? 'dark' : 'light';
       root.setAttribute('data-theme', next);
       try { localStorage.setItem('theme', next); } catch (e) {}
-      syncIcons();
+      syncIcons(document.getElementById('theme-toggle'));
+      syncIcons(document.getElementById('theme-toggle-mobile'));
+    }
+    ['theme-toggle', 'theme-toggle-mobile'].forEach(function (id) {
+      var btn = document.getElementById(id);
+      if (!btn) return;
+      syncIcons(btn);
+      btn.addEventListener('click', toggleTheme);
     });
+
+    // Mobile menu: a11y enhancements on top of native <details>.
+    var mobile = document.getElementById('site-nav-mobile');
+    if (mobile) {
+      var summary = mobile.querySelector('summary');
+      function sync() {
+        if (!summary) return;
+        summary.setAttribute('aria-expanded', mobile.open ? 'true' : 'false');
+      }
+      sync();
+      mobile.addEventListener('toggle', sync);
+      // Close on link select.
+      var links = mobile.querySelectorAll('.site-nav-panel-link');
+      links.forEach(function (a) {
+        a.addEventListener('click', function () { mobile.open = false; });
+      });
+      // Close on Escape.
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && mobile.open) { mobile.open = false; summary && summary.focus(); }
+      });
+    }
+
+    // Active-section indicator on sticky nav (desktop + mobile).
+    var sectionIds = ['projects', 'experience', 'platform', 'about', 'contact'];
+    var sections = sectionIds.map(function (id) { return document.getElementById(id); }).filter(Boolean);
+    if ('IntersectionObserver' in window && sections.length) {
+      var currentId = null;
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            currentId = entry.target.id;
+            document.querySelectorAll('[data-nav-target]').forEach(function (link) {
+              if (link.getAttribute('data-nav-target') === currentId) link.setAttribute('aria-current', 'true');
+              else link.removeAttribute('aria-current');
+            });
+          }
+        });
+      }, { rootMargin: '-45% 0px -45% 0px', threshold: 0 });
+      sections.forEach(function (s) { io.observe(s); });
+    }
   })();
 </script>

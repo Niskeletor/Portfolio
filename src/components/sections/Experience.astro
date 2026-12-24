@@ -22,85 +22,80 @@ type ExpEntry = {
 
 const experiences: ExpEntry[] = [
   {
-    title: isEN ? 'DevOps Engineer / Sysadmin' : 'Ingeniero DevOps / Sysadmin',
-    company: isEN
-      ? 'Consulting firm · observability partner (Zabbix / Grafana premium)'
-      : 'Consultora · partner premium de observabilidad (Zabbix / Grafana)',
+    title: isEN ? 'DevOps engineer and sysadmin' : 'DevOps y administrador de sistemas',
+    company: isEN ? 'Technology consultancy' : 'Consultora tecnológica',
     period: isEN ? 'Jan 2026 — Present' : 'Ene 2026 — Presente',
     bullets: isEN ? [
-      'Container-platform operations, automation and observability for large corporate clients. The firm is a Zabbix training partner and a Grafana / Elastic / Splunk / Cribl / VictoriaMetrics / AWS premium partner.',
-      'Provisioned and upgraded more than 700 Linux IoT endpoints fully remotely for a European device-fleet operator, Ubuntu 20.04 to 24.04 LTS, via a hands-off autoinstall ISO + Ansible — ≈98 % success without on-site intervention.',
-      'Multi-client observability stacks (Zabbix, VictoriaMetrics, Prometheus, Grafana) with dashboards, thresholds and alerting designed for production environments.',
-      'Daily practitioner of AI-agent workflows via Claude Code and MCP servers (Atlassian, Git, Context7, Perplexity, Puppeteer), under per-directory isolation to prevent cross-client data leakage.',
-      'Designed and operate an automated credential-lifecycle monitoring service in production (Azure Bot Service + botbuilder-python + Microsoft Teams): a scheduler that proactively DMs users ahead of VPN credential expiry, end-to-end observed via Zabbix.',
+      'Designed and ran the remote migration of more than 700 terminals to Ubuntu 24.04 LTS, with hardware checks, batched rollout and retries after 5G drops. Implemented with Ansible and WireGuard, with AI assistance.',
+      'Defined an Ubuntu image that installs offline and adapts to the hardware. The client builds new versions through a GitLab CI pipeline.',
+      'Designed and deployed a Python service that sends VPN credential expiry alerts to Microsoft Teams. Zabbix detects failed or late runs.',
+      'Maintain monitoring with Zabbix and VictoriaMetrics, review CVEs and take part in security updates.',
     ] : [
-      'Operación de plataformas de contenedores, automatización y observabilidad para grandes empresas corporativas. La consultora es partner oficial de formación Zabbix y partner premium de Grafana, Elastic, Splunk, Cribl, VictoriaMetrics y AWS.',
-      'Aprovisionamiento y actualización de más de 700 endpoints IoT Linux en remoto para un operador europeo de parque de dispositivos, Ubuntu 20.04 a 24.04 LTS, mediante ISO de autoinstalación sin intervención + Ansible — ≈98 % de éxito sin desplazamiento.',
-      'Stacks de observabilidad multicliente (Zabbix, VictoriaMetrics, Prometheus, Grafana) con dashboards, umbrales y alertado diseñados para producción.',
-      'Uso diario de flujos con agentes de IA mediante Claude Code y servidores MCP (Atlassian, Git, Context7, Perplexity, Puppeteer), con aislamiento por directorio para evitar fugas de datos entre clientes.',
-      'Diseño y operación de un servicio automatizado de monitorización del ciclo de vida de credenciales en producción (Azure Bot Service + botbuilder-python + Microsoft Teams): un planificador que avisa por DM a los usuarios antes de que les expiren las credenciales VPN, observado de punta a punta con Zabbix.',
+      'Diseñé y ejecuté la migración remota de más de 700 terminales a Ubuntu 24.04 LTS: comprobaciones de hardware, despliegue por lotes y reintentos tras cortes de 5G. Implementación con Ansible y WireGuard, asistida por IA.',
+      'Definí una imagen de Ubuntu que se instala sin conexión y se adapta al hardware. El cliente genera versiones nuevas con un pipeline de GitLab CI.',
+      'Diseñé y desplegué un servicio en Python que avisa por Microsoft Teams de la caducidad de credenciales VPN. Zabbix detecta ejecuciones fallidas o atrasadas.',
+      'Mantengo la monitorización con Zabbix y VictoriaMetrics, reviso CVE y participo en las actualizaciones de seguridad.',
     ],
-    chips: ['Ansible', 'Zabbix', 'Grafana', 'Kubernetes', 'MCP'],
+    chips: ['Ansible', 'WireGuard', 'Zabbix', 'VictoriaMetrics', 'Python'],
   },
   {
-    title: 'DevOps / SRE',
-    company: isEN ? 'AI/RAG platform vendor' : 'Fabricante de plataforma AI/RAG',
-    period: 'Nov 2024 — Jan 2026',
-    tiles: [
-      { value: '99.9 %', label: isEN ? 'availability on production Kubernetes' : 'disponibilidad en Kubernetes de producción' },
-      { value: '2M+',    label: isEN ? 'samples per minute ingested' : 'muestras por minuto ingestadas' },
-      { value: '80 %',  label: isEN ? 'deploy-time reduction after CI/CD automation' : 'reducción de tiempo de deploy tras automatización CI/CD' },
-    ],
+    title: 'DevOps Engineer',
+    company: isEN ? 'AI (RAG) platform' : 'Plataforma de IA (RAG)',
+    period: isEN ? 'Nov 2024 — Jan 2026' : 'Nov 2024 — Ene 2026',
     bullets: isEN ? [
-      'Sole infrastructure engineer for a production AI/RAG software-development platform, sustaining 99.9 % availability on 6 production Kubernetes clusters.',
-      'Day-to-day operation of Kubernetes managed with Rancher + K3s + AKS, applying GitOps with Argo CD, Helm, Kustomize and Terraform.',
-      'Designed and implemented observability processing over 2M samples ingested per minute (VictoriaMetrics, Prometheus, Grafana, vmalert), cutting MTTD to under 2 minutes.',
-      'Automated CI/CD pipelines in Azure DevOps (Python, Bash, PowerShell) reducing deployment times by 80 % (15 to 3 min) and raising the success rate to 98 %.',
-      'Managed hybrid on-premise + Azure environments; administered Active Directory, HashiCorp Vault, Docker Registry, MinIO, VMware, Velero and Veeam Backup.',
+      "Rolled out Argo CD across the platform's six Kubernetes clusters: three K3s managed with Rancher and three AKS.",
+      'Automated deployments with Azure DevOps YAML pipelines and Python, Bash and PowerShell scripts.',
+      'Deployed monitoring and alerting with VictoriaMetrics, Prometheus, Grafana and vmalert.',
+      'Diagnosed a TLS trust failure that kept IoT probes from connecting. Fixed it with an intermediate certificate, without touching devices one by one.',
+      'Assigned tasks to a junior DevOps colleague and reviewed the work.',
     ] : [
-      'Único ingeniero de infraestructura de una plataforma de desarrollo de software AI/RAG, sosteniendo 99,9 % de disponibilidad en 6 clústeres Kubernetes de producción.',
-      'Operación diaria de Kubernetes gestionado con Rancher + K3s + AKS, aplicando GitOps con Argo CD, Helm, Kustomize y Terraform.',
-      'Diseño e implementación de observabilidad que procesa más de 2M de muestras ingestadas/min (VictoriaMetrics, Prometheus, Grafana, vmalert), reduciendo el MTTD a menos de 2 minutos.',
-      'Automatización de pipelines CI/CD en Azure DevOps (Python, Bash, PowerShell) reduciendo los tiempos de despliegue un 80 % (15 a 3 min) y elevando la tasa de éxito al 98 %.',
-      'Gestión de entornos híbridos on-premise + Azure; administración de Active Directory, HashiCorp Vault, Docker Registry, MinIO, VMware, Velero y Veeam Backup.',
+      'Implanté Argo CD en los seis clústeres de Kubernetes de la plataforma: tres K3s gestionados con Rancher y tres AKS.',
+      'Automaticé los despliegues con pipelines YAML de Azure DevOps y scripts en Python, Bash y PowerShell.',
+      'Desplegué la monitorización y las alertas con VictoriaMetrics, Prometheus, Grafana y vmalert.',
+      'Diagnostiqué un fallo de confianza TLS que impedía conectar a las sondas IoT. Lo resolví con un certificado intermedio, sin tocar los dispositivos uno a uno.',
+      'Asigné tareas a un compañero DevOps júnior y revisé sus entregas.',
     ],
-    chips: ['Rancher', 'K3s', 'AKS', 'VictoriaMetrics', 'Azure DevOps'],
+    chips: ['Argo CD', 'Rancher', 'K3s', 'AKS', 'VictoriaMetrics', 'Azure DevOps'],
   },
   {
     title: isEN ? 'DevOps Engineer' : 'Ingeniero DevOps',
-    company: isEN ? 'Enterprise .NET services firm' : 'Empresa de servicios IT (.NET)',
+    company: isEN ? 'IT services (.NET)' : 'Servicios IT (.NET)',
     period: 'Apr 2024 — Nov 2024',
-    summary: isEN ? 'CI/CD across 40+ .NET microservices.' : 'CI/CD sobre más de 40 microservicios .NET.',
+    summary: isEN
+      ? 'TeamCity, GitLab CI and Octopus Deploy pipelines for .NET applications, with deployments for several countries.'
+      : 'Pipelines de TeamCity, GitLab CI y Octopus Deploy para aplicaciones .NET, con despliegues para varios países.',
   },
   {
-    title: isEN ? 'Sysadmin / Developer' : 'Sysadmin / Developer',
-    company: isEN
-      ? 'Mid-size manufacturing company (hybrid Windows/Linux fleet)'
-      : 'PYME industrial (parque híbrido Windows/Linux)',
+    title: isEN ? 'Systems administrator' : 'Administrador de sistemas',
+    company: isEN ? 'Industrial company' : 'Empresa industrial',
     period: 'Nov 2021 — Apr 2024',
-    summary: isEN ? 'Hybrid infrastructure for 150 employees across 6 sites.' : 'Infraestructura híbrida para 150 empleados en 6 sedes.',
+    summary: isEN
+      ? 'Hybrid infrastructure for more than 150 employees. Python and n8n automation, and services moved to Docker.'
+      : 'Infraestructura híbrida para más de 150 empleados. Automatizaciones con Python y n8n, y servicios migrados a Docker.',
   },
   {
-    title: 'Sysadmin',
-    company: isEN ? 'Civil-engineering firm' : 'Ingeniería civil',
+    title: isEN ? 'Systems administrator' : 'Administrador de sistemas',
+    company: isEN ? 'Civil engineering' : 'Ingeniería civil',
     period: 'Feb 2020 — Nov 2021',
-    summary: isEN ? '100+ users, VMware, AD/LDAP.' : '100+ usuarios, VMware, AD/LDAP.',
+    summary: isEN
+      ? 'Windows Server, Active Directory and VMware for more than 100 users.'
+      : 'Windows Server, Active Directory y VMware para más de 100 usuarios.',
   },
   {
-    title: isEN ? 'Technical Department' : 'Departamento técnico',
-    company: isEN
-      ? 'OEM hardware vendor (enterprise MFP integration)'
-      : 'Fabricante OEM de hardware (integración MFP corporativa)',
+    title: isEN ? 'Technical department' : 'Departamento técnico',
+    company: isEN ? 'Hardware manufacturer' : 'Fabricante de hardware',
     period: 'May 2017 — Jan 2020',
-    summary: isEN ? 'Field interventions and document infrastructure integrations.' : 'Intervenciones en campo e integraciones de infraestructura documental.',
+    summary: isEN
+      ? 'Repairs, installation and business support.'
+      : 'Reparación, instalación y soporte a empresas.',
   },
   {
-    title: isEN ? 'Technical Support' : 'Soporte técnico',
-    company: isEN
-      ? 'Telecom BPO (large-account tech support, Spanish/English)'
-      : 'BPO de telecomunicaciones (soporte técnico corporativo, ES/EN)',
+    title: isEN ? 'Technical support' : 'Soporte técnico',
+    company: isEN ? 'Telecommunications' : 'Telecomunicaciones',
     period: 'Aug 2012 — May 2017',
-    summary: isEN ? 'Bilingual ES/EN telecom support.' : 'Soporte bilingüe ES/EN para telecomunicaciones.',
+    summary: isEN
+      ? 'Diagnosis and resolution of voice and internet faults.'
+      : 'Diagnóstico y resolución de averías de voz e internet.',
   },
 ];
 const mobileRoles = experiences.slice(0, 2);

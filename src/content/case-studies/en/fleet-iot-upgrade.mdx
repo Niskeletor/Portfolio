@@ -1,10 +1,10 @@
 ---
 title: "Fleet-wide IoT platform upgrade — 700+ endpoints, remotely"
-description: "Zero on-site technician dispatches across more than 700 geographically distributed IoT playback endpoints."
-oneLiner: "Autoinstall ISO + Ansible + Zabbix: a single reboot replaces an on-site visit."
-impact: "≈98% success rate fully unattended · zero on-site dispatches on the successful population."
+description: "Remote migration of more than 700 geographically distributed Linux terminals to Ubuntu 24.04 LTS."
+oneLiner: "Autoinstall ISO + Ansible + WireGuard: a single reboot replaces an on-site visit."
+impact: "More than 700 terminals migrated remotely · Ansible + WireGuard, AI-assisted implementation."
 pubDate: 2026-11-01
-order: 20
+order: 10
 stack:
   - "Ubuntu 24.04 live-server"
   - "GRUB"
@@ -17,9 +17,10 @@ stack:
 tags: ["fleet-ops", "ansible", "iso-provisioning", "zero-touch"]
 metrics:
   - { label: "Terminals migrated", value: "700+" }
-  - { label: "Success rate",       value: "≈98%" }
-  - { label: "On-site visits",     value: "0 / ~98%" }
   - { label: "OS jump",            value: "20.04 → 24.04" }
+  - { label: "Implementation",     value: "Ansible + WireGuard" }
+type: client
+category: Fleet operations
 ---
 
 import FleetIoTPipeline from '../../../components/diagrams/FleetIoTPipeline.tsx';
@@ -32,12 +33,9 @@ import InstallDisplayComparison from '../../../components/diagrams/InstallDispla
 ## Context
 
 Inside a consulting engagement, for a European device-fleet operator.
-
-**Campaign scope:** 700+ endpoints already in production, migrated
-Ubuntu 20.04 → 24.04 remotely (OS LTS jump). This is separate from
-the earlier self-installing ISO campaign (~700 greenfield endpoints
-provisioned from zero); the two campaigns ran in different windows
-against overlapping-but-distinct populations.
+More than 700 endpoints already in production, migrated from Ubuntu
+20.04 to 24.04 remotely. Implementation with Ansible and WireGuard,
+with AI assistance.
 
 <figure class="diagram-wrap">
   <div class="diagram-title">System architecture — dual-connectivity management topology</div>
@@ -137,16 +135,10 @@ intervention budget and strict uptime windows during operating hours.
   active-check noise suppression via maintenance windows, post-upgrade
   smoke checks.
 
-## Impact
+## Result
 
-- **≈98% success rate** fully unattended across the fleet (sample:
-  700+ endpoints migrated Ubuntu 20.04 → 24.04 over the campaign;
-  the remaining ~2% needed on-site intervention — typically failed
-  autoinstall checksum, NVMe wear on pre-production units, or network
-  timeouts during image fetch).
-- **Zero on-site technician dispatches** for the successful population.
-- Reusable ISO + Ansible layer is now the standard upgrade path for
-  that client's fleet.
+- More than 700 endpoints migrated from Ubuntu 20.04 to 24.04 LTS over the campaign, with the rollout done in batches so that 5G drops could be retried without losing progress.
+- The ISO + Ansible layer becomes the standard remote upgrade path for that client's fleet.
 
 ## What I learned
 

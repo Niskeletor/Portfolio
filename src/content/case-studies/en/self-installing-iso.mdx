@@ -1,8 +1,8 @@
 ---
-title: "Self-installing deployment ISO — 700+ production endpoints"
+title: "Self-installing deployment ISO for a Linux fleet"
 description: "A versioned Ubuntu ISO that provisions new endpoints hands-off: hardware checks, identity-preserving partitions, autoinstall, post-install reattach."
-oneLiner: "From hours per endpoint to a reboot — and a CI step in QEMU/OVMF that catches the next five-minute mistake."
-impact: "Deployed to 700+ production endpoints · provisioning time dropped from hours to a reboot."
+oneLiner: "An Ubuntu image that installs offline and adapts to the hardware. The client builds new versions through a GitLab CI pipeline."
+impact: "The client builds new versions through a GitLab CI pipeline."
 pubDate: 2026-10-05
 order: 50
 stack:
@@ -14,12 +14,14 @@ stack:
   - "Bash"
   - "Ansible"
   - "QEMU/OVMF"
-  - "WireGuard"
+  - "GitLab CI"
 tags: ["iso-provisioning", "automation", "fleet-ops"]
 metrics:
-  - { label: "Endpoints deployed",   value: "700+" }
-  - { label: "Provisioning time",    value: "~1 reboot" }
+  - { label: "Provisioning",         value: "offline autoinstall" }
+  - { label: "Builds",               value: "GitLab CI pipeline" }
   - { label: "ISO boot test in CI",  value: "QEMU/OVMF" }
+type: client
+category: Imaging
 ---
 
 ## Context
