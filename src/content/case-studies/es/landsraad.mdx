@@ -52,7 +52,7 @@ import OmniusArchitecture from '../../../components/diagrams/OmniusArchitecture.
 
 ## Resumen
 
-Landsraad es un laboratorio Proxmox de **4+1 nodos** que opero como si
+Landsraad es un laboratorio Proxmox de **5 hipervisores** que opero como si
 fuera producción. Corre **6 nodos K3s** con **quorum etcd de 2 de 3**,
 **9 hosts Docker** (Compose, versionados en `landsraad-docker`), DNS en
 alta disponibilidad con **tres resolvers Blocky sin estado**, y una pila
@@ -91,12 +91,12 @@ operativa tiene que aguantar a usuarios reales, no solo a mi paciencia.
 ## Topología — y la concentración en Orion
 
 <figure class="diagram-wrap">
-  <div class="diagram-title">Topología de Landsraad — 4+1 hipervisores Proxmox</div>
+  <div class="diagram-title">Topología de Landsraad — 5 hipervisores Proxmox</div>
   <div class="diagram-shell">
     <LandsraadTopology client:visible />
   </div>
   <figcaption>
-    Cuatro hipervisores (más uno en reposo). Cinco de seis nodos K3s y
+    Cinco hipervisores. Cinco de seis nodos K3s y
     la VM TrueNAS viven en Orion — el badge SPOF marca esa concentración
     como una decisión deliberada, motivada por la RAM. Las aristas
     verdes llevan tráfico real; las ámbar son los dos bypass (ISP
@@ -105,7 +105,7 @@ operativa tiene que aguantar a usuarios reales, no solo a mi paciencia.
   </figcaption>
 </figure>
 
-**4+1 nodos físicos**, ~105 GB de RAM en total:
+**5 hipervisores**, ~355 GB de RAM en total:
 
 - **Orion** — Xeon E5-2630L, 62 GB RAM. Aloja la VM TrueNAS, **5 de los
   6 nodos K3s** (cp1, cp2 y los tres workers), el segmento aislado del
@@ -119,8 +119,9 @@ operativa tiene que aguantar a usuarios reales, no solo a mi paciencia.
   y el resolver 3. **Ningún nodo K3s.**
 - **Dorado** — mini-PC Intel N100, 15 GB. Un LXC con
   Nextcloud e Immich para sync de ficheros y fotografías familiares, y otro de desarrollo.
-- **Perseus (+1)** — Xeon E5-2678 v3, 251 GB RAM, RTX 5060 Ti 16 GB por
-  VFIO. **En reposo desde hace varios meses** (ver *La capa de IA* más abajo).
+- **Perseus** — Xeon E5-2678 v3, 251 GB RAM, RTX 5060 Ti 16 GB por
+  VFIO. **Encendido de forma continua desde el 11 de diciembre de 2026**;
+  la máquina con GPU se levanta bajo demanda.
 
 **La concentración en Orion es deliberada y es el punto único de fallo
 principal.** 5 de 6 nodos K3s viven allí; 2 de 3 miembros de etcd viven
@@ -276,22 +277,20 @@ Pendiente (fase 5): Loki + Alloy para logs, un Watchdog externo como
 dead-man para el camino de métricas, y SLOs para los servicios que
 importan. **Hoy no reivindico ningún SLO ni error budget.**
 
-## La capa de IA — Perseus + control-host, en reposo
+## La capa de IA — Perseus + control-host
 
-**Estado: en reposo desde hace varios meses** — apagado por decisión de
-coste, no por avería. El hardware y la pila están intactos y se encienden
-bajo demanda.
+**Encendido de forma continua desde el 11 de diciembre de 2026.** La
+máquina con GPU en Perseus se levanta bajo demanda.
 
 <figure class="diagram-wrap">
-  <div class="diagram-title">Perseus / control-host — LLM local + generación de imagen (en reposo)</div>
+  <div class="diagram-title">Perseus / control-host — LLM local + generación de imagen</div>
   <div class="diagram-shell">
     <OmniusArchitecture client:visible />
   </div>
   <figcaption>
     Perseus es un hipervisor Proxmox dedicado con 251 GB de RAM y una
     RTX 5060 Ti 16 GB que entra por VFIO en la VM control-host (Ollama,
-    Open WebUI, ComfyUI). Todo el subflow se dibuja atenuado con un
-    marcador ⏸ — en reposo desde hace varios meses.
+    Open WebUI, ComfyUI).
   </figcaption>
 </figure>
 
@@ -304,9 +303,6 @@ bajo demanda.
 - **GPU** — RTX 5060 Ti 16 GB por **VFIO passthrough** a control-host.
   **No se pasa a workers K3s** — corrección a una revisión anterior de
   esta página que decía lo contrario.
-- **Por qué en reposo** — 251 GB de RAM y una GPU encendidos 24/7 no
-  compensan el uso real. Decisión de coste, no caída. Se enciende bajo
-  demanda.
 - **Por qué local** — privacidad y control: las conversaciones y las
   imágenes no salen de casa.
 
@@ -417,8 +413,8 @@ bajo demanda.
 
 ## Números / verificados
 
-- **4** hipervisores físicos activos + Perseus en reposo; ~105 GB RAM en
-  total; **38** máquinas inventariadas, **26** gestionadas por Ansible.
+- **5** hipervisores; ~355 GB de RAM en total; **38** máquinas
+  inventariadas, **26** gestionadas por Ansible.
 - Clúster **K3s de 6 nodos** · **quorum etcd de 2 de 3**.
 - **25** hosts con métricas · **21** sondas blackbox · **13** reglas de
   alertado.

@@ -52,7 +52,7 @@ import OmniusArchitecture from '../../../components/diagrams/OmniusArchitecture.
 
 ## Summary
 
-Landsraad is a 4+1-node Proxmox lab I operate as if it were production.
+Landsraad is a 5-hypervisor Proxmox lab I operate as if it were production.
 It runs **6 K3s nodes** with an **etcd quorum of 2 of 3**, **9 Docker
 hosts** (Compose, versioned in `landsraad-docker`), DNS high-availability
 through **three stateless Blocky resolvers**, and an observability stack
@@ -89,12 +89,12 @@ just to my own patience.
 ## Topology — and the concentration on Orion
 
 <figure class="diagram-wrap">
-  <div class="diagram-title">Landsraad topology — 4+1 Proxmox hypervisors</div>
+  <div class="diagram-title">Landsraad topology — 5 Proxmox hypervisors</div>
   <div class="diagram-shell">
     <LandsraadTopology client:visible />
   </div>
   <figcaption>
-    Four hypervisors (plus one dormant). Five of six K3s nodes and the
+    Five hypervisors. Five of six K3s nodes and the
     TrueNAS VM live on Orion — the SPOF badge marks it as a deliberate,
     RAM-driven choice. Sea-green edges carry real traffic; amber edges
     are bypass paths (secondary ISP + remote site) used when Cloudflare is blocked;
@@ -102,7 +102,7 @@ just to my own patience.
   </figcaption>
 </figure>
 
-**4+1 physical nodes**, ~105 GB RAM in total:
+**5 hypervisors**, ~355 GB RAM total:
 
 - **Orion** — Xeon E5-2630L, 62 GB RAM. Carries the TrueNAS VM, **5 of
   the 6 K3s nodes** (cp1, cp2, and all three workers), the isolated
@@ -115,8 +115,9 @@ just to my own patience.
   host and resolver 3. **No K3s nodes.**
 - **Dorado** — Intel N100 mini-PC, 15 GB. An LXC with Nextcloud and
   Immich for family file and photo sync, plus a dev container.
-- **Perseus (+1)** — Xeon E5-2678 v3, 251 GB RAM, RTX 5060 Ti 16 GB via
-  VFIO. **Dormant several months ago** (see *The AI stack* below).
+- **Perseus** — Xeon E5-2678 v3, 251 GB RAM, RTX 5060 Ti 16 GB via
+  VFIO. **Running continuously since 11 December 2026**; the GPU
+  machine on it comes up on demand.
 
 **The concentration on Orion is deliberate and is the primary single
 point of failure.** 5 of 6 K3s nodes live there; 2 of 3 etcd members
@@ -267,22 +268,20 @@ Pending (phase 5): Loki + Alloy for logs, an external Watchdog for the
 dead-man switch, and SLOs for the services that matter. I do not claim
 an SLO or an error budget today.
 
-## The AI stack — Perseus + control-host, dormant
+## The AI stack — Perseus + control-host
 
-**Status: dormant for several months** — idle by cost decision, not
-failure. The hardware and the stack are intact and come back on
-demand.
+**Running continuously since 11 December 2026.** The GPU machine on
+Perseus comes up on demand.
 
 <figure class="diagram-wrap">
-  <div class="diagram-title">Perseus / control-host — local LLM + image generation (dormant)</div>
+  <div class="diagram-title">Perseus / control-host — local LLM + image generation</div>
   <div class="diagram-shell">
     <OmniusArchitecture client:visible />
   </div>
   <figcaption>
     Perseus is a dedicated Proxmox hypervisor with 251 GB RAM and an
     RTX 5060 Ti 16 GB passed through via VFIO to the control-host VM
-    (Ollama, Open WebUI, ComfyUI). The whole subflow renders dimmed with
-    a ⏸ marker — dormant for several months.
+    (Ollama, Open WebUI, ComfyUI).
   </figcaption>
 </figure>
 
@@ -295,9 +294,6 @@ demand.
 - **GPU** — RTX 5060 Ti 16 GB via **VFIO passthrough** to control-host.
   **Not passed to K3s workers** — a correction to an earlier revision
   of this page that claimed otherwise.
-- **Why dormant** — 251 GB of RAM and a GPU on 24/7 did not pay back the
-  actual usage pattern. Cost decision, not an outage. Comes back on
-  demand.
 - **Why local at all** — privacy and control: conversations and
   generated images never leave the house.
 
@@ -406,8 +402,8 @@ demand.
 
 ## Numbers / verified
 
-- **4** active physical hypervisors + Perseus dormant; ~105 GB RAM in
-  total; **38** inventoried machines, **26** managed by Ansible.
+- **5** hypervisors; ~355 GB RAM total; **38** inventoried machines,
+  **26** managed by Ansible.
 - **6-node** K3s cluster · **etcd quorum of 2 of 3**.
 - **25** hosts with metrics · **21** blackbox probes · **13** alert
   rules.

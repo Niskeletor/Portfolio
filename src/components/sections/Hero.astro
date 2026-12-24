@@ -1,27 +1,16 @@
 ---
-import { getCollection } from 'astro:content';
-import { useTranslations, getLocalizedPath, type Lang } from '../../i18n/utils';
+import { useTranslations, type Lang } from '../../i18n/utils';
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const isEN = lang === 'en';
-
-// Featured case summary shown on the right-hand half of the hero (desktop
-// only). Reads from the first case study by order.
-const allRaw = await getCollection('case-studies') || [];
-const studies = allRaw
-  .filter((entry) => entry.id.startsWith(`${lang}/`) && !entry.data.draft)
-  .sort((a, b) => (a.data.order ?? 100) - (b.data.order ?? 100));
-const featured = studies[0];
-const featuredHref = featured
-  ? getLocalizedPath(`/case-studies/${featured.id.split('/').slice(1).join('/')}`, lang)
-  : getLocalizedPath('/#projects', lang);
+const portraitAlt = isEN ? 'Portrait of Pablo Nistal' : 'Retrato de Pablo Nistal';
 ---
 <section id="hero" class="hero" aria-label={isEN ? 'Introduction' : 'Introducción'}
          style="background-color: var(--color-background); position: relative; overflow: hidden; padding-top: clamp(64px, 8vw, 96px); padding-bottom: clamp(48px, 6vw, 72px);">
   <div class="mx-auto px-6 relative" style="max-width: 1200px;">
-    <div class="grid lg:grid-cols-[minmax(0,1fr)_320px] gap-10 lg:gap-14 items-start">
-      <div class="min-w-0" style="max-width: 720px;">
+    <div class="hero-grid">
+      <div class="min-w-0 hero-text">
         <!-- Tier 1 — Name -->
         <h1 class="hero-name">Pablo Nistal</h1>
 
@@ -37,77 +26,56 @@ const featuredHref = featured
 
         <div class="hero-ctas" style="margin-top: 1.5rem; display: flex; gap: 1rem; flex-wrap: wrap;">
           <a href="#projects" class="cta-primary">{t('hero.cta.projects')}</a>
-          <a href="/cv.pdf?v=2026-12-24" class="cta-secondary" download>
+          <a href="/cv.pdf?v=2026-12-25" class="cta-secondary" download>
             {isEN ? 'Download CV (PDF)' : 'Descargar CV (PDF)'}
           </a>
         </div>
       </div>
 
-      {featured && (
-        <aside class="hidden lg:block hero-featured" aria-label={isEN ? 'Featured case study' : 'Caso de estudio destacado'}>
-          <div class="hero-featured-kicker">{isEN ? 'Featured case' : 'Caso destacado'}</div>
-          <h2 class="hero-featured-title">{featured.data.title}</h2>
-          {featured.data.oneLiner && (
-            <p class="hero-featured-line">{featured.data.oneLiner}</p>
-          )}
-          {featured.data.impact && (
-            <p class="hero-featured-impact">{featured.data.impact}</p>
-          )}
-          <a href={featuredHref} class="hero-featured-link">
-            {isEN ? 'Read the case →' : 'Leer el caso →'}
-          </a>
-        </aside>
-      )}
+      <figure class="hero-portrait m-0">
+        <img
+          src="/profile.jpg"
+          alt={portraitAlt}
+          width="230"
+          height="230"
+          loading="eager"
+          decoding="async"
+        />
+      </figure>
     </div>
   </div>
 </section>
 
 <style>
-  .hero-featured {
-    background: var(--color-surface);
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 230px;
+    grid-template-areas: "text portrait";
+    gap: 40px;
+    align-items: start;
+  }
+  .hero-text { grid-area: text; max-width: 720px; }
+  .hero-portrait { grid-area: portrait; justify-self: end; }
+  .hero-portrait img {
+    display: block;
+    width: 100%;
+    max-width: 230px;
+    height: auto;
+    border-radius: 6px;
     border: 1px solid var(--color-border);
-    border-left: 3px solid var(--color-primary);
-    border-radius: 4px;
-    padding: 20px 20px 22px;
   }
-  .hero-featured-kicker {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--color-muted-foreground);
-    margin-bottom: 10px;
-  }
-  .hero-featured-title {
-    margin: 0;
-    font-size: 18px;
-    line-height: 1.3;
-    color: var(--color-foreground);
-    font-weight: 600;
-  }
-  .hero-featured-line {
-    margin-top: 10px;
-    font-size: 14px;
-    line-height: 1.5;
-    color: var(--color-muted-foreground);
-  }
-  .hero-featured-impact {
-    margin-top: 10px;
-    font-family: var(--font-mono);
-    font-size: 13px;
-    line-height: 1.45;
-    color: var(--color-foreground);
-  }
-  .hero-featured-link {
-    display: inline-block;
-    margin-top: 14px;
-    font-size: 14px;
-    color: var(--color-primary);
-    text-decoration: none;
-    font-weight: 500;
-  }
-  .hero-featured-link:hover,
-  .hero-featured-link:focus-visible {
-    text-decoration: underline;
+  /* Mobile: portrait sits above the name, small, so the CTAs stay in the
+     first viewport. 96px keeps it small enough not to push buttons off a
+     ~640px viewport given the hero padding + name + offer + intro. */
+  @media (max-width: 767px) {
+    .hero-grid {
+      grid-template-columns: 1fr;
+      grid-template-areas:
+        "portrait"
+        "text";
+      gap: 16px;
+    }
+    .hero-portrait { justify-self: start; }
+    .hero-portrait img { max-width: 96px; width: 96px; }
   }
 </style>

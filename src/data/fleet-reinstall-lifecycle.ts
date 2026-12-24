@@ -1,131 +1,57 @@
 // Endpoint reinstall lifecycle for the fleet-iot case study.
-// One pre-flight gate forks into:
-//   pass → ISO staging → Partition staging → GRUB reconfig →
-//          Unattended install → First-boot oneshot → Service reintegration →
-//          operational state chips
-//   fail → Excluded from destructive operation (safety outcome).
+// One pre-flight check forks into:
+//   suitable  → copy image → save identity → prepare partition
+//               └─ cut line: no way back from here ─┘
+//               boot once · install offline → restore identity → back in monitoring
+//   not suitable → left alone (safety outcome).
 //
-// Anonymisation discipline for D3 is stricter than D1/D2: no Zabbix,
-// no GitLab, no vendor names. Only OSS / protocol vocabulary is allowed:
-// Ansible, rsync, SSH, GRUB, subiquity, autoinstall, systemd, ESP, UEFI,
-// Secure Boot, WireGuard, Ubuntu.
+// Data is bilingual: the component picks EN or ES from its `lang` prop.
+// Anonymisation: no script names, no image versions, no rsync options,
+// no boot-tooling specifics.
 
-export type Branch = 'pass' | 'fail';
+export type Lang = 'en' | 'es';
 
 export type LifecycleStep = {
   id: string;
-  index: string;  // "1", "2" … "7" or "X"
-  label: string;
-  sub: string;
-  description: string[];
+  index: string;  // "1" … "7" or "X"
+  labelEn: string;
+  labelEs: string;
 };
 
 export const GATE: LifecycleStep = {
   id: 'gate',
   index: '1',
-  label: 'Pre-flight gate',
-  sub: 'Hardware & state eligibility checks',
-  description: [
-    'Partition layout and filesystem health.',
-    'OS and kernel baseline.',
-    'Network & VPN interfaces.',
-    'Memory headroom.',
-    'Secure Boot state.',
-    'UEFI boot entries.',
-  ],
+  labelEn: 'Suitable? Disk, memory, boot and network',
+  labelEs: '¿Es apto? Disco, memoria, arranque y red',
 };
 
 export const EXCLUDED: LifecycleStep = {
   id: 'excluded',
   index: 'X',
-  label: 'Excluded from destructive operation',
-  sub: 'Safety outcome',
-  description: [
-    'Devices with risk factors (disk errors, low memory, unsupported boot) are not migrated.',
-    'Reported for manual review.',
-    'No destructive action is taken.',
-  ],
+  labelEn: 'Left alone',
+  labelEs: 'No se toca',
 };
 
+// Steps 2 → 7. The cut line sits visually between step 4 and step 5.
 export const PASS_STEPS: LifecycleStep[] = [
-  {
-    id: 'iso-staging',
-    index: '2',
-    label: 'ISO staging',
-    sub: 'Nightly push, bandwidth-capped',
-    description: [
-      'rsync --partial --inplace --append-verify.',
-      'Serial batching per fleet segment.',
-      'Max-failure-percentage per batch.',
-      'Nightly window to preserve daytime bandwidth.',
-    ],
-  },
-  {
-    id: 'partition-staging',
-    index: '3',
-    label: 'Partition staging',
-    sub: 'Local install medium, identity preserved',
-    description: [
-      'Reusable partition reformatted to hold the custom ISO and device configuration.',
-      'Identity (keys, host state) copied aside before any destructive step.',
-    ],
-  },
-  {
-    id: 'grub-reconfig',
-    index: '4',
-    label: 'GRUB reconfig',
-    sub: 'One-shot boot entry; supports Secure Boot off and on',
-    description: [
-      'Secure Boot off: GRUB loopback to the ISO on the local partition.',
-      'Secure Boot on: shim + GRUB + kernel + initrd from the ESP, ISO written raw.',
-      'One-shot flag so the device returns to normal boot after install.',
-    ],
-  },
-  {
-    id: 'install',
-    index: '5',
-    label: 'Unattended install',
-    sub: 'subiquity autoinstall with preserved config',
-    description: [
-      'Autoinstall receives the staged configuration.',
-      'The staging partition is marked as preserve so the installer does not touch it.',
-    ],
-  },
-  {
-    id: 'first-boot',
-    index: '6',
-    label: 'First-boot oneshot',
-    sub: 'systemd unit; idempotent via sentinel files',
-    description: [
-      'Not cloud-init, not pull-mode — a single oneshot owned by the migration.',
-      'Sentinel files make reruns safe.',
-      'Dispatches a forensic capture and the on-screen progress script in background.',
-    ],
-  },
-  {
-    id: 'reintegration',
-    index: '7',
-    label: 'Service reintegration',
-    sub: 'VPN, runtime, observability come back automatically',
-    description: [
-      'WireGuard tunnel re-established from preserved identity.',
-      'Fleet application stack restarted.',
-      'Registration with the observability platform closes the loop.',
-    ],
-  },
+  { id: 'copy-image',      index: '2', labelEn: 'Copy the image in advance',        labelEs: 'Copiar la imagen por adelantado' },
+  { id: 'save-identity',   index: '3', labelEn: 'Save the identity',                labelEs: 'Guardar la identidad' },
+  { id: 'prepare-part',    index: '4', labelEn: 'Prepare the partition',            labelEs: 'Preparar la partición' },
+  { id: 'install',         index: '5', labelEn: 'Boot once and install offline',    labelEs: 'Arrancar una vez e instalar sin internet' },
+  { id: 'restore-identity', index: '6', labelEn: 'Restore the identity',            labelEs: 'Recuperar la identidad' },
+  { id: 'monitoring',      index: '7', labelEn: 'Back in monitoring',               labelEs: 'Volver a la monitorización' },
 ];
 
-export const OPERATIONAL_STATE: string[] = [
-  'Ubuntu 24.04',
-  'WireGuard',
-  'Fleet application stack',
-  'Observability platform',
-];
+// The index in PASS_STEPS where the cut line is drawn ABOVE the step.
+// Step 5 (index 3) is the first irreversible step; the line sits above it.
+export const CUT_AT_INDEX = 3;
 
-export const HONESTY_LINES: string[] = [
-  'The pre-flight gate is the only point at which a device is excluded. Everything after it is committed.',
-  'Dual Secure Boot support (off and on) was non-optional — both patterns were observed in the fleet.',
-];
+export const CUT_LINE = {
+  en: 'No way back from here',
+  es: 'A partir de aquí no hay vuelta atrás',
+};
 
-// Lookup used by the popover.
-export const ALL_STEPS: LifecycleStep[] = [GATE, EXCLUDED, ...PASS_STEPS];
+export const BRANCH_LABEL = {
+  en: 'No',
+  es: 'No',
+};
