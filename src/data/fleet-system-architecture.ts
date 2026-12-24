@@ -101,7 +101,7 @@ export const fleetArchNodes: Node<FleetArchNodeData>[] = [
     } },
   { id: 'carrier-endpoints', type: 'service', position: { x: 0, y: 0 }, ...carrier,
     data: {
-      label: 'Carrier endpoints', role: '700+ · Ubuntu · fleet runtime', logo: 'ubuntu', rank: 5,
+      label: 'Carrier endpoints', role: '600+ · Ubuntu · fleet runtime', logo: 'ubuntu', rank: 5,
       description: [
         'Existing population reachable via the carrier NAT.',
         'Same Ubuntu 24.04 + fleet runtime as above.',

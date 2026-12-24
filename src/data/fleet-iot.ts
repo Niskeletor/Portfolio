@@ -1,4 +1,4 @@
-// Fleet IoT upgrade pipeline (700+ endpoints, Ubuntu 20.04 → 24.04).
+// Fleet IoT upgrade pipeline (600+ endpoints, Ubuntu 20.04 → 24.04).
 // Three stages: CI build · distribute bucket · endpoint first-boot.
 // The QEMU/OVMF CI gate node is the memorable element — it uses the
 // crt-gate type and renders with scanlines + amber border + a tiny LED.
@@ -25,8 +25,8 @@ export const fleetNodes: Node<LandsraadNodeData>[] = [
 
   // Stage 3 — endpoint
   { id: 'stage-end', type: 'hypervisor', position: { x: 0, y: 0 },
-    data: { label: 'stage-3 · endpoint', rackPlate: 'stage-3 · field\n700+ devices', rank: 2 } },
-  { id: 'reboot',    parentId: 'stage-end', extent: 'parent', type: 'service', position: { x: 0, y: 0 }, data: { label: '700+ endpoints',   role: 'reboot into autoinstall', logo: 'linux',   rank: 0 } },
+    data: { label: 'stage-3 · endpoint', rackPlate: 'stage-3 · field\n600+ devices', rank: 2 } },
+  { id: 'reboot',    parentId: 'stage-end', extent: 'parent', type: 'service', position: { x: 0, y: 0 }, data: { label: '600+ endpoints',   role: 'reboot into autoinstall', logo: 'linux',   rank: 0 } },
   { id: 'first-boot',parentId: 'stage-end', extent: 'parent', type: 'service', position: { x: 0, y: 0 }, data: { label: 'first-boot',        role: 'provision_player.sh',    logo: 'gnubash', rank: 1 } },
   { id: 'register',  parentId: 'stage-end', extent: 'parent', type: 'service', position: { x: 0, y: 0 }, data: { label: 'register',          role: 'Zabbix · Headscale · backend',            rank: 2 } },
 ];
