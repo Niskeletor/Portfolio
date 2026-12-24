@@ -34,7 +34,7 @@ Hasta ahora, las credenciales se bloqueaban el mismo día en el que expiraban. E
 ## Lo que hice
 
 - Un planificador (systemd timer) que lee Entra ID, calcula la cuenta atrás de cada usuario y aplica los umbrales de aviso definidos.
-- Un servicio en Python basado en `botbuilder-python` detrás de Azure Bot Service que envía el DM al usuario y, en caso de no respuesta, al canal de alertas.
+- Un servicio en Python basado en `botbuilder-python` detrás de Azure Bot Service que envía el DM al usuario.
 - Items en Zabbix que vigilan la última ejecución (timestamp y éxito) y disparan si se retrasa más de 26 horas o si falla.
 - Despliegue con Ansible y un systemd timer; secretos fuera del repo.
 

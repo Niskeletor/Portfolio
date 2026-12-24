@@ -9,24 +9,21 @@ stack:
   - "Ubuntu 24.04 live-server"
   - "GRUB"
   - "cloud-init / autoinstall"
-  - "xorriso"
   - "systemd"
   - "Bash"
   - "Ansible"
-  - "QEMU/OVMF"
   - "GitLab CI"
 tags: ["iso", "automatización", "flota"]
 metrics:
   - { label: "Aprovisionamiento",   value: "autoinstall offline" }
   - { label: "Builds",              value: "pipeline de GitLab CI" }
-  - { label: "Test de ISO en CI",   value: "QEMU/OVMF" }
 type: client
 category: Imagen
 ---
 
 ## Resumen
 
-ISO autoinstalable de Ubuntu que funciona sin conexión, detecta el hardware y se adapta a él. El cliente construye nuevas versiones a través de un pipeline de GitLab CI, con un test de arranque en QEMU/OVMF.
+ISO autoinstalable de Ubuntu que funciona sin conexión, detecta el hardware y se adapta a él. El cliente construye nuevas versiones a través de un pipeline de GitLab CI.
 
 ## Problema
 
@@ -35,12 +32,12 @@ Aprovisionar endpoints nuevos uno a uno costaba horas por equipo. Hacían falta 
 ## Lo que hice
 
 - ISO basada en Ubuntu 24.04 live-server + autoinstall, con hooks que detectan el hardware y adaptan la instalación (disco, particionado, red, display).
-- Pipeline en GitLab CI que construye la ISO con `xorriso`, la firma y la publica. Incluye un smoke test de arranque en QEMU/OVMF.
+- Pipeline en GitLab CI que construye la ISO y la publica.
 - Particionado que preserva identidad (hostnames, claves) cuando se reinstala, para no romper el inventario.
 
 ## Decisiones y alternativas
 
-Autoinstall offline en vez de PXE: la red del cliente no era controlada por nosotros. Pipeline en GitLab CI para que el propio cliente generara las versiones: así no dependía de que yo estuviera disponible.
+Pipeline en GitLab CI para que el propio cliente generara las versiones: así no dependía de que yo estuviera disponible.
 
 ## Resultado
 

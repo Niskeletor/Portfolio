@@ -9,17 +9,14 @@ stack:
   - "Ubuntu 24.04 live-server"
   - "GRUB"
   - "cloud-init / autoinstall"
-  - "xorriso"
   - "systemd"
   - "Bash"
   - "Ansible"
-  - "QEMU/OVMF"
   - "GitLab CI"
 tags: ["iso-provisioning", "automation", "fleet-ops"]
 metrics:
   - { label: "Provisioning",         value: "offline autoinstall" }
   - { label: "Builds",               value: "GitLab CI pipeline" }
-  - { label: "ISO boot test in CI",  value: "QEMU/OVMF" }
 type: client
 category: Imaging
 ---
@@ -28,7 +25,7 @@ category: Imaging
 
 Self-installing Ubuntu ISO that works offline, detects the hardware
 and adapts to it. The client builds new versions through a GitLab CI
-pipeline, with a boot test in QEMU/OVMF.
+pipeline.
 
 ## Problem
 
@@ -42,29 +39,21 @@ time a new version had to be built.
 - ISO based on Ubuntu 24.04 live-server + autoinstall, with hooks
   that detect the hardware and adapt the install (disk, partitioning,
   network, display).
-- GitLab CI pipeline that builds the ISO with `xorriso`, signs it and
-  publishes it. Includes a boot smoke test on QEMU/OVMF.
+- GitLab CI pipeline that builds the ISO and publishes it.
 - Partitioning that preserves identity (hostnames, keys) across
   reinstalls, so the inventory is not broken by a rebuild.
 
 ## Decisions and alternatives
 
-Offline autoinstall instead of PXE: the client's network was not
-managed by us. GitLab CI pipeline so the client builds versions
-themselves: this way the process does not depend on me being
-available.
+GitLab CI pipeline so the client builds versions themselves: this way
+the process does not depend on me being available.
 
 ## Result
 
 The client builds new versions through a GitLab CI pipeline.
-Provisioning becomes a reboot with a known ISO. The same code path is
-then reused by the subsequent remote upgrade campaign of 700+
-already-deployed endpoints.
+Provisioning becomes a reboot with a known ISO.
 
 ## What I learned
 
 When the process can live in the client's hands, it should. Better to
-fight with the pipeline than to be the human bottleneck. UEFI hybrid
-ISOs are unforgiving — a wrong `xorriso` flag can silently break the
-ESP partition and leave a UEFI boot with no bootloader. Five minutes
-of QEMU/OVMF in CI save a day of incident response.
+fight with the pipeline than to be the human bottleneck.
