@@ -45,7 +45,7 @@ An AI (RAG) platform spread across three on-premises Rancher-managed K3s cluster
 
 ## Decisions and alternatives
 
-Argo CD rather than Flux: closer to how the client already thought about applications. VictoriaMetrics rather than vanilla Prometheus long-term storage: less to operate at this ingestion rate. Apprise rather than a direct webhook: the notification targets changed often and I did not want to redeploy for that.
+Argo CD rather than its main alternative: closer to how the client already thought about applications. VictoriaMetrics rather than vanilla Prometheus long-term storage: less to operate at this ingestion rate. Apprise rather than a direct webhook: the notification targets changed often and I did not want to redeploy for that.
 
 <figure class="diagram-wrap">
   <div class="diagram-title">Metrics ingestion → alert pipeline (production RAG platform)</div>
