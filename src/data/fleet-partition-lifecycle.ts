@@ -1,52 +1,72 @@
-// Disk partition lifecycle for the fleet-iot case study (D2).
+// Disk partition lifecycle for the fleet-iot case study (D4).
 //
-// Three snapshots of the same disk, rendered as three stacked bars,
-// always visible. Bilingual: the component picks EN or ES via `lang`.
-// Sizes are illustrative. No client-identifying vocabulary.
+// Four conceptual snapshots of the same disk across the migration.
+// Representation is conceptual: partition sizes are illustrative, and
+// absolute vocabulary stays anonymised (OSS + protocols only).
 
-export type Lang = 'en' | 'es';
-
-export type SegmentKind = 'ubuntu-old' | 'ubuntu-new' | 'upgrade';
+export type SegmentKind = 'ubuntu-old' | 'ubuntu-new' | 'upgrade' | 'upgrade-reserved';
 
 export type DiskSegment = {
   kind: SegmentKind;
-  labelEn: string;
-  labelEs: string;
+  label: string;
   widthPct: number;
 };
 
-export type PartitionSnapshot = {
+export type PartitionStep = {
   id: string;
-  titleEn: string;
-  titleEs: string;
+  index: string;      // "01" … "04"
+  title: string;
   segments: DiskSegment[];
+  narration: string;
 };
 
-export const SNAPSHOTS: PartitionSnapshot[] = [
+export const STEPS: PartitionStep[] = [
   {
-    id: 'before',
-    titleEn: 'Before',
-    titleEs: 'Antes',
+    id: 'original',
+    index: '01',
+    title: 'Original system',
     segments: [
-      { kind: 'ubuntu-old', labelEn: 'Ubuntu 20.04', labelEs: 'Ubuntu 20.04', widthPct: 100 },
+      { kind: 'ubuntu-old', label: 'Ubuntu 20.04', widthPct: 100 },
     ],
+    narration:
+      'The device holds its original operating system and configuration.',
   },
   {
-    id: 'staged',
-    titleEn: 'Prepared',
-    titleEs: 'Preparado',
+    id: 'staging',
+    index: '02',
+    title: 'Installation staging',
     segments: [
-      { kind: 'ubuntu-old', labelEn: 'Ubuntu 20.04',          labelEs: 'Ubuntu 20.04',           widthPct: 70 },
-      { kind: 'upgrade',    labelEn: 'Image and identity',    labelEs: 'Imagen e identidad',     widthPct: 30 },
+      { kind: 'ubuntu-old', label: 'Ubuntu 20.04',          widthPct: 70 },
+      { kind: 'upgrade',    label: 'UPGRADE (ISO + config)', widthPct: 30 },
     ],
+    narration:
+      'A reusable partition is reformatted to hold the custom ISO and the device’s own configuration, so the installer can run locally without external media.',
   },
   {
-    id: 'after',
-    titleEn: 'After',
-    titleEs: 'Después',
+    id: 'install',
+    index: '03',
+    title: 'Unattended installation',
     segments: [
-      { kind: 'ubuntu-new', labelEn: 'Ubuntu 24.04',          labelEs: 'Ubuntu 24.04',           widthPct: 70 },
-      { kind: 'upgrade',    labelEn: 'Preserved partition',   labelEs: 'Partición conservada',   widthPct: 30 },
+      { kind: 'ubuntu-new', label: 'Ubuntu 24.04',         widthPct: 70 },
+      { kind: 'upgrade',    label: 'UPGRADE (preserved)',  widthPct: 30 },
     ],
+    narration:
+      'GRUB boots the local installer. The operating system is replaced while the UPGRADE partition is marked as preserved so the installer does not touch it.',
   },
+  {
+    id: 'final',
+    index: '04',
+    title: 'Final storage layout',
+    segments: [
+      { kind: 'ubuntu-new',       label: 'Ubuntu 24.04',        widthPct: 70 },
+      { kind: 'upgrade-reserved', label: 'UPGRADE (reserved)',  widthPct: 30 },
+    ],
+    narration:
+      'The UPGRADE partition stays allocated. It is reserved for the fleet application stack to reuse in subsequent over-the-air operations, not released.',
+  },
+];
+
+export const HONESTY_LINES: string[] = [
+  'Representation is conceptual. Partition sizes are illustrative.',
+  'Secure Boot on: the UPGRADE partition splits — the ISO is written raw to the disk partition and bootable artifacts live in the ESP. The data model is otherwise identical to the diagram above.',
 ];

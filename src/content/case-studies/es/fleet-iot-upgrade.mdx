@@ -1,124 +1,50 @@
 ---
-title: "Cómo migré más de 600 equipos Linux sin ir a verlos"
-description: "Reinstalación remota de más de 600 equipos, de Ubuntu 20.04 a 24.04, sin marcha atrás posible. Diseño, pruebas y lo que salió mal."
-oneLiner: "Cada equipo se reinstala a sí mismo y vuelve con su identidad."
-impact: "Más de 600 equipos migrados en remoto. Tres quedaron pendientes de una visita."
+title: "Actualización de una flota IoT — más de 700 endpoints Linux en remoto"
+description: "Migración remota de más de 700 terminales Linux distribuidos a Ubuntu 24.04 LTS."
+oneLiner: "ISO autoinstalable + Ansible + WireGuard: un reinicio sustituye a una visita presencial."
+impact: "Más de 700 terminales migrados en remoto · implementado con Ansible y WireGuard, asistido por IA."
 pubDate: 2026-11-01
 order: 10
 stack:
-  - "Ubuntu autoinstall"
-  - "Ansible"
-  - "Bash"
+  - "Ubuntu 24.04 live-server"
   - "GRUB"
-  - "WireGuard"
+  - "systemd"
+  - "cloud-init / autoinstall"
+  - "Bash"
+  - "Ansible"
   - "Zabbix"
-  - "Btrfs"
-  - "QEMU"
-tags: ["flota", "ansible", "zero-touch"]
+  - "WireGuard"
+tags: ["flota", "ansible", "iso", "zero-touch"]
 metrics:
-  - { label: "Equipos migrados",     value: "600+" }
-  - { label: "Pendientes de visita", value: "3" }
-  - { label: "Tiempo por equipo",    value: "8–14 min" }
+  - { label: "Terminales migrados", value: "700+" }
+  - { label: "Salto de SO",         value: "20.04 → 24.04" }
+  - { label: "Implementación",      value: "Ansible + WireGuard" }
 type: client
 category: Operaciones de flota
 ---
 
-import ReinstallLifecycleFlow from '../../../components/diagrams/ReinstallLifecycleFlow.tsx';
-import PartitionLifecycleStepper from '../../../components/diagrams/PartitionLifecycleStepper.tsx';
-import FleetTestingFlow from '../../../components/diagrams/FleetTestingFlow.tsx';
+## Resumen
 
-Más de 600 equipos Linux, repartidos por muchas ubicaciones, conectados por red móvil y sin nadie técnico al lado. Los reinstalé a distancia, de Ubuntu 20.04 a 24.04. Solo tres quedaron pendientes de una visita.
+Migración remota de más de 700 terminales Linux a Ubuntu 24.04 LTS, con comprobaciones de hardware, despliegue por lotes y reintentos tras cortes de 5G. Implementación con Ansible y WireGuard, con asistencia de IA.
 
-**Mi papel:** la idea, el diseño, las pruebas y la ejecución. Escribí el código con ayuda de IA.
+## Problema
 
-## El problema
+Más de 700 terminales ya en producción, repartidos geográficamente, con conectividad por 5G y sin acceso físico razonable. Había que saltar de Ubuntu 20.04 a 24.04 sin desplazar a nadie.
 
-Los equipos usaban Ubuntu 20.04, que ya estaba fuera del soporte estándar. Había que pasarlos todos a 24.04.
+## Lo que hice
 
-Lo difícil era llegar a ellos. Cada uno tenía su propia conexión móvil, y la previsión era tener que visitar más de la mitad.
+- ISO autoinstalable de Ubuntu 24.04 que actualiza manteniendo la identidad del equipo y se adapta al hardware encontrado.
+- Orquestación en Ansible a través de WireGuard, en lotes, con reintentos para los cortes de 5G.
+- Zabbix vigila antes, durante y después: silenciado de ruido en la ventana de migración y comprobaciones de humo al terminar.
 
-## La idea
+## Decisiones y alternativas
 
-Primero probé lo habitual: actualizar de 20.04 a 22.04 y de ahí a 24.04. Eran quince fases y unas tres horas por equipo, y cualquier paquete podía dejarlo a medias.
+ISO + reboot en lugar de upgrade in-place: más predecible, resetea estado inconsistente, y ya existía la base del pipeline para construirla. Reintentos específicos para 5G, no un "lo haremos luego".
 
-Yo ya había creado una imagen que instalaba equipos nuevos sin intervención. Leía sus datos de una partición en un USB. Pensé: ¿y si esa partición estuviera en el propio disco?
+## Resultado
 
-Así, cada equipo podía reinstalarse a sí mismo:
+Más de 700 terminales migrados en remoto. La capa ISO + Ansible queda como el camino estándar de actualización remota para esa flota.
 
-1. Ansible comprueba si el equipo es apto. Si no lo es, no se toca.
-2. Copia la imagen con antelación. Si la red se corta, continúa donde estaba.
-3. Guarda la identidad del equipo: nombre, red, claves, VPN y monitorización.
-4. Libera una partición y deja en ella la imagen y esos datos.
-5. El equipo arranca una sola vez desde ahí, se instala sin internet y recupera su identidad.
-6. Vuelve a aparecer en la monitorización.
+## Qué aprendí
 
-<figure class="diagram-wrap">
-  <div class="diagram-title">Cómo se reinstala un equipo</div>
-  <div class="diagram-shell diagram-shell--html">
-    <ReinstallLifecycleFlow lang="es" client:visible />
-  </div>
-  <figcaption>
-    Todo lo que puede fallar sin consecuencias está por encima de la línea.
-  </figcaption>
-</figure>
-
-Con la imagen ya copiada, los equipos que medí tardaron entre 8 y 14 minutos.
-
-<figure class="diagram-wrap">
-  <div class="diagram-title">El disco antes, durante y después</div>
-  <div class="diagram-shell diagram-shell--html">
-    <PartitionLifecycleStepper lang="es" client:visible />
-  </div>
-  <figcaption>
-    El instalador sustituye el sistema y no toca la partición con los datos del equipo. Tamaños orientativos.
-  </figcaption>
-</figure>
-
-## Sin marcha atrás
-
-El método tenía un límite, y todos lo conocíamos antes de empezar: una vez formateado el disco, no se podía volver atrás en remoto. Por eso casi todo el trabajo se hizo antes de lanzarlo.
-
-Busqué motivos para que fallara. ¿Y si no tiene memoria suficiente? ¿Y si la tarjeta de red cambia de nombre, o hay dos? ¿Y si no hay internet? ¿Y si el disco tiene sectores dañados? Cada pregunta acabó en una comprobación o en un cambio de diseño.
-
-También agrupé los equipos por tipo de disco, arranque, memoria y red. Probé en máquinas virtuales, después en el laboratorio y por último en unos pocos equipos reales, muy distintos entre sí. Solo entonces empecé por tandas.
-
-<figure class="diagram-wrap">
-  <div class="diagram-title">De una prueba a toda la flota</div>
-  <div class="diagram-shell">
-    <FleetTestingFlow lang="es" client:visible />
-  </div>
-  <figcaption>
-    si algo falla, se corrige y se vuelve a probar
-  </figcaption>
-</figure>
-
-## Lo que salió mal
-
-### El primer equipo real desapareció durante hora y media
-
-Preparé dos arreglos ese mismo día y los retiré, porque partían de una causa equivocada. El sistema se había instalado bien. Nunca pude demostrar por qué no se veía: me faltaban registros. Desde entonces, cada equipo fue informando de su progreso a un servidor.
-
-### Un arreglo para pocos equipos rompió uno normal
-
-Para admitir un tipo de arranque poco común añadí un paquete que no iba dentro de la imagen. El instalador intentó descargarlo y se quedó bloqueado. Paré, comparé con la última versión buena y volví a una instalación totalmente sin conexión.
-
-### Decenas de equipos desaparecieron a la vez
-
-Se habían migrado y conectado, y de pronto no respondía ninguno. No era la migración: en ese lugar cortaban la luz por la noche. A la mañana siguiente volvieron todos.
-
-## El resultado
-
-- Más de 600 equipos en Ubuntu 24.04.
-- Tres pendientes de una visita: uno con el disco averiado y dos sin conexión.
-- La previsión era visitar más de la mitad.
-
-## Cómo usé la IA
-
-Usé Claude para analizar registros y escribir código. La idea, el diseño y las decisiones fueron míos.
-
-También hubo que frenarlo. Propuso fijar a mano el nombre de la tarjeta de red; lo cambié para que el proceso detectara cuál tenía tráfico. Y cuando encadenó varias versiones fallidas, paré y volví a comparar con la última que funcionaba.
-
-## Qué haría distinto
-
-- Pondría los registros de progreso antes del primer equipo real, no después.
-- Probaría cada versión en todos los tipos de equipo, aunque el cambio afecte a uno solo.
+Lo decisivo fue hacer el proceso **idempotente ante fallos parciales**: si un equipo se reinicia a medias, al siguiente arranque retoma donde estaba.

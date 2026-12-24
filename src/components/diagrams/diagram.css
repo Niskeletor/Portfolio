@@ -345,6 +345,34 @@
 html[lang|="es"] .rf-i18n-es { display: inline; }
 html[lang|="es"] .rf-i18n-en { display: none; }
 
+/* ---- CRT gate node (fleet-iot) ---- */
+.rf-node.rf-crt-gate {
+  position: relative;
+  border-color: var(--color-accent);
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent 0 3px,
+    color-mix(in oklab, var(--color-foreground) 6%, transparent) 3px 4px
+  );
+}
+.rf-crt-led {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 5px;
+  height: 5px;
+  background: #4C9F70;
+  border-radius: 1px;
+  box-shadow: 0 0 4px #4C9F70;
+}
+.rf-crt-wave {
+  width: 28px;
+  height: 14px;
+  color: var(--color-accent);
+  flex: 0 0 28px;
+  margin-top: 4px;
+}
+
 /* ---- Gauge node (throughput headline) ---- */
 .rf-node.rf-gauge {
   background: var(--color-surface, var(--color-card, #EEEBE3));
@@ -452,8 +480,98 @@ html[lang|="es"] .rf-i18n-en { display: none; }
   white-space: nowrap;
 }
 
-/* ───────── Reinstall lifecycle — vertical stepper with a cut line ───────── */
-.rlf-wrap {
+/* ───────── Fleet system architecture: dual-path hover sync + popover ───────── */
+.fsa-wrap { position: relative; }
+
+/* Hovering any WG node/edge dims every carrier node/edge, and vice versa. */
+.fsa-wrap.is-highlight-wg .react-flow__node.pc-carrier,
+.fsa-wrap.is-highlight-wg .react-flow__edge.pc-carrier,
+.fsa-wrap.is-highlight-carrier .react-flow__node.pc-wg,
+.fsa-wrap.is-highlight-carrier .react-flow__edge.pc-wg {
+  opacity: 0.35;
+  transition: opacity 160ms ease-out;
+}
+
+/* Honour prefers-reduced-motion. */
+@media (prefers-reduced-motion: reduce) {
+  .fsa-wrap.is-highlight-wg .react-flow__node.pc-carrier,
+  .fsa-wrap.is-highlight-wg .react-flow__edge.pc-carrier,
+  .fsa-wrap.is-highlight-carrier .react-flow__node.pc-wg,
+  .fsa-wrap.is-highlight-carrier .react-flow__edge.pc-wg {
+    transition: none;
+  }
+}
+
+/* Popover — side is picked at click time to avoid covering the clicked node. */
+.fsa-popover {
+  position: absolute;
+  top: 16px;
+  max-width: 300px;
+  padding: 14px 16px;
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.45;
+  z-index: 20;
+}
+.fsa-popover.is-right { right: 16px; }
+.fsa-popover.is-left  { left: 16px; }
+.fsa-popover-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+.fsa-popover-head strong { font-weight: 600; color: var(--color-foreground); }
+.fsa-popover-close {
+  background: transparent;
+  border: 0;
+  color: var(--color-foreground);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 4px;
+}
+.fsa-popover-close:focus-visible {
+  outline: 2px solid var(--color-primary-dark);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.fsa-popover-role {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-muted, var(--color-foreground));
+  opacity: 0.75;
+  margin-bottom: 8px;
+}
+.fsa-popover-bullets {
+  margin: 0;
+  padding-left: 18px;
+}
+.fsa-popover-bullets li { margin-bottom: 4px; }
+
+/* Mobile: the side-popover would cover the diagram.
+   Drop it as a bottom sheet so the canvas stays visible. */
+@media (max-width: 600px) {
+  .fsa-popover,
+  .fsa-popover.is-left,
+  .fsa-popover.is-right {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    max-width: none;
+    border-radius: 12px 12px 0 0;
+    box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.14);
+  }
+}
+
+/* ───────── Management path toggle (D2) ───────── */
+.mpt-wrap {
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -464,12 +582,188 @@ html[lang|="es"] .rf-i18n-en { display: none; }
   font-family: var(--font-sans);
 }
 
+/* Segmented control */
+.mpt-control {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: color-mix(in srgb, var(--color-foreground) 5%, transparent);
+  border-radius: 10px;
+  align-self: flex-start;
+  flex-wrap: wrap;
+}
+.mpt-tab {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 8px 14px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-foreground);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 160ms ease-out;
+}
+.mpt-tab:hover { background: color-mix(in srgb, var(--color-foreground) 8%, transparent); }
+.mpt-tab:focus-visible {
+  outline: 2px solid var(--color-primary-dark);
+  outline-offset: 2px;
+}
+.mpt-tab.is-active {
+  background: var(--color-background);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+.mpt-tab.is-wg.is-active     { color: var(--color-primary-dark); }
+.mpt-tab.is-carrier.is-active { color: var(--color-accent); }
+
+.mpt-placeholder {
+  margin: 0;
+  padding: 24px 16px;
+  text-align: center;
+  color: color-mix(in srgb, var(--color-foreground) 55%, transparent);
+  font-size: 14px;
+  background: color-mix(in srgb, var(--color-foreground) 3%, transparent);
+  border-radius: 8px;
+}
+
+/* Panel: chain + caption + narration */
+.mpt-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 10px;
+  border-left: 3px solid var(--color-border);
+}
+.mpt-panel.is-wg      { border-left-color: var(--color-primary-dark); background: color-mix(in srgb, var(--color-primary-dark) 4%, transparent); }
+.mpt-panel.is-carrier { border-left-color: var(--color-accent);       background: color-mix(in srgb, var(--color-accent) 4%, transparent); }
+
+.mpt-chain {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.mpt-step { display: flex; flex-direction: column; align-items: stretch; }
+.mpt-arrow {
+  height: 20px;
+  margin: 0 auto;
+  width: 1.5px;
+  background: color-mix(in srgb, var(--color-foreground) 30%, transparent);
+  position: relative;
+}
+.mpt-arrow::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid color-mix(in srgb, var(--color-foreground) 30%, transparent);
+}
+.mpt-node {
+  padding: 10px 14px;
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.mpt-node-label { font-weight: 600; color: var(--color-foreground); }
+.mpt-node-role {
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: color-mix(in srgb, var(--color-foreground) 65%, transparent);
+}
+
+.mpt-caption {
+  font-weight: 600;
+  font-size: 13px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  align-self: flex-start;
+}
+.mpt-caption.is-wg      { color: var(--color-primary-dark); background: color-mix(in srgb, var(--color-primary-dark) 10%, transparent); }
+.mpt-caption.is-carrier { color: var(--color-accent);       background: color-mix(in srgb, var(--color-accent) 10%, transparent); }
+
+.mpt-narration {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-foreground);
+}
+
+/* Common result row — chips wrap, no ellipsis, so long labels stay whole */
+.mpt-common {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--color-border);
+}
+.mpt-common-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-foreground) 75%, transparent);
+}
+.mpt-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mpt-chip {
+  padding: 6px 12px;
+  border: 1px solid color-mix(in srgb, var(--color-primary-dark) 55%, var(--color-border));
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--color-foreground);
+  background: color-mix(in srgb, var(--color-primary-dark) 12%, var(--color-background));
+  white-space: normal;
+}
+
+.mpt-honesty {
+  margin: 0;
+  font-size: 12.5px;
+  color: color-mix(in srgb, var(--color-foreground) 60%, transparent);
+  line-height: 1.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mpt-tab { transition: none; }
+}
+
+/* ───────── Reinstall lifecycle (D3) — stepper with a pre-flight fork ───────── */
+.rlf-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-background);
+  font-family: var(--font-sans);
+}
+
+/* Tree: two columns on desktop, one on mobile. */
 .rlf-tree {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px 24px;
 }
 
+/* Row 1: gate (left) + fail branch (right) at the same visual level. */
 .rlf-gate-row {
   grid-column: 1 / -1;
   display: grid;
@@ -479,6 +773,7 @@ html[lang|="es"] .rf-i18n-en { display: none; }
 }
 .rlf-gate-col, .rlf-fail-col { display: flex; flex-direction: column; gap: 10px; }
 
+/* Pass branch: full width below, so the tree feels like a stepper. */
 .rlf-pass {
   grid-column: 1 / -1;
   display: flex;
@@ -489,6 +784,7 @@ html[lang|="es"] .rf-i18n-en { display: none; }
 
 .rlf-step { display: flex; flex-direction: column; align-items: stretch; width: 100%; max-width: 440px; }
 
+/* Nodes */
 .rlf-node {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -500,9 +796,19 @@ html[lang|="es"] .rf-i18n-en { display: none; }
   border-radius: 10px;
   font-size: 13px;
   line-height: 1.4;
+  cursor: pointer;
   text-align: left;
+  transition: box-shadow 160ms ease-out, border-color 160ms ease-out;
   width: 100%;
   box-sizing: border-box;
+}
+.rlf-node:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  border-color: color-mix(in srgb, var(--color-foreground) 25%, var(--color-border));
+}
+.rlf-node:focus-visible {
+  outline: 2px solid var(--color-primary-dark);
+  outline-offset: 2px;
 }
 .rlf-node.is-gate      { border-color: color-mix(in srgb, var(--color-primary-dark) 50%, var(--color-border)); }
 .rlf-node.is-excluded  { border-color: color-mix(in srgb, var(--color-accent) 60%, var(--color-border));
@@ -532,7 +838,14 @@ html[lang|="es"] .rf-i18n-en { display: none; }
 }
 
 .rlf-node-label { font-weight: 600; color: var(--color-foreground); }
+.rlf-node-sub {
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: color-mix(in srgb, var(--color-foreground) 70%, transparent);
+}
 
+/* Edge labels on the fork — small pills, colored. */
 .rlf-edge-label {
   align-self: center;
   padding: 2px 10px;
@@ -543,12 +856,19 @@ html[lang|="es"] .rf-i18n-en { display: none; }
   text-transform: uppercase;
   font-weight: 600;
 }
+.rlf-edge-label.is-pass {
+  color: var(--color-primary-dark);
+  background: color-mix(in srgb, var(--color-primary-dark) 12%, var(--color-background));
+  border: 1px solid color-mix(in srgb, var(--color-primary-dark) 45%, var(--color-border));
+}
 .rlf-edge-label.is-fail {
   color: var(--color-accent);
   background: color-mix(in srgb, var(--color-accent) 12%, var(--color-background));
   border: 1px solid color-mix(in srgb, var(--color-accent) 50%, var(--color-border));
+  align-self: center;
 }
 
+/* Vertical arrow between steps of the pass branch. */
 .rlf-arrow {
   height: 20px;
   margin: 0 auto;
@@ -566,69 +886,153 @@ html[lang|="es"] .rf-i18n-en { display: none; }
   border-right: 4px solid transparent;
   border-top: 5px solid color-mix(in srgb, var(--color-foreground) 30%, transparent);
 }
+.rlf-arrow.is-slate { /* same slate neutral as above, kept explicit */ }
 
-/* Cut line between pre- and post-commit steps. */
-.rlf-cut {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+/* Operational state block mirrors D2's Common-result row. */
+.rlf-op-state {
+  margin-top: 4px;
+  padding: 12px 16px;
+  border: 1px solid color-mix(in srgb, var(--color-primary-dark) 40%, var(--color-border));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--color-primary-dark) 4%, transparent);
   width: 100%;
-  margin: 10px 0 2px;
+  max-width: 440px;
+  box-sizing: border-box;
 }
-.rlf-cut-line {
-  flex: 1;
-  height: 0;
-  border-top: 1.5px dashed var(--color-accent);
-}
-.rlf-cut-text {
+.rlf-op-label {
   font-family: var(--font-mono);
   font-size: 11px;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-accent);
-  white-space: nowrap;
+  color: color-mix(in srgb, var(--color-foreground) 75%, transparent);
+  margin-bottom: 8px;
 }
 
+/* Honesty asides */
+.rlf-honesty {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--color-foreground) 68%, transparent);
+  padding-left: 10px;
+  border-left: 2px solid color-mix(in srgb, var(--color-foreground) 20%, transparent);
+}
+
+/* Fork hover dim — when the pointer is on one branch, the other fades. */
+.rlf-wrap.is-hover-pass [data-gate-edge="fail"],
+.rlf-wrap.is-hover-fail [data-gate-edge="pass"] {
+  opacity: 0.35;
+  transition: opacity 160ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rlf-wrap.is-hover-pass [data-gate-edge="fail"],
+  .rlf-wrap.is-hover-fail [data-gate-edge="pass"] {
+    transition: none;
+  }
+  .rlf-node { transition: none; }
+}
+
+/* Mobile: single column vertical stepper, fail branch becomes a sibling
+   card below the gate (still unmistakably the fail outcome). */
 @media (max-width: 768px) {
   .rlf-gate-row {
     grid-template-columns: 1fr;
     gap: 12px;
   }
   .rlf-fail-col { padding-left: 12px; border-left: 2px dashed color-mix(in srgb, var(--color-accent) 50%, var(--color-border)); }
-  .rlf-cut-text { font-size: 10px; }
 }
 
-/* ───────── Partition lifecycle — three stacked bars, always visible ───────── */
+/* ───────── Partition lifecycle stepper (D4) ───────── */
 .plf-wrap {
   display: flex;
   flex-direction: column;
+  gap: 16px;
   padding: 20px;
   border: 1px solid var(--color-border);
   border-radius: 12px;
   background: var(--color-background);
   font-family: var(--font-sans);
 }
-.plf-stack {
+
+.plf-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.plf-tablist {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  background: color-mix(in srgb, var(--color-foreground) 5%, transparent);
+  border-radius: 10px;
+}
+.plf-tab {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  min-width: 44px;
+  padding: 8px 12px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: color-mix(in srgb, var(--color-foreground) 70%, transparent);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 160ms ease-out, color 160ms ease-out;
+}
+.plf-tab:hover { background: color-mix(in srgb, var(--color-foreground) 8%, transparent); }
+.plf-tab:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.plf-tab.is-active {
+  background: var(--color-background);
+  color: var(--color-primary);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.plf-counter {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-foreground) 70%, transparent);
+}
+
+/* Stage: a single visual panel (not a stacked gallery). */
+.plf-stage { position: relative; }
+.plf-panel[hidden] { display: none; }
+
+.plf-panel {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  padding: 16px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--color-foreground) 3%, transparent);
+  opacity: 1;
+  transition: opacity 200ms ease-out;
 }
-.plf-row {
-  display: grid;
-  grid-template-columns: 110px 1fr;
-  gap: 16px;
-  align-items: center;
-}
-.plf-row-title {
+/* Crossfade: component holds .is-entered on the visible panel most of the
+   time, and strips it for one frame at each step change so the fade plays. */
+.plf-panel.is-visible:not(.is-entered) { opacity: 0; }
+
+.plf-title {
+  margin: 0;
   font-family: var(--font-sans);
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 600;
   color: var(--color-foreground);
 }
+
+/* The disk bar — horizontal segments with inline labels. */
 .plf-bar {
   display: flex;
   width: 100%;
-  height: 44px;
+  height: 56px;
   border: 1px solid var(--color-border);
   border-radius: 8px;
   overflow: hidden;
@@ -654,21 +1058,252 @@ html[lang|="es"] .rf-i18n-en { display: none; }
   white-space: nowrap;
   max-width: 100%;
 }
+
+/* Segment palette — defined tokens only, no new ones introduced. */
 .plf-seg--ubuntu-old {
   background: color-mix(in srgb, var(--color-muted-foreground) 22%, var(--color-background));
+  color: var(--color-foreground);
 }
 .plf-seg--ubuntu-new {
   background: color-mix(in srgb, var(--color-primary) 22%, var(--color-background));
+  color: var(--color-foreground);
 }
 .plf-seg--upgrade {
   background: color-mix(in srgb, var(--color-highlight) 28%, var(--color-background));
+  color: var(--color-foreground);
+}
+.plf-seg--upgrade-reserved {
+  /* "allocated but idle" — amber at ~70% of its staged intensity. */
+  background: color-mix(in srgb, var(--color-highlight) 18%, var(--color-background));
+  color: color-mix(in srgb, var(--color-foreground) 75%, transparent);
+  background-image: repeating-linear-gradient(
+    45deg,
+    transparent 0 6px,
+    color-mix(in srgb, var(--color-highlight) 10%, transparent) 6px 7px
+  );
 }
 
+/* Legend — small swatches under the bar, so the colour mapping is
+   readable even on a 375px viewport where inline labels may clip. */
+.plf-bar-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: color-mix(in srgb, var(--color-foreground) 70%, transparent);
+}
+.plf-bar-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.plf-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 3px;
+}
+
+.plf-narration {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-foreground);
+}
+
+/* Prev / Next controls */
+.plf-controls {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.plf-btn {
+  appearance: none;
+  padding: 8px 14px;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 160ms ease-out, border-color 160ms ease-out;
+}
+.plf-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-foreground) 5%, var(--color-background));
+  border-color: color-mix(in srgb, var(--color-foreground) 25%, var(--color-border));
+}
+.plf-btn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.plf-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plf-panel,
+  .plf-tab,
+  .plf-btn {
+    transition: none;
+  }
+}
+
+/* Mobile: tablist stays on one row (4 chips wide), counter drops below. */
 @media (max-width: 500px) {
-  .plf-row { grid-template-columns: 90px 1fr; gap: 10px; }
-  .plf-row-title { font-size: 12px; }
-  .plf-bar { height: 40px; }
+  .plf-head { flex-direction: column; align-items: flex-start; gap: 8px; }
   .plf-seg { padding: 4px 6px; font-size: 11px; }
   .plf-seg-label { font-size: 10.5px; }
 }
 
+/* ───────── Install display comparison (D5) — static side-by-side ───────── */
+.idc-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-background);
+  font-family: var(--font-sans);
+}
+
+.idc-panels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.idc-col {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.idc-head {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-foreground) 70%, transparent);
+}
+
+/* The "screen" card — both sides share dimensions so the comparison reads. */
+.idc-screen {
+  position: relative;
+  min-height: 220px;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--color-foreground) 5%, transparent);
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+/* Standard — terminal mock, muted monospace. */
+.idc-term {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+  color: color-mix(in srgb, var(--color-foreground) 65%, transparent);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.idc-term-line { white-space: pre-wrap; }
+.idc-ok {
+  /* Brand sea-green — carries the "not bright terminal green" intent
+     through colour choice rather than alpha dimming (primary-strong is
+     too dim at 14px on the dark surface for AA; var(--color-primary) is
+     the semantic sea-green token and passes AA on both themes). */
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+/* Branded — centred layout. */
+.idc-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  height: 100%;
+  min-height: 188px;
+}
+.idc-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 28px;
+  border: 1px solid color-mix(in srgb, var(--color-foreground) 55%, transparent);
+  border-radius: 4px;
+}
+.idc-logo-text {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  color: color-mix(in srgb, var(--color-foreground) 65%, transparent);
+}
+
+.idc-progress {
+  width: 80%;
+  max-width: 260px;
+  height: 6px;
+  background: color-mix(in srgb, var(--color-highlight) 22%, transparent);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.idc-progress-fill {
+  height: 100%;
+  background: var(--color-highlight);
+  border-radius: 3px;
+}
+.idc-progress-label {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: color-mix(in srgb, var(--color-foreground) 70%, transparent);
+  letter-spacing: 0.04em;
+}
+
+/* Specificity bump: the outer .diagram-wrap figcaption rule applies the
+   mono font and mutes colour; the inner captions of this diagram need
+   sans and their own tone. */
+.idc-wrap figcaption.idc-caption {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.45;
+  color: color-mix(in srgb, var(--color-foreground) 70%, transparent);
+}
+
+/* Narration — three paragraphs; the third is muted and smaller. */
+.idc-narration {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border);
+}
+.idc-narration p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--color-foreground);
+}
+.idc-narration-note {
+  font-size: 12.5px !important;
+  line-height: 1.5 !important;
+  /* 70% mix clears AA for small text on both themes. */
+  color: color-mix(in srgb, var(--color-foreground) 70%, transparent) !important;
+}
+
+/* Mobile: stack, Standard on top. No horizontal scroll inside either card. */
+@media (max-width: 768px) {
+  .idc-panels { grid-template-columns: 1fr; }
+  .idc-screen { min-height: 180px; padding: 14px; }
+  .idc-brand { min-height: 160px; }
+}
