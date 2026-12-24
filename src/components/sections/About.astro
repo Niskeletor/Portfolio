@@ -10,54 +10,26 @@ const isEN = lang === 'en';
     <h2 class="section-title">{t('about.title')}</h2>
     <p class="section-intro">{t('about.intro')}</p>
 
-    <div class="grid lg:grid-cols-[minmax(0,1fr)_400px] gap-10 lg:gap-16 items-start mt-10">
+    <div class="grid lg:grid-cols-[minmax(0,1fr)_260px] gap-10 lg:gap-14 items-start mt-10">
       <div class="min-w-0">
         <p class="m-0" style="font-size: 17px; line-height: 1.7; color: var(--color-foreground);">{t('about.p1')}</p>
         <p class="mt-5" style="font-size: 17px; line-height: 1.7; color: var(--color-muted-foreground);">{t('about.p2')}</p>
-        <blockquote class="signature">{t('about.signature')}</blockquote>
-        <p class="mt-6" style="font-size: 17px; line-height: 1.7; color: var(--color-muted-foreground);">{t('about.p3')}</p>
+        <p class="mt-5" style="font-size: 17px; line-height: 1.7; color: var(--color-muted-foreground);">{t('about.p3')}</p>
+        <blockquote class="signature mt-6">{t('about.signature')}</blockquote>
       </div>
-      <figure class="m-0" aria-label={isEN ? 'FIG 02 — Redundancy topology' : 'FIG 02 — Topología de redundancia'}>
-        <div class="w-full p-5" style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 4px;">
-          <div class="font-mono-token"
-               style="font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--color-muted-foreground); margin-bottom: 14px;">
-            FIG 02 / {isEN ? 'REDUNDANCY TOPOLOGY' : 'TOPOLOGÍA DE REDUNDANCIA'}
-          </div>
-          <svg viewBox="0 0 200 200" width="100%" role="img" aria-hidden="true" style="display: block;">
-            <g fill="none" stroke="var(--color-primary)" stroke-width="1" stroke-opacity="0.7">
-              <path d="M100 30 L39 65" />
-              <path d="M39 65 L39 135" />
-              <path d="M39 135 L100 170" />
-              <path d="M100 170 L161 135" />
-              <path d="M161 135 L161 65" />
-              <path d="M161 65 L100 30" />
-            </g>
-            <g fill="none" stroke="var(--color-primary)" stroke-width="1.5">
-              <path d="M100 100 L100 30" />
-              <path d="M100 100 L39 65" />
-              <path d="M100 100 L39 135" />
-              <path d="M100 100 L100 170" />
-              <path d="M100 100 L161 135" />
-              <path d="M100 100 L161 65" />
-            </g>
-            <g fill="var(--color-surface)" stroke="var(--color-primary)" stroke-width="1.5">
-              <circle cx="100" cy="30"  r="8" />
-              <circle cx="39"  cy="65"  r="8" />
-              <circle cx="39"  cy="135" r="8" />
-              <circle cx="100" cy="170" r="8" />
-              <circle cx="161" cy="135" r="8" />
-              <circle cx="161" cy="65"  r="8" />
-            </g>
-            <circle cx="100" cy="100" r="11"
-                    fill="var(--color-surface)" stroke="var(--color-accent)" stroke-width="2" />
-            <text x="100" y="104" text-anchor="middle"
-                  style="font-family: var(--font-mono); font-size: 10px; fill: var(--color-accent);">★</text>
-          </svg>
-          <p class="mt-3 font-mono-token"
-             style="font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.05em; color: var(--color-muted-foreground); text-align: center;">
-            {isEN ? 'Observability · the critical hub' : 'Observabilidad · el núcleo crítico'}
-          </p>
-        </div>
+      <figure class="m-0">
+        <img
+          src="/profile.jpg"
+          alt={t('about.portrait.alt')}
+          width="230"
+          height="230"
+          loading="lazy"
+          decoding="async"
+          style="display: block; width: 100%; max-width: 230px; height: auto; border-radius: 4px; border: 1px solid var(--color-border);"
+        />
+        <figcaption class="mt-2" style="font-size: 13px; color: var(--color-muted-foreground);">
+          {t('about.portrait.caption')}
+        </figcaption>
       </figure>
     </div>
   </div>

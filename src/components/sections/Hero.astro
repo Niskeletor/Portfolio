@@ -1,84 +1,113 @@
 ---
-import { useTranslations, type Lang } from '../../i18n/utils';
+import { getCollection } from 'astro:content';
+import { useTranslations, getLocalizedPath, type Lang } from '../../i18n/utils';
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const isEN = lang === 'en';
-// R7 — Atlantic editorial hero. R8 — 1200px outer grid, 720px inner column.
-// Owner's name is protagonist; cartographic bearing-lines background is
-// scoped to .hero only; no SYS-NN kicker, no terminal, no arrows.
+
+// Featured case summary shown on the right-hand half of the hero (desktop
+// only). Reads from the first case study by order.
+const allRaw = await getCollection('case-studies') || [];
+const studies = allRaw
+  .filter((entry) => entry.id.startsWith(`${lang}/`) && !entry.data.draft)
+  .sort((a, b) => (a.data.order ?? 100) - (b.data.order ?? 100));
+const featured = studies[0];
+const featuredHref = featured
+  ? getLocalizedPath(`/case-studies/${featured.id.split('/').slice(1).join('/')}`, lang)
+  : getLocalizedPath('/#projects', lang);
 ---
 <section id="hero" class="hero" aria-label={isEN ? 'Introduction' : 'Introducción'}
-         style="background-color: var(--color-background); position: relative; overflow: hidden; padding-top: clamp(80px, 10vw, 128px); padding-bottom: clamp(64px, 8vw, 96px);">
-  <!-- Cartographic bearing-lines background (R7 Part D).
-       Scoped behind the hero column. Decorative, informational grid: dots,
-       cross-marks, a labeled coordinate point, two horizontal bearings. -->
-  <svg aria-hidden="true"
-       style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0;"
-       preserveAspectRatio="none" viewBox="0 0 1200 800">
-    <defs>
-      <pattern id="hero-dots" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse">
-        <circle cx="1" cy="1" r="1" fill="var(--color-primary)" fill-opacity="0.08" />
-      </pattern>
-      <g id="hero-cross">
-        <line x1="-6" y1="0" x2="6" y2="0" stroke="var(--color-primary)" stroke-width="1.5" stroke-opacity="0.25" />
-        <line x1="0" y1="-6" x2="0" y2="6" stroke="var(--color-primary)" stroke-width="1.5" stroke-opacity="0.25" />
-      </g>
-    </defs>
-    <rect width="100%" height="100%" fill="url(#hero-dots)" />
-    <!-- Two bearing lines across the hero (y=40% / y=70% of 800), tidal -->
-    <line class="bearing-line-upper" x1="0" y1="320" x2="1200" y2="320" stroke="var(--color-primary)" stroke-width="1" stroke-opacity="0.25" />
-    <line class="bearing-line-lower" x1="0" y1="560" x2="1200" y2="560" stroke="var(--color-primary)" stroke-width="1" stroke-opacity="0.25" />
-    <!-- Cross-marks every 160px starting at (160, 160) -->
-    <use href="#hero-cross" x="160" y="160" />
-    <use href="#hero-cross" x="320" y="160" />
-    <use href="#hero-cross" x="480" y="160" />
-    <use href="#hero-cross" x="640" y="160" />
-    <use href="#hero-cross" x="800" y="160" />
-    <use href="#hero-cross" x="960" y="160" />
-    <use href="#hero-cross" x="160" y="480" />
-    <use href="#hero-cross" x="320" y="480" />
-    <use href="#hero-cross" x="480" y="480" />
-    <use href="#hero-cross" x="640" y="480" />
-    <use href="#hero-cross" x="800" y="480" />
-    <use href="#hero-cross" x="960" y="480" />
-    <!-- Pulsing cross-mark, top-right quadrant. The coordinates are rendered
-         once, as text, in the hero column (no duplicate SVG label). -->
-    <g transform="translate(960 240)">
-      <g class="hero-cross-primary">
-        <line x1="-12" y1="0" x2="12" y2="0" stroke="var(--color-primary)" stroke-width="1.5" />
-        <line x1="0" y1="-12" x2="0" y2="12" stroke="var(--color-primary)" stroke-width="1.5" />
-      </g>
-    </g>
-  </svg>
+         style="background-color: var(--color-background); position: relative; overflow: hidden; padding-top: clamp(64px, 8vw, 96px); padding-bottom: clamp(48px, 6vw, 72px);">
+  <div class="mx-auto px-6 relative" style="max-width: 1200px;">
+    <div class="grid lg:grid-cols-[minmax(0,1fr)_320px] gap-10 lg:gap-14 items-start">
+      <div class="min-w-0" style="max-width: 720px;">
+        <!-- Tier 1 — Name -->
+        <h1 class="hero-name">Pablo Nistal</h1>
 
-  <!-- R8 — outer container anchors to the 1200px grid shared with the rest of
-       the page; inner column keeps the 720px editorial reading line. -->
-  <div class="mx-auto px-6 relative" style="max-width: 1200px; z-index: 1;">
-    <div style="max-width: 720px;">
-      <h1 class="hero-name">Pablo Nistal</h1>
+        <!-- Tier 2 — What he does (one line) -->
+        <p class="hero-offer">{t('hero.offer')}</p>
 
-      <!-- R10 — offer line: what is sold, to whom, from how much (DESIGN.md §1:
-           understood in <10 s). Names and price mirror the Services section. -->
-      <p class="hero-offer">{t('hero.offer')}</p>
+        <!-- Tier 3 — Proof (what the cases show) -->
+        <p class="hero-intro">{t('hero.intro')}</p>
 
-      <p class="hero-intro">{t('hero.intro')}</p>
+        <hr class="hero-rule" />
 
-      <p class="hero-coords">43.3864° N · 8.4064° W · Torre de Hércules</p>
+        <p class="hero-status" set:html={t('hero.status.prose')}></p>
 
-      <hr class="hero-rule" />
-
-      <p class="hero-status" set:html={t('hero.status.prose')}></p>
-
-      <!-- Primary CTA: scroll to case studies (DESIGN.md §1 — portfolio no longer sells services). -->
-      <div class="hero-ctas" style="margin-top: 2rem; display: flex; gap: 1rem; flex-wrap: wrap;">
-        <a href="#projects" class="cta-primary">
-          {t('hero.cta.projects')}
-        </a>
-        <a href="/cv.pdf?v=2026-12-24" class="cta-secondary" download>
-          {isEN ? 'Download CV (PDF)' : 'Descargar CV (PDF)'}
-        </a>
+        <div class="hero-ctas" style="margin-top: 1.5rem; display: flex; gap: 1rem; flex-wrap: wrap;">
+          <a href="#projects" class="cta-primary">{t('hero.cta.projects')}</a>
+          <a href="/cv.pdf?v=2026-12-24" class="cta-secondary" download>
+            {isEN ? 'Download CV (PDF)' : 'Descargar CV (PDF)'}
+          </a>
+        </div>
       </div>
+
+      {featured && (
+        <aside class="hidden lg:block hero-featured" aria-label={isEN ? 'Featured case study' : 'Caso de estudio destacado'}>
+          <div class="hero-featured-kicker">{isEN ? 'Featured case' : 'Caso destacado'}</div>
+          <h2 class="hero-featured-title">{featured.data.title}</h2>
+          {featured.data.oneLiner && (
+            <p class="hero-featured-line">{featured.data.oneLiner}</p>
+          )}
+          {featured.data.impact && (
+            <p class="hero-featured-impact">{featured.data.impact}</p>
+          )}
+          <a href={featuredHref} class="hero-featured-link">
+            {isEN ? 'Read the case →' : 'Leer el caso →'}
+          </a>
+        </aside>
+      )}
     </div>
   </div>
 </section>
+
+<style>
+  .hero-featured {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-left: 3px solid var(--color-primary);
+    border-radius: 4px;
+    padding: 20px 20px 22px;
+  }
+  .hero-featured-kicker {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-muted-foreground);
+    margin-bottom: 10px;
+  }
+  .hero-featured-title {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.3;
+    color: var(--color-foreground);
+    font-weight: 600;
+  }
+  .hero-featured-line {
+    margin-top: 10px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--color-muted-foreground);
+  }
+  .hero-featured-impact {
+    margin-top: 10px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--color-foreground);
+  }
+  .hero-featured-link {
+    display: inline-block;
+    margin-top: 14px;
+    font-size: 14px;
+    color: var(--color-primary);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .hero-featured-link:hover,
+  .hero-featured-link:focus-visible {
+    text-decoration: underline;
+  }
+</style>

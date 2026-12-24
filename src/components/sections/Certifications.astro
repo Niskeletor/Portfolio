@@ -6,74 +6,60 @@ const t = useTranslations(lang);
 const isEN = lang === 'en';
 
 const obtainedCerts = [
-  { name: 'Zabbix Certified Specialist (ZCS)', year: '2026' },
-];
-
-const inProgress = [
-  { name: 'Zabbix Certified Professional (ZCP)', eta: isEN ? 'expected 2027' : 'prevista 2027' },
-  { name: 'Certified Kubernetes Administrator (CKA)', eta: isEN ? 'expected 2027' : 'prevista 2027' },
+  { name: 'Zabbix Certified Specialist', year: '2026' },
+  { name: 'Microsoft Certified: Azure Fundamentals (AZ-900)', year: '2024' },
+  { name: isEN
+      ? 'PCEP — Certified Entry-Level Python Programmer'
+      : 'PCEP — Certified Entry-Level Python Programmer', year: '2023' },
 ];
 
 const education = [
   {
-    degree: isEN ? 'BSc Computer Engineering' : 'Grado en Ingeniería Informática',
-    school: 'Universitat Oberta de Catalunya',
-    period: isEN ? 'In progress · expected 2029' : 'En curso · previsto 2029',
-  },
-  {
-    degree: isEN ? 'Higher Technical Diploma (EQF level 5) in Multiplatform Application Development' : 'FP superior en Desarrollo de Aplicaciones Multiplataforma',
+    degree: isEN
+      ? 'Higher vocational diploma in Multiplatform Application Development'
+      : 'FP superior en Desarrollo de Aplicaciones Multiplataforma',
     school: 'Universidad Nebrija',
     period: '2024',
   },
   {
-    degree: isEN ? 'Higher Technical Diploma (EQF level 5) in Telecommunications & IT Systems' : 'FP superior en Sistemas de Telecomunicaciones e Informáticos',
+    degree: isEN
+      ? 'Higher vocational diploma in Telecommunications & IT Systems'
+      : 'FP superior en Sistemas de Telecomunicaciones e Informáticos',
     school: 'IES Xunqueira II',
     period: '2005',
   },
 ];
 ---
-<section id="certifications" class="section-rhythm px-6">
+<section id="certifications" class="section-rhythm px-6" aria-label="Certifications">
   <div class="max-w-6xl mx-auto">
-    <h2 class="section-title">{t('certs.title')} <span style="color: var(--color-primary);">{t('certs.subtitle')}</span></h2>
-    <div class="grid md:grid-cols-2 gap-6">
-      <div class="card p-6">
-        <h3 class="text-sm font-semibold uppercase tracking-wider mb-4" style="color: var(--color-muted-foreground); letter-spacing: 0.08em">
-          {isEN ? 'Certifications — Obtained' : 'Certificaciones — Obtenidas'}
+    <h2 class="section-title">{t('certs.title')}</h2>
+    <div class="grid md:grid-cols-2 gap-8 mt-6">
+      <div>
+        <h3 class="text-[13px] font-semibold uppercase tracking-wider mb-4" style="color: var(--color-muted-foreground); letter-spacing: 0.08em;">
+          {isEN ? 'Certifications' : 'Certificaciones'}
         </h3>
-        <ul class="space-y-3">
+        <ul class="list-none m-0 p-0 flex flex-col gap-3">
           {obtainedCerts.map(c => (
-            <li class="flex items-baseline justify-between gap-4 text-sm">
-              <span style="color: var(--color-foreground)">{c.name}</span>
-              <span class="font-mono-token text-xs text-muted" style="font-family: var(--font-mono)">{c.year}</span>
+            <li class="flex items-baseline justify-between gap-4" style="font-size: 15px; color: var(--color-foreground);">
+              <span>{c.name}</span>
+              <span class="font-mono-token" style="font-family: var(--font-mono); font-size: 13px; color: var(--color-muted-foreground);">{c.year}</span>
             </li>
           ))}
         </ul>
-        {inProgress.length > 0 && (
-          <div class="mt-5 pt-5 border-t border-token">
-            <p class="text-xs uppercase tracking-wider mb-3" style="color: var(--color-muted-foreground); letter-spacing: 0.08em">
-              {isEN ? 'In progress' : 'En curso'}
-            </p>
-            <ul class="space-y-2 text-sm">
-              {inProgress.map(c => (
-                <li class="flex items-baseline justify-between gap-4">
-                  <span style="color: var(--color-foreground)">{c.name}</span>
-                  <span class="font-mono-token text-xs text-muted" style="font-family: var(--font-mono)">{c.eta}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
       </div>
-      <div class="card p-6">
-        <h3 class="text-sm font-semibold uppercase tracking-wider mb-4" style="color: var(--color-muted-foreground); letter-spacing: 0.08em">
+      <div>
+        <h3 class="text-[13px] font-semibold uppercase tracking-wider mb-4" style="color: var(--color-muted-foreground); letter-spacing: 0.08em;">
           {isEN ? 'Education' : 'Formación'}
         </h3>
-        <ul class="space-y-4">
+        <ul class="list-none m-0 p-0 flex flex-col gap-3">
           {education.map(e => (
-            <li class="text-sm">
-              <p style="color: var(--color-foreground)" class="font-medium">{e.degree}</p>
-              <p style="color: var(--color-muted-foreground)">{e.school}</p>
-              <p class="font-mono-token text-xs mt-0.5" style="font-family: var(--font-mono); color: var(--color-primary)">{e.period}</p>
+            <li>
+              <p class="m-0 font-medium" style="font-size: 15px; color: var(--color-foreground);">{e.degree}</p>
+              <p class="mt-0.5" style="font-size: 14px; color: var(--color-muted-foreground);">
+                {e.school}
+                <span class="mx-2" aria-hidden="true">·</span>
+                <span class="font-mono-token" style="font-family: var(--font-mono); font-size: 13px;">{e.period}</span>
+              </p>
             </li>
           ))}
         </ul>
