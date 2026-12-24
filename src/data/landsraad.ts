@@ -78,10 +78,10 @@ export const topologyNodes: Node<LandsraadNodeData>[] = [
     data: { label: 'pve-04 · Dorado', rackPlate: 'pve-04 · Dorado\nN100 · QuickSync', rank: 3 } },
   { id: 'nextcloud', parentId: 'dorado', extent: 'parent', type: 'service', position: { x: 0, y: 0 }, data: { label: 'family-sync', role: 'LXC · Nextcloud + Immich', rank: 0 } },
 
-  // Perseus (dormant)
+  // Perseus — hypervisor runs continuously; the GPU VM on it comes up on demand.
   { id: 'perseus', type: 'hypervisor', position: { x: 0, y: 0 },
-    data: { label: 'pve-gpu · Perseus', rackPlate: 'pve-gpu · Perseus\n251 GB · RTX 5060 Ti', status: 'dormant', rank: 3 } },
-  { id: 'control-host', parentId: 'perseus', extent: 'parent', type: 'service', position: { x: 0, y: 0 }, data: { label: 'control-host VM', role: 'Ollama · WebUI · ComfyUI', logo: 'ollama', status: 'dormant', rank: 0 } },
+    data: { label: 'pve-gpu · Perseus', rackPlate: 'pve-gpu · Perseus\n251 GB · RTX 5060 Ti', rank: 3 } },
+  { id: 'control-host', parentId: 'perseus', extent: 'parent', type: 'service', position: { x: 0, y: 0 }, data: { label: 'control-host VM', role: 'Ollama · WebUI · ComfyUI · on-demand', logo: 'ollama', status: 'dormant', rank: 0 } },
 ];
 
 // R10 fixes, aligned with the article prose:
@@ -145,19 +145,19 @@ export const gitopsEdges: Edge[] = [
 
 // ---------- §5.5 Observability lives in src/data/observability.ts ----------
 
-// ---------- §5.2 Omnius (entirely dormant) ----------
+// ---------- §5.2 Omnius — hypervisor on; GPU VM on-demand ----------
 export const omniusNodes: Node<LandsraadNodeData>[] = [
   { id: 'user',  type: 'service', position: { x: 20,  y: 130 }, data: { label: 'User (LAN / Tailscale)', logo: 'tailscale', variant: 'edge' } },
   { id: 'apps',  type: 'service', position: { x: 20,  y: 240 }, data: { label: 'Own apps',               role: 'local API', logo: 'docker', variant: 'edge' } },
 
   { id: 'perseus-sub', type: 'hypervisor', position: { x: 260, y: 40 },
     style: { width: 440, height: 340 },
-    data: { label: 'Perseus · dormant', rackPlate: 'pve-gpu · Perseus\n251 GB · RTX 5060 Ti', status: 'dormant' } },
+    data: { label: 'Perseus', rackPlate: 'pve-gpu · Perseus\n251 GB · RTX 5060 Ti' } },
 
-  { id: 'ollama', parentId: 'perseus-sub', extent: 'parent', type: 'service', position: { x: 20,  y: 70  }, data: { label: 'Ollama',     role: 'mistral-small 3.1',         logo: 'ollama', status: 'dormant' } },
-  { id: 'webui',  parentId: 'perseus-sub', extent: 'parent', type: 'service', position: { x: 240, y: 70  }, data: { label: 'Open WebUI', role: 'chat UI',                   logo: 'ollama', status: 'dormant' } },
-  { id: 'comfy',  parentId: 'perseus-sub', extent: 'parent', type: 'service', position: { x: 240, y: 170 }, data: { label: 'ComfyUI',    role: 'image generation',          logo: 'nvidia', status: 'dormant' } },
-  { id: 'gpu',    parentId: 'perseus-sub', extent: 'parent', type: 'service', position: { x: 20,  y: 220 }, data: { label: 'RTX 5060 Ti 16 GB', role: 'VFIO passthrough',    logo: 'nvidia', status: 'dormant' } },
+  { id: 'ollama', parentId: 'perseus-sub', extent: 'parent', type: 'service', position: { x: 20,  y: 70  }, data: { label: 'Ollama',     role: 'mistral-small 3.1 · on-demand', logo: 'ollama', status: 'dormant' } },
+  { id: 'webui',  parentId: 'perseus-sub', extent: 'parent', type: 'service', position: { x: 240, y: 70  }, data: { label: 'Open WebUI', role: 'chat UI · on-demand',           logo: 'ollama', status: 'dormant' } },
+  { id: 'comfy',  parentId: 'perseus-sub', extent: 'parent', type: 'service', position: { x: 240, y: 170 }, data: { label: 'ComfyUI',    role: 'image generation · on-demand',  logo: 'nvidia', status: 'dormant' } },
+  { id: 'gpu',    parentId: 'perseus-sub', extent: 'parent', type: 'service', position: { x: 20,  y: 220 }, data: { label: 'RTX 5060 Ti 16 GB', role: 'VFIO passthrough',        logo: 'nvidia', status: 'dormant' } },
 ];
 
 export const omniusEdges: Edge[] = [

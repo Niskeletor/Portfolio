@@ -418,10 +418,15 @@
   }
 
   /* R7 — compact mono tech pill, now sea-green on a translucent surface
-     (moss removed). Reused for tech-tag and case-study stacks. */
+     (moss removed). Reused for tech-tag and case-study stacks.
+     inline-flex + align-items center keeps the mono glyph centred
+     inside the pill (plain inline-block sits on the baseline, which
+     reads as top-aligned with this font / line-height). */
   .chip-mono, .tech-tag {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
     padding: 4px 10px;
+    min-height: 22px;
     border-radius: 999px;
     background: color-mix(in oklab, var(--color-primary) 14%, transparent);
     /* R10 — ink pulled towards the foreground: lighter on dark, darker on
@@ -429,7 +434,7 @@
     color: color-mix(in oklab, var(--color-primary) 70%, var(--color-foreground));
     font-family: var(--font-mono);
     font-size: 11px;
-    line-height: 16px;
+    line-height: 1;
     letter-spacing: 0;
     border: none;
   }
@@ -609,7 +614,6 @@
     font-size: 14px;
     letter-spacing: 0;
     color: var(--color-muted-foreground);
-    text-transform: lowercase;
   }
   .trust-stat-value {
     font-family: var(--font-mono);
