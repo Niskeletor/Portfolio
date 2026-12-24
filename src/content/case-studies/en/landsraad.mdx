@@ -50,7 +50,7 @@ import OmniusArchitecture from '../../../components/diagrams/OmniusArchitecture.
 
 > *I run this at home because production shouldn't be the first time I debug it.*
 
-## Overview
+## Summary
 
 Landsraad is a 4+1-node Proxmox lab I operate as if it were production.
 It runs **6 K3s nodes** with an **etcd quorum of 2 of 3**, **9 Docker
@@ -269,9 +269,9 @@ an SLO or an error budget today.
 
 ## The AI stack — Perseus + control-host, dormant
 
-**Status: in reposo (dormant) several months ago** — idle by cost
-decision, not failure. The hardware and the stack are intact and come
-back on demand.
+**Status: dormant for several months** — idle by cost decision, not
+failure. The hardware and the stack are intact and come back on
+demand.
 
 <figure class="diagram-wrap">
   <div class="diagram-title">Perseus / control-host — local LLM + image generation (dormant)</div>
@@ -282,7 +282,7 @@ back on demand.
     Perseus is a dedicated Proxmox hypervisor with 251 GB RAM and an
     RTX 5060 Ti 16 GB passed through via VFIO to the control-host VM
     (Ollama, Open WebUI, ComfyUI). The whole subflow renders dimmed with
-    a ⏸ marker — in reposo several months ago.
+    a ⏸ marker — dormant for several months.
   </figcaption>
 </figure>
 

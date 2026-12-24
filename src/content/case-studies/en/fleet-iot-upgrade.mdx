@@ -30,12 +30,11 @@ import ReinstallLifecycleFlow from '../../../components/diagrams/ReinstallLifecy
 import PartitionLifecycleStepper from '../../../components/diagrams/PartitionLifecycleStepper.tsx';
 import InstallDisplayComparison from '../../../components/diagrams/InstallDisplayComparison.tsx';
 
-## Context
+## Summary
 
-Inside a consulting engagement, for a European device-fleet operator.
-More than 700 endpoints already in production, migrated from Ubuntu
-20.04 to 24.04 remotely. Implementation with Ansible and WireGuard,
-with AI assistance.
+Remote migration of more than 700 Linux endpoints to Ubuntu 24.04
+LTS, with hardware pre-checks, batch rollout and retries over 5G
+drops. Implementation with Ansible and WireGuard, AI-assisted.
 
 <figure class="diagram-wrap">
   <div class="diagram-title">System architecture — dual-connectivity management topology</div>
@@ -113,34 +112,33 @@ with AI assistance.
 
 ## Problem
 
-More than 700 geographically distributed IoT playback endpoints needed
-migration from Ubuntu 20.04 LTS to 24.04 LTS, with zero on-site
-intervention budget and strict uptime windows during operating hours.
+More than 700 endpoints already in production, geographically
+distributed, with 5G connectivity and no reasonable on-site access.
+They had to jump from Ubuntu 20.04 to 24.04 without sending anyone to
+each location.
 
-## What I built
+## What I did
 
-- **Custom hands-off autoinstall ISO** (Ubuntu 24.04 live-server
-  based), with a GRUB boot menu offering preserve-vs-wipe modes.
-- Pre-flight hardware/requirements checks executed by the ISO before
-  touching disks.
-- A dedicated `CONFIG` partition created and populated before the
-  destructive step — saving the device's unique identity, WireGuard
-  keys, the proprietary fleet-config schema and inventory metadata for
-  automatic post-install restoration.
-- Full orchestration from Ansible (per-device play, serialized
-  rollouts, retry tooling for failed targets), with a retry list
-  regenerator that iterates on the remaining population.
-- End-to-end monitoring from Zabbix: pre-upgrade dashboard, during-run
-  active-check noise suppression via maintenance windows, post-upgrade
-  smoke checks.
+- Self-installing Ubuntu 24.04 ISO that upgrades while preserving the
+  device's identity and adapts to the hardware it finds.
+- Orchestration from Ansible over WireGuard, in batches, with retries
+  for 5G drops.
+- Zabbix watches before, during and after: noise is silenced during
+  the migration window and smoke checks run once the batch is done.
+
+## Decisions and alternatives
+
+ISO + reboot instead of an in-place upgrade: more predictable, resets
+inconsistent state, and the pipeline base already existed. 5G-specific
+retries instead of a "we will fix it later" footnote.
 
 ## Result
 
-- More than 700 endpoints migrated from Ubuntu 20.04 to 24.04 LTS over the campaign, with the rollout done in batches so that 5G drops could be retried without losing progress.
-- The ISO + Ansible layer becomes the standard remote upgrade path for that client's fleet.
+More than 700 endpoints migrated remotely. The ISO + Ansible layer
+becomes the standard remote upgrade path for that client's fleet.
 
 ## What I learned
 
-The single most important design decision was making the ISO
-*idempotent against partial failure* — if the box reboots mid-process,
-it resumes correctly. Everything else was plumbing.
+The decisive design choice was making the process **idempotent against
+partial failures** — if a box reboots mid-process, the next boot
+resumes correctly. Everything else was plumbing.

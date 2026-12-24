@@ -25,28 +25,30 @@ metrics:
 
 import CredentialCountdown from '../../../components/diagrams/CredentialCountdown.tsx';
 
-## Context
+## Summary
 
-Inside a consulting engagement. Internal product, now in live operation.
+Python service that sends proactive, personalised Microsoft Teams
+direct messages ahead of VPN credential expiry. Live in production
+since late 2026. Zabbix detects failed or late runs.
 
 ## Problem
 
-VPN credentials expire on a rolling basis across many users. Reactive
-expiry-day lockouts generated support tickets and business friction.
-The team wanted **proactive, personalised** nudges delivered **inside
-Microsoft Teams**, not another email that gets ignored.
+Until now, credentials got blocked on the same day they expired. The
+first warning the user received was already a lockout. The event had
+to be turned from reactive into proactive and personal.
 
-## What I built
+## What I did
 
-- A scheduled service that queries the identity source for upcoming
-  expirations, computes per-user countdown thresholds
-  (30 / 15 / 7 / 0 / overdue), and direct-messages affected users in
-  Microsoft Teams.
-- Backed by **Azure Bot Service** + the **`botbuilder-python`** SDK —
-  a single-tenant bot registered in the internal Entra ID.
-- **End-to-end self-observability** through Zabbix: custom template,
-  items for last-run timestamp and last-run success, triggers on
-  staleness (>26h) and on failure.
+- A scheduler (systemd timer) that reads Entra ID, computes a
+  per-user countdown and applies the configured warning thresholds
+  (30 / 15 / 7 / 0 / overdue).
+- A Python service built on `botbuilder-python` behind Azure Bot
+  Service that sends the DM to the user and, if there is no response,
+  to the alerts channel.
+- Zabbix items that watch the last run (timestamp and success) and
+  fire if it is more than 26 hours late or has failed.
+- Deployment with Ansible and a systemd timer; secrets kept out of
+  the repo.
 - Pivoted from an earlier Power Automate design after limits and
   governance pain made it the wrong tool for the job.
 
@@ -65,17 +67,23 @@ Microsoft Teams**, not another email that gets ignored.
   </figcaption>
 </figure>
 
-## Impact
+## Decisions and alternatives
 
-- **Live in production** since late 2026, running daily on a weekday
-  schedule (Europe/Madrid hours).
-- First real production DM delivered on the expected date without
-  manual intervention.
-- Full observability layer in place before reliance on the service
-  grew.
+No LLMs in the hot path: the logic is deterministic and reviewable.
+The service ships with its own metrics — nothing is assumed to be
+"self-evident if it falls over".
+
+## Result
+
+The warning reaches the user in their personal channel before the
+lockout. Failed or late runs are detected by Zabbix. First real
+production DM was delivered on the expected date without manual
+intervention.
 
 ## What I learned
 
-"Production AI" doesn't necessarily mean LLMs in the hot path. It can
-mean a scheduler with judgement embedded in business rules, deployed
-with real SLIs. **Choose the simplest thing that actually ships.**
+Clear business rules matter more than technical complexity. Sending a
+DM is not the hard part — defining *exactly when* is. "Production AI"
+does not necessarily mean an LLM in the hot path; it can mean a
+scheduler with judgement embedded in business rules, shipped with
+real SLIs. Choose the simplest thing that actually ships.
