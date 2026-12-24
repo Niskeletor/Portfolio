@@ -6,18 +6,19 @@ Fuente de verdad del diseño del portfolio. Cualquier agente (Claude Design, Cla
 
 ## 1. Objetivo y público
 
-- **Quién visita:** recruiters EU buscando perfil senior DevOps/SRE en remoto, y CTOs / responsables técnicos de empresas DACH que valoran contratar servicios freelance.
-- **Qué deben entender en menos de 10 segundos:** quién soy, qué servicios ofrezco, cuánto cuestan aproximadamente y cómo reservar una llamada.
-- **Conversión principal:** reservar la llamada de 30 min (Calendly). Secundaria: descargar CV.
+- **Quién visita:** recruiters y responsables técnicos (tech leads, hiring managers) en empresas europeas que miran perfiles DevOps/SRE en remoto.
+- **Qué deben entender en menos de 10 segundos:** quién soy, qué hago, y poder abrir un caso de estudio.
+- **Conversión principal:** abrir un caso de estudio. Secundaria: descargar CV.
+- **Lo que NO es:** una landing de servicios. No se venden paquetes, no hay tarifas, no hay Calendly, no hay "fractional SRE", "add-on", "engagement".
 - **Tono visual:** ingeniería demostrable, no espectáculo. Moderno, sobrio, denso en información, rápido.
 
 ## 2. Principios
 
-1. **El portfolio es un proyecto de ingeniería en sí mismo**: métricas reales, infraestructura real, despliegue GitOps visible.
-2. **Servicios y CTA siempre por encima del scroll.** Lo técnico refuerza la venta, no la sustituye.
-3. **Progressive enhancement**: todo el contenido es HTML estático legible sin JavaScript. Las islas interactivas (diagrama, estado) añaden, nunca bloquean.
+1. **El portfolio es un proyecto de ingeniería en sí mismo**: cifras honestas, infraestructura real, despliegue visible.
+2. **Los casos de estudio son el centro.** La página de inicio los presenta; no hay sección de "Servicios" ni "Engagement".
+3. **Progressive enhancement**: todo el contenido es HTML estático legible sin JavaScript. Las islas interactivas (diagrama) añaden, nunca bloquean.
 4. **Movimiento con propósito**: las animaciones guían la lectura; ninguna oculta contenido si falla o si el usuario pide menos movimiento.
-5. **Honestidad operacional**: el estado del homelab se muestra como SLO de 30 días, no como semáforo en tiempo real.
+5. **Honestidad operacional**: nada de SLO ni uptime hasta que exista `/api/status`. Cualquier cifra la puede defender el owner.
 
 ## 3. Referencias y dirección elegida
 
@@ -55,27 +56,28 @@ No trasladar:
 
 ## 4. Lo que NO se toca
 
-- `src/content/**` (MDX de blog y case studies): solo se cambian layouts y componentes que los renderizan.
+- `src/content/**` (MDX de blog y case studies): solo se cambian layouts, componentes que los renderizan y, de forma coordinada con el owner, el cuerpo cuando una cifra o un claim se retira.
 - Estructura i18n: `/` inglés, `/es/` español. Todo cambio se verifica en ambas.
-- Copys de servicios, precios y condiciones (salvo petición explícita).
 - Fuentes IBM Plex autoalojadas (OFL) y ausencia de trackers.
 
 ## 5. Estructura de la home
 
 Orden actual (`src/pages/index.astro` y `src/pages/es/index.astro`):
 
-1. Nav (About, Case studies, Services, Stack, Experience, Contact, tema, ES).
-2. **Hero**: nombre → **línea de oferta** (qué vendo, a quién y desde cuánto; `hero.offer`) → frase de personalidad → situación actual → CTA principal **"Reservar llamada de 30 min"** + secundario **CV**. Todo visible sin hacer scroll en 1440×900.
-3. **Trust zone**: tres cifras + "shipped via GitHub Actions" + frase de Landsraad. Ocupa el sitio de la franja de estado.
-4. **Services** con precios y duración, más **Engagement terms** con CTA.
-5. **Selected work** (caso destacado + tarjetas; con un número impar de tarjetas, la última ocupa las dos columnas).
-6. **Landsraad**: pipeline GitOps, topología, contadores verificados y enlace al case study.
-7. **Technical expertise** (stack con iconos).
-8. About, Experience, Certifications, Contact.
+1. **Nav** sticky (Cases, Experience, Lab, About, Contact, tema, ES).
+2. **Hero**: nombre → **línea de oferta** (qué hago; `hero.offer`) → frase de personalidad → situación actual → CTA principal **"View case studies"** → `#projects` + secundario **CV**.
+3. **Trust zone (stats)**: tres cifras sin marco, sin ≈ ni %.
+4. **Case studies**: caso destacado con su propio tratamiento (borde izquierdo primario, sin caja gris) + tarjetas; datos leídos del propio frontmatter (title, impact, metrics, stack, type: client|lab).
+5. **Experience**.
+6. **Lab**: Landsraad + Odisea Indie (sin falsos dots de live-status).
+7. **Stack** (iconos).
+8. **About** (con foto real).
+9. **Certifications**.
+10. **Contact** (email + LinkedIn + GitHub; sin Calendly).
 
-**Franja de estado (`StatusStrip.astro`)**: está **sin conectar a propósito**. Sus valores (`≈99.9 %` de SLO, `12/12` apps) contradicen el "No uptime % claimed today" de Landsraad y las 11 apps del diagrama. Solo se conecta cuando lea de `/api/status` o con cifras verificadas.
+Cada caso de estudio sigue la **plantilla uniforme**: resumen (3 líneas) → problem → what I did → decisions and alternatives → result → what I learned. Máximo 2 diagramas por caso, inline con el texto que los explica.
 
-**Pendiente**: el caso destacado tenía un hueco para un extracto de dashboard. Está oculto hasta que exista la captura real anonimizada (claves `projects.grafana.*`).
+**Franja de estado (`StatusStrip.astro`)**: desconectada. Solo se vuelve a usar cuando lea de `/api/status`.
 
 ## 6. Tokens visuales
 

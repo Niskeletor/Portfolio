@@ -5,20 +5,14 @@ const { lang } = Astro.props;
 const t = useTranslations(lang);
 const isEN = lang === 'en';
 
-// Handles below are owner-published. Correction #6 protects against invented
-// ones; we keep the existing real values rather than regressing to [handle].
+// Email + LinkedIn + GitHub. No Calendly: the portfolio no longer sells
+// services (DESIGN.md §1).
 const cards = [
-  {
-    href: 'https://calendly.com/nistall',
-    label: t('contact.card.call'),
-    sub: t('contact.card.call.sub'),
-    accent: true,
-    svg: `<rect x="3.5" y="5" width="17" height="15" rx="1.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>`,
-  },
   {
     href: 'mailto:pablo@nistall.dev',
     label: t('contact.card.email'),
     sub: t('contact.card.email.sub'),
+    accent: true,
     svg: `<rect x="3.5" y="5.5" width="17" height="13" rx="1.5"/><path d="M4 7l8 6 8-6"/>`,
   },
   {
@@ -40,7 +34,7 @@ const cards = [
     <h2 class="section-title">{t('contact.title')}</h2>
     <p class="section-intro">{t('contact.intro')}</p>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-8">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-8">
       {cards.map((c) => (
         <a href={c.href} target="_blank" rel="noopener noreferrer"
            class="flex items-center gap-3.5 p-4"

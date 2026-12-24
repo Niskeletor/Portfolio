@@ -1,12 +1,53 @@
 ---
 title: "MCP + Claude Code — flujo DevOps"
-description: "Uso diario de infraestructura de agentes de IA en producción con aislamiento por directorio y gobernanza."
-pubDate: 2026-12-04
-draft: true
-order: 999
-tags: []
-stack: []
+description: "Uso diario de infraestructura de agentes de IA en una consultora con varios clientes, separados por convención y permisos."
+oneLiner: "Operaciones asistidas por IA, con los clientes separados por convención y permisos."
+impact: "Uso diario para preparar playbooks, triage de incidencias y tickets; los clientes se mantienen separados por convención y permisos."
+pubDate: 2026-11-15
+order: 60
+stack:
+  - "Claude Code"
+  - "Model Context Protocol (MCP)"
+  - "Anthropic ecosystem"
+  - "Python"
+  - "Bash"
+  - "Ansible"
+  - "Git"
+  - "Zabbix"
+  - "systemd"
+  - "Jira / Confluence (Atlassian Cloud)"
+tags: ["mcp", "ia", "devops"]
+metrics:
+  - { label: "Clientes",           value: "separados por directorio" }
+  - { label: "Servidores MCP",     value: "5+" }
+  - { label: "Skills propios",     value: "en uso" }
+type: client
+category: DevOps asistido por IA
 ---
 
-> Traducción pendiente de revisión por el autor. La versión en inglés
-> es la autorizada: véase `/case-studies/mcp-devops-workflow`.
+## Resumen
+
+Uso diario de Claude Code con varios servidores MCP (Atlassian, Git, Context7, Perplexity, Puppeteer) dentro de una consultora con varios clientes. Los clientes se mantienen separados por convención y permisos (un directorio por cliente, scopes en los tokens, revisiones antes de commit).
+
+## Problema
+
+Trabajar con varios clientes a la vez y herramientas con acceso amplio exige no mezclar contextos ni credenciales. La separación no puede depender de la memoria del operador.
+
+## Lo que hice
+
+- Un directorio por cliente, con su `CLAUDE.md` propio y los contextos cargados solo al abrirlo.
+- MCPs con alcance acotado y lectura/escritura separadas según el servidor.
+- Hook global pre-commit con TruffleHog para detectar secretos.
+- Skills propios (por ejemplo, ciclo de parcheo, generación de tickets) reutilizables entre clientes.
+
+## Decisiones y alternativas
+
+Separación por convención y permisos en lugar de sandbox de kernel: es lo que encajaba en el entorno real, revisable y que el equipo puede mantener.
+
+## Resultado
+
+El patrón sostiene el trabajo diario: playbooks, triage de incidencias, tickets. Los clientes se mantienen aparte por cómo está organizado el entorno, no por disciplina sola.
+
+## Qué aprendí
+
+Los agentes aceleran lo repetitivo si el contexto está bien acotado. En cuanto se mezclan contextos, el ahorro se come en errores.

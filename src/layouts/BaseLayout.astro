@@ -14,8 +14,8 @@ interface Props {
 }
 
 const {
-  title = 'Pablo Nistal — DevOps & SRE Engineer',
-  description = 'DevOps & SRE Engineer in A Coruña, Spain. Kubernetes, observability and MCP / AI-agent infrastructure. Remote EU.',
+  title = 'Pablo Nistal · DevOps Engineer · Kubernetes, GitOps and automation',
+  description = 'DevOps engineer in A Coruña, Spain. Kubernetes, GitOps with Argo CD, Ansible and observability. Real cases and a self-hosted lab.',
   lang = getLangFromUrl(Astro.url),
   altPath,
   altAvailable = true,
@@ -42,10 +42,10 @@ const personJsonLd = {
   alternateName: 'Pablo Nistal',
   givenName: 'Pablo',
   familyName: 'Nistal del Río',
-  jobTitle: 'DevOps Engineer / SRE',
+  jobTitle: 'DevOps Engineer',
   url: siteUrl,
   image: `${siteUrl}/og-card.png`,
-  email: 'mailto:pnistalrio@gmail.com',
+  email: 'mailto:pablo@nistall.dev',
   address: {
     '@type': 'PostalAddress',
     addressLocality: 'A Coruña',
@@ -57,10 +57,11 @@ const personJsonLd = {
     'https://github.com/Niskeletor',
   ],
   knowsAbout: [
-    'Kubernetes', 'Rancher', 'K3s', 'Ansible', 'Terraform',
+    'Kubernetes', 'Rancher', 'K3s', 'AKS',
+    'Argo CD', 'Helm', 'Kustomize',
+    'Ansible', 'Python', 'Bash',
     'Prometheus', 'VictoriaMetrics', 'Grafana', 'Zabbix',
-    'AI agent infrastructure', 'MCP (Model Context Protocol)',
-    'Site Reliability Engineering', 'Platform Engineering',
+    'Platform Engineering', 'Site Reliability Engineering',
   ],
 };
 ---

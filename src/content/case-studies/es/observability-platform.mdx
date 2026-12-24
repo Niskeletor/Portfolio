@@ -1,12 +1,54 @@
 ---
-title: "Plataforma de observabilidad — 2M+ samples por minuto"
-description: "Ingeniero único de infraestructura para una plataforma AI/RAG de producción — 3 clústeres Rancher on-prem + 3 AKS sosteniendo 99,9 % de disponibilidad."
-pubDate: 2026-12-04
-draft: true
-order: 999
-tags: []
-stack: []
+title: "Argo CD y monitorización en seis clústeres Kubernetes"
+description: "Implanté Argo CD en los seis clústeres de Kubernetes de una plataforma de IA (RAG): tres K3s gestionados con Rancher y tres AKS."
+oneLiner: "Argo CD en seis clústeres Kubernetes, con monitorización y alertas sobre VictoriaMetrics."
+impact: "GitOps en los seis clústeres · monitorización y alertas compartidas · arreglo del trust TLS sin tocar los dispositivos."
+pubDate: 2026-10-20
+order: 30
+stack:
+  - "Kubernetes (Rancher, K3s, AKS)"
+  - "Argo CD"
+  - "VictoriaMetrics"
+  - "Prometheus"
+  - "Grafana"
+  - "vmalert"
+  - "Apprise"
+  - "Helm"
+  - "Kustomize"
+  - "Azure DevOps"
+tags: ["observabilidad", "kubernetes", "argocd", "gitops"]
+metrics:
+  - { label: "Clústeres",       value: "6 (3 K3s + 3 AKS)" }
+  - { label: "Gestionado con",  value: "Argo CD" }
+  - { label: "Monitorización",  value: "VictoriaMetrics + Grafana" }
+type: client
+category: GitOps / Observabilidad
 ---
 
-> Traducción pendiente de revisión por el autor. La versión en inglés
-> es la autorizada: véase `/case-studies/observability-platform`.
+## Resumen
+
+Implanté Argo CD en los seis clústeres de Kubernetes de una plataforma de IA (RAG): tres K3s gestionados con Rancher y tres AKS. Monitorización y alertas compartidas sobre VictoriaMetrics, Prometheus, Grafana y vmalert. Diagnostiqué un fallo de confianza TLS que impedía conectar a las sondas IoT y lo resolví con un certificado intermedio, sin tocar los dispositivos uno a uno.
+
+## Problema
+
+Una plataforma de IA (RAG) repartida en tres clústeres on-prem K3s (gestionados con Rancher) y tres AKS, con despliegues hechos por una mezcla de pipelines ad hoc. Costaba ver qué estaba desplegado dónde, y volver atrás era peor. La monitorización estaba fragmentada por clúster.
+
+## Lo que hice
+
+- Introduje Argo CD como único camino de despliegue para los seis clústeres, con los manifests y valores de Helm en Git.
+- Automaticé la parte CI con pipelines YAML de Azure DevOps y scripts en Python, Bash y PowerShell, dejando explícitas las diferencias por clúster en lugar de esconderlas.
+- Desplegué VictoriaMetrics con vmagent como almacén común de métricas, Grafana para dashboards, vmalert para reglas y Apprise para enrutar las notificaciones.
+- Diagnostiqué un fallo de confianza TLS que impedía conectar a las sondas IoT: faltaba un certificado intermedio en el ingress. Arreglo único, sin tocar los dispositivos.
+- Revisé el trabajo de un compañero DevOps júnior en partes de la plataforma.
+
+## Decisiones y alternativas
+
+Argo CD en lugar de Flux: más cercano a cómo el cliente ya pensaba las aplicaciones. VictoriaMetrics en lugar de Prometheus puro para almacenamiento largo: menos que operar a ese ritmo de ingesta. Apprise en lugar de un webhook directo: los destinos de las notificaciones cambiaban a menudo y no quería redeployar por eso.
+
+## Resultado
+
+GitOps en los seis clústeres. Monitorización y alertas compartidas en lugar de un stack por clúster. El arreglo del TLS desatascó las sondas IoT sin trabajo in situ.
+
+## Qué aprendí
+
+La observabilidad no es un problema de stack, es un problema de conversación. La mitad de la mejora vino de sentarse con producto y acordar *qué importa*. El stack se limitó a aplicar el acuerdo.

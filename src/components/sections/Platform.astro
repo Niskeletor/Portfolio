@@ -1,219 +1,115 @@
 ---
-import BrandIcon from '../BrandIcon.astro';
 import { useTranslations, getLocalizedPath, type Lang } from '../../i18n/utils';
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const isEN = lang === 'en';
 
-type Tier = 'edge' | 'ingress' | 'workload' | 'storage' | 'hv';
-type Node = { id: string; tier: Tier; label: string; role: string; slug: string; chips: string[]; highlight?: boolean };
-const tierLabel: Record<Tier, { en: string; es: string }> = {
-  edge:     { en: 'Edge',          es: 'Edge' },
-  ingress:  { en: 'Ingress',       es: 'Ingress' },
-  workload: { en: 'K3s workloads', es: 'Workloads K3s' },
-  storage:  { en: 'Storage',       es: 'Almacenamiento' },
-  hv:       { en: 'Hypervisors',   es: 'Hipervisores' },
-};
-const tiers: Tier[] = ['edge', 'ingress', 'workload', 'storage', 'hv'];
-
-// R6.1 Part A: numbers below are owner-approved static snapshots, honestly
-// labelled as such at the section and figure level.
-const nodes: Record<Tier, Node[]> = {
-  edge: [
-    { id: 'N-01', tier: 'edge', label: 'Cloudflare Tunnel', role: isEN ? 'Primary public entry' : 'Entrada pública principal', slug: 'cloudflare', chips: [isEN ? 'cloudflared in K3s' : 'cloudflared en K3s'] },
-  ],
-  ingress: [
-    { id: 'N-02', tier: 'ingress', label: 'Traefik', role: isEN ? 'TLS and routing' : 'TLS y routing', slug: 'traefikproxy', chips: ['p95 38 ms', '2 replicas'] },
-  ],
-  workload: [
-    { id: 'N-03', tier: 'workload', label: 'Argo CD', role: isEN ? 'Git to cluster sync' : 'Sync de Git al clúster', slug: 'argo', chips: [isEN ? '11 apps · manual sync' : '11 apps · sync manual'] },
-    { id: 'N-04', tier: 'workload', label: 'VictoriaMetrics', role: isEN ? 'Metrics · PromQL' : 'Métricas · PromQL', slug: 'victoriametrics', chips: [isEN ? 'vmagent · vmalert' : 'vmagent · vmalert', isEN ? '13 rules' : '13 reglas'], highlight: true },
-  ],
-  storage: [
-    { id: 'N-05', tier: 'storage', label: 'TrueNAS', role: isEN ? 'ZFS · NFS · CSI' : 'ZFS · NFS · CSI', slug: 'truenas', chips: [isEN ? '7-day snapshots' : 'snapshots 7 días', isEN ? 'mirrors pending' : 'mirrors pendientes'] },
-  ],
-  hv: [
-    { id: 'N-06', tier: 'hv', label: 'Proxmox VE', role: isEN ? '4+1 hosts' : '4+1 hosts', slug: 'proxmox', chips: ['CPU 12 %', 'MEM 58 %', '×5'] },
-  ],
-};
-
-const statTiles = [
-  { value: '4+1', label: t('platform.stat.hypervisors') },
-  { value: '~105 GB', label: t('platform.stat.ram') },
-  // R10 — the K3s node count already appears in "Known counters" above.
-  { value: '270+', label: t('platform.stat.commits') },
-];
-
-// R9 — six honest, verifiable counters. SLO / error budget / uptime %
-// are deferred to phase 5 and not claimed here.
-const honestCounters = [
-  { value: '6',  label: isEN ? 'K3s nodes'           : 'nodos K3s' },
-  { value: '2 / 3', label: isEN ? 'etcd quorum'       : 'quorum etcd' },
-  { value: '25', label: isEN ? 'hosts monitored'      : 'hosts monitorizados' },
-  { value: '26', label: isEN ? 'Ansible-managed'      : 'gestionados con Ansible' },
-  { value: '21', label: isEN ? 'blackbox probes'      : 'sondas blackbox' },
-  { value: '13', label: isEN ? 'alert rules'          : 'reglas de alertado' },
+// Four honest numbers only. No fake live-status dots, no CPU/MEM chips,
+// no "Select a node for details" hint (nothing to select here).
+const counters = [
+  { value: '5',   label: isEN ? 'Proxmox hypervisors'  : 'hipervisores Proxmox' },
+  { value: '6',   label: isEN ? 'K3s nodes'            : 'nodos K3s' },
+  { value: '~355 GB', label: isEN ? 'RAM total'        : 'RAM total' },
+  { value: '2021', label: isEN ? 'running since'       : 'operado desde' },
 ];
 ---
-<section id="platform" aria-label="Landsraad" style="background-color: var(--color-background);">
+<section id="platform" aria-label={isEN ? 'Lab' : 'Lab'} style="background-color: var(--color-background);">
   <div class="mx-auto px-6 section-rhythm" style="max-width: 1200px;">
-    <h2 class="section-title">{t('platform.title')}</h2>
-    <p class="section-intro">{t('platform.intro')}</p>
+    <h2 class="section-title">{isEN ? 'Lab' : 'Lab'}</h2>
+    <p class="section-intro">
+      {isEN
+        ? 'My lab since 2021. Five Proxmox hypervisors and a six-node K3s cluster, with deployments in Git through Argo CD, Helm and Sealed Secrets. This is where I test changes and restores, and write up what fails.'
+        : 'Mi laboratorio desde 2021. Cinco hipervisores Proxmox y un clúster K3s de seis nodos, con los despliegues en Git mediante Argo CD, Helm y Sealed Secrets. Aquí pruebo los cambios y las recuperaciones, y escribo lo que falla.'}
+    </p>
 
-    <!-- GitOps 3-step strip -->
-    <div class="mt-6" style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 4px;">
-      <div style="overflow: hidden; border-radius: 4px;">
-        <div class="flex justify-between items-center gap-3 flex-wrap px-5" style="min-height: 48px; padding-top: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--color-border);">
-          <span class="text-[13px] font-semibold" style="color: var(--color-foreground);">{t('platform.gitops.title')}</span>
-          <span class="text-[12px]" style="color: var(--color-muted-foreground);">{t('platform.gitops.note')}</span>
-        </div>
-        <ol class="list-none m-0 p-0 grid grid-cols-1 sm:grid-cols-3">
-          {[
-            { k: 'platform.gitops.commit',  s: 'platform.gitops.commit.sub',  f: 'platform.gitops.commit.foot' },
-            { k: 'platform.gitops.argocd',  s: 'platform.gitops.argocd.sub',  f: 'platform.gitops.argocd.foot' },
-            { k: 'platform.gitops.k3s',     s: 'platform.gitops.k3s.sub',     f: 'platform.gitops.k3s.foot' },
-          ].map((step: { k: string; s: string; f: string }, idx: number) => (
-            <li class="relative min-w-0 py-3.5 px-5" style={`${idx > 0 ? 'border-left: 1px solid var(--color-border);' : ''}`}>
-              <div class="flex items-center gap-2">
-                <span aria-hidden="true" class="rounded-full" style="width: 7px; height: 7px; background: var(--color-success); flex: none; display: inline-block;"></span>
-                <span class="text-[13px] font-semibold" style="color: var(--color-foreground); line-height: 18px;">{t(step.k)}</span>
-              </div>
-              <div class="mt-1.5 font-mono-token" style="font-family: var(--font-mono); font-size: 13px; color: var(--color-foreground); line-height: 18px;">{t(step.s)}</div>
-              <div class="mt-0.5" style="font-size: 12px; color: var(--color-muted-foreground); line-height: 16px;">{t(step.f)}</div>
-            </li>
-          ))}
-        </ol>
-      </div>
+    <div class="grid gap-8 mt-9 lg:grid-cols-[1fr_320px] items-start">
+      <!-- Small diagram -->
+      <figure class="m-0" aria-label={isEN ? 'Landsraad topology' : 'Topología de Landsraad'}
+              style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 4px; padding: 20px;">
+        <svg viewBox="0 0 540 220" width="100%" role="img" aria-hidden="true" style="display: block;">
+          <!-- Three tiers: Argo CD / K3s / Proxmox -->
+          <g font-family="var(--font-mono)" font-size="11" fill="var(--color-muted-foreground)">
+            <text x="20" y="26">Git</text>
+            <text x="150" y="26">Argo CD</text>
+            <text x="290" y="26">K3s (6 nodes)</text>
+            <text x="450" y="26">Proxmox (5)</text>
+          </g>
+          <g fill="var(--color-surface)" stroke="var(--color-primary)" stroke-width="1.5">
+            <rect x="10" y="40" width="90" height="36" rx="4" />
+            <rect x="140" y="40" width="90" height="36" rx="4" />
+            <rect x="270" y="40" width="130" height="36" rx="4" />
+            <rect x="440" y="40" width="90" height="36" rx="4" />
+          </g>
+          <g font-family="var(--font-mono)" font-size="12" fill="var(--color-foreground)" text-anchor="middle">
+            <text x="55" y="63">repo</text>
+            <text x="185" y="63">reconcile</text>
+            <text x="335" y="63">workloads</text>
+            <text x="485" y="63">hosts</text>
+          </g>
+          <g fill="none" stroke="var(--color-primary)" stroke-width="1.25">
+            <path d="M100 58 L140 58" />
+            <path d="M230 58 L270 58" />
+            <path d="M400 58 L440 58" />
+          </g>
+          <!-- Second row: 6 K3s nodes -->
+          <g>
+            {Array.from({ length: 6 }).map((_, i) => (
+              <rect
+                x={290 + i * 25}
+                y="110"
+                width="18"
+                height="18"
+                rx="2"
+                fill="var(--color-surface)"
+                stroke="var(--color-primary)"
+                stroke-width="1"
+              />
+            ))}
+          </g>
+          <text x="335" y="150" font-family="var(--font-mono)" font-size="10" fill="var(--color-muted-foreground)" text-anchor="middle">
+            {isEN ? '6 nodes · etcd quorum 2/3' : '6 nodos · quorum etcd 2/3'}
+          </text>
+          <!-- Proxmox 5 -->
+          <g>
+            {Array.from({ length: 5 }).map((_, i) => (
+              <rect
+                x={450 + i * 16}
+                y="110"
+                width="12"
+                height="18"
+                rx="2"
+                fill="var(--color-surface)"
+                stroke="var(--color-primary)"
+                stroke-width="1"
+              />
+            ))}
+          </g>
+          <text x="490" y="150" font-family="var(--font-mono)" font-size="10" fill="var(--color-muted-foreground)" text-anchor="middle">5 HV</text>
+        </svg>
+      </figure>
+
+      <!-- Four honest numbers -->
+      <ul class="list-none p-0 m-0 grid grid-cols-2 gap-5">
+        {counters.map((c) => (
+          <li>
+            <div class="font-mono-token font-medium" style="font-family: var(--font-mono); font-size: 26px; color: var(--color-foreground); line-height: 1.1;">{c.value}</div>
+            <div class="mt-1.5" style="font-size: 13px; color: var(--color-muted-foreground); line-height: 1.4;">{c.label}</div>
+          </li>
+        ))}
+      </ul>
     </div>
 
-    <!-- Topology — simplified vertical stack per tier (aligned to grid) -->
-    <!-- Mobile: tappable collapsed thumbnail. Full widget below shows on md+. -->
-    <details class="md:hidden mt-9" style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 4px;">
-      <summary class="flex items-center justify-between px-4 py-3" style="cursor: pointer; font-size: 14px; color: var(--color-foreground);">
-        <span class="flex items-center gap-2.5">
-          <span aria-hidden="true" class="rounded-full" style="width: 8px; height: 8px; background: var(--color-success);"></span>
-          <span>{t('platform.topology.title')}</span>
-        </span>
-        <span style="color: var(--color-primary); font-size: 13px;">{isEN ? 'Expand topology ↗' : 'Expandir topología ↗'}</span>
-      </summary>
-      <div class="px-4 py-3" style="border-top: 1px solid var(--color-border);">
-        <ul class="list-none m-0 p-0 flex flex-col gap-2">
-          {Object.values(nodes).flat().map((n) => (
-            <li class="flex items-center gap-2 font-mono-token" style="font-family: var(--font-mono); font-size: 12px; color: var(--color-muted-foreground);">
-              <span style="color: var(--color-primary);">{n.id}</span>
-              <span style="color: var(--color-foreground);">{n.label}</span>
-              <span>· {n.role}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </details>
-    <figure aria-label="Landsraad infrastructure diagram" class="hidden md:block mt-9 m-0" style="background: var(--color-background-alt); border: 1px solid var(--color-border); border-radius: 4px;">
-      <div style="overflow: hidden; border-radius: 4px;">
-        <div class="flex justify-between items-center flex-wrap gap-3 px-5" style="min-height: 60px; padding-top: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--color-border);">
-          <div class="flex items-center">
-            <span class="font-mono-token" style="font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--color-muted-foreground);">{t('platform.topology.title')}</span>
-            <span class="inline-flex items-center gap-2 ml-4 px-2 py-0.5" style="border: 1px solid var(--color-border); border-radius: 4px;">
-              <span aria-hidden="true" class="rounded-full" style="width: 7px; height: 7px; background: var(--color-success);"></span>
-              <span class="font-mono-token" style="font-family: var(--font-mono); font-size: 11px; color: var(--color-foreground);">{isEN ? 'Static snapshot · 2026-12' : 'Snapshot estático · 2026-12'}</span>
-            </span>
-          </div>
-          <span class="font-mono-token" style="font-family: var(--font-mono); font-size: 11px; color: var(--color-muted-foreground);">{t('platform.topology.updated')}</span>
-        </div>
-        <div class="grid-bg p-6">
-          {tiers.map((tier, idx) => (
-            <>
-              <div class="grid gap-6 items-start" style="grid-template-columns: 140px minmax(0, 1fr);">
-                <div class="kicker pt-1">{tierLabel[tier][lang]}</div>
-                <div class="grid gap-3" style={`grid-template-columns: repeat(${Math.min(nodes[tier].length, 3)}, minmax(220px, 260px));`}>
-                  {nodes[tier].map((n) => (
-                    <div class="flex items-center gap-2.5 p-3" style={`background: var(--color-surface); border: 1px solid ${n.highlight ? 'var(--color-accent)' : 'var(--color-border)'}; border-radius: 4px; ${n.highlight ? 'outline: 1px solid var(--color-accent); outline-offset: 3px;' : ''}`}>
-                      <span style="flex: none; color: var(--color-muted-foreground);">
-                        <BrandIcon slug={n.slug} size={20} />
-                      </span>
-                      <div class="min-w-0">
-                        <div class="font-mono-token" style={`font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em; color: ${n.highlight ? 'var(--color-accent)' : 'var(--color-muted-foreground)'}; line-height: 14px;`}>
-                          {n.id} <span style="color: var(--color-success);">●</span> OK
-                        </div>
-                        <div class="font-semibold" style="font-size: 14px; line-height: 18px; color: var(--color-foreground);">{n.label}</div>
-                        <div style="font-size: 12px; line-height: 16px; color: var(--color-muted-foreground);">{n.role}</div>
-                        <div class="flex flex-wrap gap-1.5 mt-1.5">
-                          {n.chips.map((c: string) => (
-                            <span class="chip-mono" style="padding: 1px 6px; font-size: 11px;">{c}</span>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              {idx < tiers.length - 1 && (
-                <div class="grid items-center" style="grid-template-columns: 140px minmax(0, 1fr); height: 28px;" aria-hidden="true">
-                  <span></span>
-                  <svg viewBox="0 0 220 28" width="22" height="28" style="overflow: visible;">
-                    <path d={tier === 'storage' ? 'M110 2 L110 26' : 'M110 2 L110 20'}
-                          fill="none"
-                          stroke="var(--color-primary)"
-                          stroke-width="1.5"
-                          stroke-dasharray={tier === 'storage' ? '4 3' : undefined}
-                          stroke-opacity="0.7" />
-                    {tier !== 'storage' && (
-                      <path d="M106 18 L110 24 L114 18" fill="none" stroke="var(--color-primary)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                    )}
-                  </svg>
-                </div>
-              )}
-            </>
-          ))}
-        </div>
-        <figcaption class="flex justify-between items-center flex-wrap gap-3 px-5" style="min-height: 44px; padding-top: 6px; padding-bottom: 6px; border-top: 1px solid var(--color-border);">
-          <span class="text-[13px]" style="color: var(--color-muted-foreground);">{t('platform.topology.foot')}</span>
-          <span class="font-mono-token" style="font-family: var(--font-mono); font-size: 12px; color: var(--color-muted-foreground);">{t('platform.topology.updated')}</span>
-        </figcaption>
-      </div>
-    </figure>
+    <p class="mt-6" style="font-size: 14px; color: var(--color-muted-foreground);">
+      {isEN
+        ? 'Since 2026 I co-organise Odisea Indie — a meeting point in Galicia for independent game studios, students and players. I run its technical platform (self-hosted email, cloud storage, photos, single sign-on, member sign-ups via n8n) on top of Landsraad.'
+        : 'Desde 2026 coorganizo Odisea Indie, un punto de encuentro en Galicia entre estudios de videojuegos independientes, estudiantes y jugadores. Me encargo de su plataforma técnica (correo propio, nube, fotos, SSO, altas con n8n) sobre Landsraad.'}
+    </p>
 
-    <!-- R9 — Known counters · verified. Replaces the previous
-         "Observed · 30-day" widget whose SLO / error-budget / uptime %
-         figures were fictional (phase 5 pending, no live SLO yet). -->
-    <div class="mt-6" style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 4px;">
-      <div style="overflow: hidden; border-radius: 4px;">
-        <div class="flex justify-between items-center gap-3 flex-wrap px-5" style="min-height: 48px; padding-top: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--color-border);">
-          <span class="text-[13px] font-semibold" style="color: var(--color-foreground);">{isEN ? 'Known counters · verified' : 'Contadores conocidos · verificados'}</span>
-          <span class="inline-flex items-center gap-2 px-2 py-0.5" style="border: 1px solid var(--color-border); border-radius: 4px;">
-            <span aria-hidden="true" class="rounded-full" style="width: 7px; height: 7px; background: var(--color-success);"></span>
-            <span class="font-mono-token" style="font-family: var(--font-mono); font-size: 11px; color: var(--color-foreground);">{isEN ? 'Static snapshot · 2026-12' : 'Snapshot estático · 2026-12'}</span>
-          </span>
-        </div>
-        <div class="grid grid-cols-2 md:grid-cols-3">
-          {honestCounters.map((c: typeof honestCounters[0], i: number) => (
-            <div class="py-4 px-5" style={`border-top: 1px solid var(--color-border); ${i % 2 === 1 || i % 3 > 0 ? 'border-left: 1px solid var(--color-border);' : ''}`}>
-              <div class="font-mono-token" style="font-family: var(--font-mono); font-size: 26px; font-weight: 500; color: var(--color-foreground); line-height: 1.1;">{c.value}</div>
-              <div class="mt-1.5" style="font-size: 13px; color: var(--color-muted-foreground); line-height: 1.4;">{c.label}</div>
-            </div>
-          ))}
-        </div>
-        <div class="py-2.5 px-5 text-[12px]" style="border-top: 1px solid var(--color-border); color: var(--color-muted-foreground);">
-          {isEN
-            ? 'SLOs and error budgets are phase 5 (pending). No uptime % claimed today.'
-            : 'Los SLOs y el error budget son fase 5 (pendiente). Hoy no se reivindica porcentaje de uptime.'}
-        </div>
-      </div>
-    </div>
-
-    <!-- Stat tiles -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
-      {statTiles.map((s: typeof statTiles[0]) => (
-        <div class="p-5" style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 4px;">
-          <div class="font-mono-token font-medium" style="font-family: var(--font-mono); font-size: 24px; color: var(--color-foreground); line-height: 1.2;">{s.value}</div>
-          <div class="mt-1.5" style="font-size: 13px; line-height: 1.4; color: var(--color-muted-foreground);">{s.label}</div>
-        </div>
-      ))}
-    </div>
-
-    <div class="flex flex-wrap gap-7 mt-6">
-      <a href={getLocalizedPath('/case-studies/landsraad', lang)} class="py-2" style="font-size: 15px; font-weight: 500; color: var(--color-primary); text-decoration: none;">{t('platform.cta.full')}</a>
+    <div class="mt-6">
+      <a href={getLocalizedPath('/case-studies/landsraad', lang)} class="py-2" style="font-size: 15px; font-weight: 500; color: var(--color-primary); text-decoration: none;">
+        {isEN ? 'Read the case →' : 'Leer el caso →'}
+      </a>
     </div>
   </div>
 </section>

@@ -1,8 +1,6 @@
-# Pablo Alejandro Nistal — Portfolio
+# nistall.dev — Portfolio
 
-Personal portfolio for Pablo Alejandro Nistal, DevOps Architect / SRE / Platform Engineer based in A Coruña, Spain.
-
-[![Deploy](https://github.com/niskeletor/portfolio/actions/workflows/deploy.yml/badge.svg)](https://github.com/niskeletor/portfolio/actions/workflows/deploy.yml)
+Personal portfolio for Pablo Nistal, DevOps engineer based in A Coruña, Spain.
 
 ## Stack
 
@@ -10,7 +8,7 @@ Personal portfolio for Pablo Alejandro Nistal, DevOps Architect / SRE / Platform
 - **Styles:** Tailwind CSS 4
 - **Content:** MDX + Astro Content Collections (Content Layer API)
 - **i18n:** EN (default `/`) + ES (`/es/`)
-- **Deploy:** Cloudflare Pages via GitHub Actions
+- **Deploy:** Cloudflare Workers Builds from `main`. GitHub Actions does secret scanning and a build check.
 
 ## Local dev
 
@@ -24,7 +22,7 @@ npm run dev
 
 - `/` — English (default)
 - `/es/` — Spanish
-- `/blog/` — Technical blog
+- `/blog/` — Technical blog (noindex until an entry ships)
 - `/case-studies/` — Deep dives
 
 ## Adding content
@@ -32,10 +30,6 @@ npm run dev
 **Blog post (EN):** `src/content/blog/en/<slug>.mdx`
 **Blog post (ES):** `src/content/blog/es/<slug>.mdx`
 **Case study (EN):** `src/content/case-studies/en/<slug>.mdx`
+**Case study (ES):** `src/content/case-studies/es/<slug>.mdx`
 
 Set `draft: false` to publish.
-
-## Deploy secrets (GitHub → Settings → Secrets)
-
-- `CLOUDFLARE_API_TOKEN`
-- `CLOUDFLARE_ACCOUNT_ID`

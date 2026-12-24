@@ -1,95 +1,98 @@
 ---
-import BrandIcon from '../BrandIcon.astro';
 import { useTranslations, type Lang } from '../../i18n/utils';
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const isEN = lang === 'en';
 
-// Each item carries a label and the Simple Icons slug used for the inline
-// monochrome SVG. A missing slug falls back to a dashed-square placeholder.
-type Item = { label: string; slug?: string };
+// Text-only, uniform: 5/6 items showed dotted-square placeholders instead of
+// icons (Zabbix among them). Unifying as text avoids the mixed look while a
+// consistent icon set is produced.
+type Item = { label: string };
 const groups: { key: string; label: string; items: Item[] }[] = [
   {
-    key: 'orchestration',
-    label: isEN ? 'Orchestration' : 'Orquestación',
+    key: 'containers',
+    label: isEN ? 'Kubernetes and containers' : 'Kubernetes y contenedores',
     items: [
-      { label: 'Kubernetes', slug: 'kubernetes' },
-      { label: 'Rancher',    slug: 'rancher' },
-      { label: 'K3s',        slug: 'k3s' },
-      { label: 'AKS',        slug: 'microsoftazure' },
-      { label: 'Docker',     slug: 'docker' },
-      { label: 'Helm',       slug: 'helm' },
+      { label: 'Kubernetes' },
+      { label: 'AKS' },
+      { label: 'K3s' },
+      { label: 'Rancher' },
+      { label: 'Docker' },
+      { label: 'Helm' },
       { label: 'Kustomize' },
+    ],
+  },
+  {
+    key: 'gitops',
+    label: isEN ? 'GitOps and CI/CD' : 'GitOps y CI/CD',
+    items: [
+      { label: 'Argo CD' },
+      { label: 'GitLab CI' },
+      { label: 'Azure DevOps' },
+    ],
+  },
+  {
+    key: 'automation',
+    label: isEN ? 'Automation' : 'Automatización',
+    items: [
+      { label: 'Ansible' },
+      { label: 'Python' },
+      { label: 'Bash' },
+      { label: 'PowerShell' },
+      { label: isEN ? 'OpenTofu (lab)' : 'OpenTofu (laboratorio)' },
     ],
   },
   {
     key: 'obs',
     label: isEN ? 'Observability' : 'Observabilidad',
     items: [
-      { label: 'VictoriaMetrics', slug: 'victoriametrics' },
-      { label: 'Prometheus',      slug: 'prometheus' },
-      { label: 'Grafana',         slug: 'grafana' },
-      { label: 'Zabbix',          slug: 'zabbix' },
-      { label: 'Loki',            slug: 'grafana' },
-      { label: 'OpenTelemetry',   slug: 'opentelemetry' },
+      { label: 'Zabbix' },
+      { label: 'VictoriaMetrics' },
+      { label: 'Prometheus' },
+      { label: 'Grafana' },
+      { label: 'vmalert' },
     ],
   },
   {
-    key: 'gitops',
-    label: isEN ? 'GitOps / IaC' : 'GitOps / IaC',
+    key: 'cloud',
+    label: isEN ? 'Cloud and network' : 'Nube y red',
     items: [
-      { label: 'Argo CD',      slug: 'argo' },
-      { label: 'Flux',         slug: 'flux' },
-      { label: 'GitLab CI',    slug: 'gitlab' },
-      { label: 'Azure DevOps', slug: 'azuredevops' },
-      { label: 'Terraform',    slug: 'terraform' },
-      { label: 'Ansible',      slug: 'ansible' },
-    ],
-  },
-  {
-    key: 'edge',
-    label: isEN ? 'Edge / Network' : 'Edge / Red',
-    items: [
-      { label: 'Cloudflare',             slug: 'cloudflare' },
-      { label: 'Traefik',                slug: 'traefikproxy' },
-      { label: 'WireGuard',              slug: 'wireguard' },
-      { label: 'Tailscale / Headscale',  slug: 'tailscale' },
+      { label: 'Azure' },
+      { label: 'AWS' },
+      { label: 'Cloudflare' },
+      { label: 'WireGuard' },
+      { label: 'Traefik' },
       { label: 'DNS' },
     ],
   },
   {
-    key: 'storage',
-    label: isEN ? 'Virtualization / Storage' : 'Virtualización / Almacenamiento',
+    key: 'virt',
+    label: isEN ? 'Virtualization' : 'Virtualización',
     items: [
-      { label: 'Proxmox VE',   slug: 'proxmox' },
-      { label: 'VMware ESXi',  slug: 'vmware' },
-      { label: 'TrueNAS (ZFS)', slug: 'truenas' },
+      { label: 'Proxmox' },
+      { label: 'VMware' },
+      { label: 'TrueNAS' },
     ],
   },
 ];
 ---
 <section id="stack" aria-label="Stack" style="background-color: var(--color-background);">
   <div class="mx-auto px-6 section-rhythm" style="max-width: 1200px;">
-    <div>
-      <h2 class="section-title">{t('stack.title')}</h2>
-      <p class="section-intro">{t('stack.intro')}</p>
+    <h2 class="section-title">{t('stack.title')}</h2>
+    <p class="section-intro">{t('stack.intro')}</p>
 
-      <div class="mt-7">
-        {groups.map((g) => (
-          <div class="grid grid-cols-1 gap-3 md:grid-cols-[240px_minmax(0,1fr)] md:gap-6 py-5" style="border-top: 1px solid var(--color-border);">
-            <h3 class="m-0 font-semibold md:leading-[34px]" style="font-size: 15px; color: var(--color-foreground);">{g.label}</h3>
-            <ul class="list-none m-0 p-0 flex flex-wrap gap-2">
-              {g.items.map((item: Item) => (
-                <li class="chip">
-                  {item.slug ? <BrandIcon slug={item.slug} size={16} /> : <span class="chip-slot" aria-hidden="true"></span>}
-                  {item.label}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
+    <div class="mt-7">
+      {groups.map((g) => (
+        <div class="grid grid-cols-1 gap-3 md:grid-cols-[240px_minmax(0,1fr)] md:gap-6 py-5" style="border-top: 1px solid var(--color-border);">
+          <h3 class="m-0 font-semibold md:leading-[34px]" style="font-size: 15px; color: var(--color-foreground);">{g.label}</h3>
+          <ul class="list-none m-0 p-0 flex flex-wrap gap-2">
+            {g.items.map((item: Item) => (
+              <li class="chip-mono">{item.label}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </div>
   </div>
 </section>

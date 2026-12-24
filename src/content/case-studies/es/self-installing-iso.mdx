@@ -1,12 +1,51 @@
 ---
-title: "ISO de despliegue autoinstalable — más de 700 endpoints en producción"
-description: "De horas por endpoint a un simple reinicio."
-pubDate: 2026-12-04
-draft: true
-order: 999
-tags: []
-stack: []
+title: "ISO de despliegue autoinstalable para una flota Linux"
+description: "Una ISO versionada de Ubuntu que aprovisiona endpoints sin intervención: comprobaciones de hardware, particiones que preservan la identidad, autoinstall y reenganche post-install."
+oneLiner: "Una imagen de Ubuntu que se instala sin conexión y se adapta al hardware. El cliente genera versiones nuevas con un pipeline de GitLab CI."
+impact: "El cliente genera versiones nuevas con un pipeline de GitLab CI."
+pubDate: 2026-10-05
+order: 50
+stack:
+  - "Ubuntu 24.04 live-server"
+  - "GRUB"
+  - "cloud-init / autoinstall"
+  - "xorriso"
+  - "systemd"
+  - "Bash"
+  - "Ansible"
+  - "QEMU/OVMF"
+  - "GitLab CI"
+tags: ["iso", "automatización", "flota"]
+metrics:
+  - { label: "Aprovisionamiento",   value: "autoinstall offline" }
+  - { label: "Builds",              value: "pipeline de GitLab CI" }
+  - { label: "Test de ISO en CI",   value: "QEMU/OVMF" }
+type: client
+category: Imagen
 ---
 
-> Traducción pendiente de revisión por el autor. La versión en inglés
-> es la autorizada: véase `/case-studies/self-installing-iso`.
+## Resumen
+
+ISO autoinstalable de Ubuntu que funciona sin conexión, detecta el hardware y se adapta a él. El cliente construye nuevas versiones a través de un pipeline de GitLab CI, con un test de arranque en QEMU/OVMF.
+
+## Problema
+
+Aprovisionar endpoints nuevos uno a uno costaba horas por equipo. Hacían falta una imagen reproducible y un proceso que el cliente pudiera lanzar solo, sin depender de alguien externo cada vez que había que generar una nueva versión.
+
+## Lo que hice
+
+- ISO basada en Ubuntu 24.04 live-server + autoinstall, con hooks que detectan el hardware y adaptan la instalación (disco, particionado, red, display).
+- Pipeline en GitLab CI que construye la ISO con `xorriso`, la firma y la publica. Incluye un smoke test de arranque en QEMU/OVMF.
+- Particionado que preserva identidad (hostnames, claves) cuando se reinstala, para no romper el inventario.
+
+## Decisiones y alternativas
+
+Autoinstall offline en vez de PXE: la red del cliente no era controlada por nosotros. Pipeline en GitLab CI para que el propio cliente generara las versiones: así no dependía de que yo estuviera disponible.
+
+## Resultado
+
+El cliente genera nuevas versiones con un pipeline de GitLab CI. El aprovisionamiento pasa a ser un reinicio con una ISO conocida.
+
+## Qué aprendí
+
+Cuando el proceso puede quedarse en manos del cliente, se queda. Mejor pelear con el pipeline que ser el cuello de botella humano.

@@ -1,10 +1,12 @@
 ---
 title: "Landsraad — infraestructura homelab autogestionada"
-description: "Un laboratorio Proxmox de 4+1 nodos operado como producción: K3s de 6 nodos, 9 hosts Docker, DNS HA sin estado, observabilidad sobre VictoriaMetrics, GitOps con ArgoCD. Honesto sobre dónde está el riesgo."
-oneLiner: "Operado como producción. Honesto sobre dónde está el riesgo."
-impact: "6 nodos K3s · quorum etcd de 2 (de 3) · 25 hosts monitorizados · 26 gestionados con Ansible · 21 sondas blackbox · 13 reglas de alertado"
+description: "Cinco hipervisores Proxmox y un clúster K3s de seis nodos, con los despliegues en Git mediante Argo CD, Helm y Sealed Secrets. Donde pruebo los cambios y las recuperaciones."
+oneLiner: "Cinco hipervisores Proxmox y un clúster K3s de seis nodos, operado como producción."
+impact: "5 hipervisores Proxmox · ~355 GB de RAM · K3s de 6 nodos con quorum etcd de 2 (de 3) · Perseus 24/7 desde el 11 de diciembre; máquina GPU bajo demanda."
 pubDate: 2026-12-09
 order: 40
+type: lab
+category: Home lab
 stack:
   - "Proxmox VE 9.x"
   - "K3s v1.34"
@@ -25,7 +27,6 @@ stack:
   - "ntfy"
   - "Sealed Secrets"
   - "cert-manager (CA privada)"
-  - "HashiCorp Vault"
   - "Teleport"
   - "CrowdSec"
   - "Gitea"
@@ -66,7 +67,7 @@ contra mi propia infraestructura, documentado en su propio
 
 <aside class="card p-5 my-6" style="border-left: 3px solid var(--color-primary)">
   <h3 class="text-sm font-semibold uppercase tracking-wider mb-2" style="color: var(--color-muted-foreground); letter-spacing: 0.08em">Dónde encaja Rancher</h3>
-  <p class="text-sm mb-0">Landsraad empezó con <strong>Rancher</strong> como capa de gestión visual mientras yo aprendía Kubernetes. Hoy el clúster es <strong>K3s</strong>, la distribución ligera de Rancher Labs, gobernado por <strong>Git y ArgoCD en lugar de una consola</strong>. Rancher como producto lo opero a escala en el trabajo: único ingeniero de infraestructura en tres clústeres Rancher on-prem más tres AKS, sosteniendo una plataforma de IA/RAG al 99,9 % de disponibilidad.</p>
+  <p class="text-sm mb-0">Landsraad empezó con <strong>Rancher</strong> como capa de gestión visual mientras yo aprendía Kubernetes. Hoy el clúster es <strong>K3s</strong>, la distribución ligera de Rancher Labs, gobernado por <strong>Git y Argo CD en lugar de una consola</strong>.</p>
 </aside>
 
 ## Por qué lo monto

@@ -1,12 +1,51 @@
 ---
 title: "Monitorización automatizada del ciclo de vida de credenciales — Teams + Azure Bot"
-description: "Avisos proactivos y personalizados de expiración de credenciales VPN vía Microsoft Teams."
-pubDate: 2026-12-04
-draft: true
-order: 999
-tags: []
-stack: []
+description: "Avisos proactivos de expiración de credenciales VPN dentro de Microsoft Teams. En producción."
+oneLiner: "Un planificador con el juicio metido en reglas de negocio, desplegado con sus propias comprobaciones en Zabbix."
+impact: "En producción desde finales de 2026 · los DMs proactivos reemplazan al bloqueo reactivo el día de la caducidad · Zabbix detecta ejecuciones fallidas o atrasadas."
+pubDate: 2026-09-15
+order: 20
+stack:
+  - "Python"
+  - "botbuilder-python"
+  - "Azure Bot Service"
+  - "Microsoft Teams"
+  - "Entra ID"
+  - "Zabbix"
+  - "Ansible"
+  - "systemd timer"
+tags: ["azure-bot", "python", "observabilidad"]
+metrics:
+  - { label: "Estado",     value: "En producción" }
+  - { label: "Cadencia",   value: "Diaria" }
+  - { label: "Alerta de retraso", value: ">26h" }
+type: client
+category: Automatización
 ---
 
-> Traducción pendiente de revisión por el autor. La versión en inglés
-> es la autorizada: véase `/case-studies/ai-alerting-service`.
+## Resumen
+
+Servicio en Python que avisa por Microsoft Teams, con antelación y de forma personalizada, de la caducidad de credenciales VPN. En producción desde finales de 2026. Zabbix detecta las ejecuciones fallidas o atrasadas.
+
+## Problema
+
+Hasta ahora, las credenciales se bloqueaban el mismo día en el que expiraban. El aviso llegaba cuando ya no se podía entrar. Había que convertir ese evento reactivo en uno proactivo y personal.
+
+## Lo que hice
+
+- Un planificador (systemd timer) que lee Entra ID, calcula la cuenta atrás de cada usuario y aplica los umbrales de aviso definidos.
+- Un servicio en Python basado en `botbuilder-python` detrás de Azure Bot Service que envía el DM al usuario y, en caso de no respuesta, al canal de alertas.
+- Items en Zabbix que vigilan la última ejecución (timestamp y éxito) y disparan si se retrasa más de 26 horas o si falla.
+- Despliegue con Ansible y un systemd timer; secretos fuera del repo.
+
+## Decisiones y alternativas
+
+No se usan LLMs en el camino caliente: la lógica es determinista y revisable. El servicio tiene sus propias métricas, no se asume que "si se cayó ya lo veremos".
+
+## Resultado
+
+El aviso llega antes del bloqueo, en el canal personal del usuario. Las ejecuciones fallidas o retrasadas se detectan por Zabbix.
+
+## Qué aprendí
+
+Las reglas de negocio claras pesan más que la complejidad técnica. Lo difícil no es mandar un DM: es definir cuándo exactamente.

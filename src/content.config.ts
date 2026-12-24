@@ -29,6 +29,8 @@ const caseStudies = defineCollection({
     stack: z.array(z.string()).default([]),
     order: z.number().default(100),
     draft: z.boolean().default(false),
+    type: z.enum(['client', 'lab']).default('client'),
+    category: z.string().optional(),
   }),
 });
 

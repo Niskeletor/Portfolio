@@ -62,13 +62,13 @@ def main() -> None:
 
     # Line 2 — role
     role_y = bar_y + 6 + 32
-    d.text((LEFT, role_y), "DevOps & SRE Engineer", font=f_role, fill=MUTED)
+    d.text((LEFT, role_y), "DevOps Engineer", font=f_role, fill=MUTED)
 
     # Line 3 — tagline
     tag_y = role_y + 40 + 14
     d.text(
         (LEFT, tag_y),
-        "Kubernetes · Observability · MCP / AI-agent infrastructure",
+        "Kubernetes · GitOps · Automation",
         font=f_tag,
         fill=MUTED,
     )

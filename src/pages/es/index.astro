@@ -4,8 +4,6 @@ import Hero from '../../components/sections/Hero.astro';
 import TrustZone from '../../components/sections/TrustZone.astro';
 import About from '../../components/sections/About.astro';
 import CaseStudies from '../../components/sections/CaseStudies.astro';
-import Services from '../../components/sections/Services.astro';
-import EngagementDetails from '../../components/sections/EngagementDetails.astro';
 import Stack from '../../components/sections/Stack.astro';
 import Experience from '../../components/sections/Experience.astro';
 import Platform from '../../components/sections/Platform.astro';
@@ -13,20 +11,18 @@ import Certifications from '../../components/sections/Certifications.astro';
 import Contact from '../../components/sections/Contact.astro';
 ---
 <BaseLayout
-  title="Pablo Nistal — DevOps & SRE Engineer"
-  description="DevOps & SRE Engineer en A Coruña. Kubernetes, observabilidad e infraestructura de MCP / agentes de IA. Remoto UE."
+  title="Pablo Nistal · DevOps Engineer · Kubernetes, GitOps y automatización"
+  description="Ingeniero DevOps en A Coruña. Kubernetes, GitOps con Argo CD, Ansible y observabilidad. Casos reales y un laboratorio propio."
   lang="es"
   altPath="/"
 >
   <Hero lang="es" />
   <TrustZone lang="es" />
-  <div class="reveal"><Services lang="es" /></div>
-  <div class="reveal"><EngagementDetails lang="es" /></div>
   <div class="reveal"><CaseStudies lang="es" /></div>
+  <div class="reveal"><Experience lang="es" /></div>
   <div class="reveal"><Platform lang="es" /></div>
   <div class="reveal"><Stack lang="es" /></div>
   <div class="reveal"><About lang="es" /></div>
-  <div class="reveal"><Experience lang="es" /></div>
   <div class="reveal"><Certifications lang="es" /></div>
   <div class="reveal"><Contact lang="es" /></div>
 </BaseLayout>

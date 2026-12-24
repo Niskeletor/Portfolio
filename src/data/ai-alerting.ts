@@ -1,7 +1,7 @@
 // Automated credential lifecycle monitoring (in production).
 // Two bands:
 //   Top: scheduler → identity source → compute delta → threshold ruler → Teams DM
-//   Bottom: self-observability — scheduler last-run → Zabbix items → triggers → oncall
+//   Bottom: self-observability — scheduler last-run → Zabbix items → triggers → alerts channel
 
 import type { Node, Edge } from '@xyflow/react';
 import type { LandsraadNodeData } from './landsraad';
@@ -16,13 +16,13 @@ export const aiAlertingNodes: Node<LandsraadNodeData>[] = [
   { id: 'delta',   type: 'service', position: { x: 450, y: 30  }, data: { label: 'compute delta', role: 'per-user countdown', logo: 'python' } },
   { id: 'ruler',   type: 'ruler',   position: { x: 20,  y: 140 }, data: { label: 'thresholds' } },
   { id: 'teams-dm', type: 'service', position: { x: 520, y: 220 }, data: { label: 'Teams DM · user',       role: 'personalised nudge' } },
-  { id: 'teams-esc',type: 'service', position: { x: 780, y: 220 }, data: { label: 'Teams DM · escalation', role: 'T+3 · oncall' } },
+  { id: 'teams-esc',type: 'service', position: { x: 780, y: 220 }, data: { label: 'Teams DM · escalation', role: 'T+3 · alerts channel' } },
 
   // Bottom band — self-observability
   { id: 'last-ok',  type: 'service', position: { x: 20,  y: 360 }, data: { label: 'last_run_success',   role: 'bool · daily',   logo: 'gnubash' } },
   { id: 'last-ts',  type: 'service', position: { x: 20,  y: 440 }, data: { label: 'last_run_timestamp', role: 'unix seconds',   logo: 'gnubash' } },
   { id: 'zabbix',   type: 'service', position: { x: 300, y: 400 }, data: { label: 'Zabbix items',       role: 'staleness >26h · failure' } },
-  { id: 'oncall',   type: 'service', position: { x: 580, y: 400 }, data: { label: 'oncall channel',     role: 'Zabbix trigger' } },
+  { id: 'oncall',   type: 'service', position: { x: 580, y: 400 }, data: { label: 'alerts channel',     role: 'Zabbix trigger' } },
 ];
 
 export const aiAlertingEdges: Edge[] = [

@@ -1,10 +1,10 @@
 ---
 title: "MCP + Claude Code DevOps workflow"
-description: "Daily production use of AI-agent infrastructure inside a consulting company with multiple clients — with per-directory isolation and governance hooks."
-oneLiner: "AI-assisted operations, measured and governed like any other production system."
-impact: "Measurable acceleration in playbook authoring, incident triage and ticket work — zero cross-client data incidents."
+description: "Daily use of AI-agent infrastructure inside a consulting company with multiple clients — kept apart by convention and permissions."
+oneLiner: "AI-assisted operations, with clients kept apart by convention and permissions."
+impact: "Daily use across playbook authoring, incident triage and ticket work; clients kept apart by convention and permissions."
 pubDate: 2026-11-15
-order: 30
+order: 60
 stack:
   - "Claude Code"
   - "Model Context Protocol (MCP)"
@@ -14,15 +14,15 @@ stack:
   - "Ansible"
   - "Git"
   - "Zabbix"
-  - "Grafana"
   - "systemd"
   - "Jira / Confluence (Atlassian Cloud)"
-tags: ["mcp", "ai-agent-infrastructure", "governance", "devops"]
+tags: ["mcp", "ai-agent-infrastructure", "devops"]
 metrics:
-  - { label: "Clients isolated",       value: "per-dir" }
-  - { label: "Cross-client incidents", value: "0" }
-  - { label: "MCP servers wired",      value: "5+" }
-  - { label: "Custom skills",          value: "in use" }
+  - { label: "Clients",            value: "kept apart per-dir" }
+  - { label: "MCP servers wired",  value: "5+" }
+  - { label: "Custom skills",      value: "in use" }
+type: client
+category: AI-assisted DevOps
 ---
 
 import McpIsolationConstellation from '../../../components/diagrams/McpIsolationConstellation.tsx';
