@@ -68,5 +68,5 @@ export const STEPS: PartitionStep[] = [
 
 export const HONESTY_LINES: string[] = [
   'Representation is conceptual. Partition sizes are illustrative.',
-  'Secure Boot on: the UPGRADE partition splits — the ISO is written raw to the disk partition and bootable artifacts live in the ESP. The data model is otherwise identical to the diagram above.',
+  'Signed firmware mode: the UPGRADE partition splits — the ISO is written raw to the disk partition and bootable artifacts live in the ESP. The data model is otherwise identical to the diagram above.',
 ];

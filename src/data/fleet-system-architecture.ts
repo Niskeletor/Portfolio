@@ -35,8 +35,8 @@ export const fleetArchNodes: Node<FleetArchNodeData>[] = [
       label: 'GitLab CI/CD', role: 'build · UEFI boot validation', logo: 'gitlab', rank: 0,
       description: [
         'Builds and customizes the autoinstall ISO.',
-        'xorriso rebuild preserves the UEFI ESP layout.',
-        'QEMU/OVMF stage validates the artifact before shipping.',
+        'ISO rebuild preserves the UEFI ESP layout.',
+        'QEMU stage validates the artifact before shipping.',
       ],
     } },
   { id: 'artifact-store', type: 'service', position: { x: 0, y: 0 },
@@ -56,7 +56,7 @@ export const fleetArchNodes: Node<FleetArchNodeData>[] = [
       description: [
         'Ansible over SSH to every fleet endpoint.',
         'Management path is declared per host in the inventory.',
-        'rsync --partial --inplace --append-verify for ISO staging.',
+        'rsync for ISO staging.',
       ],
     } },
 
@@ -72,16 +72,16 @@ export const fleetArchNodes: Node<FleetArchNodeData>[] = [
     } },
   { id: 'carrier-network', type: 'service', position: { x: 0, y: 0 }, ...carrier,
     data: {
-      label: 'Carrier private network', role: 'static IP · legacy path', rank: 3,
+      label: 'Mobile private network', role: 'static IP · legacy path', rank: 3,
       description: [
-        'Carrier-managed private APN into the fleet.',
+        'Mobile-network private APN into the fleet.',
         'Static IP per subscription.',
         'Retained during migration; new devices skip it.',
       ],
     } },
   { id: 'carrier-nat', type: 'service', position: { x: 0, y: 0 }, ...carrier,
     data: {
-      label: 'Carrier NAT gateway', role: 'NAT to endpoint', rank: 4,
+      label: 'Mobile NAT gateway', role: 'NAT to endpoint', rank: 4,
       description: [
         'NAT hop between orchestration VM and the device.',
         'SNAT/DNAT per subscription, opaque to the host.',
@@ -101,9 +101,9 @@ export const fleetArchNodes: Node<FleetArchNodeData>[] = [
     } },
   { id: 'carrier-endpoints', type: 'service', position: { x: 0, y: 0 }, ...carrier,
     data: {
-      label: 'Carrier endpoints', role: '600+ · Ubuntu · fleet runtime', logo: 'ubuntu', rank: 5,
+      label: 'Mobile endpoints', role: '600+ · Ubuntu · fleet runtime', logo: 'ubuntu', rank: 5,
       description: [
-        'Existing population reachable via the carrier NAT.',
+        'Existing population reachable via the mobile-network NAT.',
         'Same Ubuntu 24.04 + fleet runtime as above.',
         'Being enrolled into WireGuard as windows allow.',
       ],

@@ -30,7 +30,7 @@ export const GATE: LifecycleStep = {
     'OS and kernel baseline.',
     'Network & VPN interfaces.',
     'Memory headroom.',
-    'Secure Boot state.',
+    'Firmware boot mode.',
     'UEFI boot entries.',
   ],
 };
@@ -54,7 +54,7 @@ export const PASS_STEPS: LifecycleStep[] = [
     label: 'ISO staging',
     sub: 'Nightly push, bandwidth-capped',
     description: [
-      'rsync --partial --inplace --append-verify.',
+      'rsync for incremental file sync.',
       'Serial batching per fleet segment.',
       'Max-failure-percentage per batch.',
       'Nightly window to preserve daytime bandwidth.',
@@ -74,10 +74,10 @@ export const PASS_STEPS: LifecycleStep[] = [
     id: 'grub-reconfig',
     index: '4',
     label: 'GRUB reconfig',
-    sub: 'One-shot boot entry; supports Secure Boot off and on',
+    sub: 'One-shot boot entry; supports both firmware boot modes',
     description: [
-      'Secure Boot off: GRUB loopback to the ISO on the local partition.',
-      'Secure Boot on: shim + GRUB + kernel + initrd from the ESP, ISO written raw.',
+      'Unsigned firmware mode: GRUB loopback to the ISO on the local partition.',
+      'Signed firmware mode: shim + GRUB + kernel + initrd from the ESP, ISO written raw.',
       'One-shot flag so the device returns to normal boot after install.',
     ],
   },
@@ -124,7 +124,7 @@ export const OPERATIONAL_STATE: string[] = [
 
 export const HONESTY_LINES: string[] = [
   'The pre-flight gate is the only point at which a device is excluded. Everything after it is committed.',
-  'Dual Secure Boot support (off and on) was non-optional — both patterns were observed in the fleet.',
+  'Dual firmware-boot support (both modes) was non-optional — both patterns were observed in the fleet.',
 ];
 
 // Lookup used by the popover.

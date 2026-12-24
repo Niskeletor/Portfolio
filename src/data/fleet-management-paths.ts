@@ -45,14 +45,14 @@ export const PATH_DATA: Record<PathState, PathData> = {
       'The device is already enrolled in WireGuard. The orchestrator reaches it over the VPN tunnel declared in the inventory.',
   },
   carrier: {
-    tabLabel: 'Carrier-only',
+    tabLabel: 'Mobile only',
     chain: [
-      { label: 'Carrier-managed private network', role: 'static IP · legacy path' },
-      { label: 'Carrier NAT gateway', role: 'NAT to endpoint' },
-      { label: 'Carrier endpoint', role: 'Ubuntu · fleet runtime' },
+      { label: 'Mobile-managed private network', role: 'static IP · legacy path' },
+      { label: 'Mobile NAT gateway', role: 'NAT to endpoint' },
+      { label: 'Mobile endpoint', role: 'Ubuntu · fleet runtime' },
     ],
-    caption: 'Carrier management path active',
+    caption: 'Mobile-network management path active',
     narration:
-      'The device is not yet enrolled in WireGuard. The orchestrator reaches it through the carrier-managed private IP declared in the inventory.',
+      'The device is not yet enrolled in WireGuard. The orchestrator reaches it through the mobile-managed private IP declared in the inventory.',
   },
 };
