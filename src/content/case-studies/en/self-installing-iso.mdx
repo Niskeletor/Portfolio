@@ -24,51 +24,47 @@ type: client
 category: Imaging
 ---
 
-## Context
+## Summary
 
-Inside the same consulting engagement, extended from the fleet-upgrade work.
-
-**Campaign scope:** ~700 endpoints provisioned hands-off via the
-self-installing ISO (greenfield). This is separate from the subsequent
-remote upgrade campaign of 700+ already-deployed endpoints (Ubuntu
-20.04 → 24.04 LTS jump).
+Self-installing Ubuntu ISO that works offline, detects the hardware
+and adapts to it. The client builds new versions through a GitLab CI
+pipeline, with a boot test in QEMU/OVMF.
 
 ## Problem
 
-After the upgrade campaign succeeded, the pattern generalised: every
-new endpoint of the same class needed the same hands-off provisioning
-— hardware verification, partition prep, identity capture, OS install,
-post-install config pull. Running this by hand across hundreds of
-boxes in retail / media locations was unsustainable.
+Provisioning new endpoints one by one took hours per box. A
+reproducible image was needed, together with a process the client
+could run on their own, without depending on someone external every
+time a new version had to be built.
 
-## What I built
+## What I did
 
-- A **custom Ubuntu ISO** (based on 24.04 live-server) with a GRUB
-  menu offering explicit flows: install, rescue, verify, emergency
-  console.
-- Automated pre-install verification of hardware minimums.
-- Partition logic that *creates* a dedicated `CONFIG` partition on
-  first boot if it does not yet exist, and *preserves* it if it does.
-- `CONFIG` is where the box's identity (hostname, keys, inventory
-  metadata) lives — surviving every subsequent reinstall.
-- **cloud-init-driven autoinstall** executes the OS lay-down, then
-  hands off to post-install hooks that reattach the box to its
-  monitoring, VPN and operational control plane.
-- **Version-controlled ISO build pipeline** — tagged v4.2.x releases,
-  **QEMU/OVMF boot verification in CI** before distribution to the
-  field.
+- ISO based on Ubuntu 24.04 live-server + autoinstall, with hooks
+  that detect the hardware and adapt the install (disk, partitioning,
+  network, display).
+- GitLab CI pipeline that builds the ISO with `xorriso`, signs it and
+  publishes it. Includes a boot smoke test on QEMU/OVMF.
+- Partitioning that preserves identity (hostnames, keys) across
+  reinstalls, so the inventory is not broken by a rebuild.
 
-## Impact
+## Decisions and alternatives
 
-- Deployed to a fleet exceeding 700 production endpoints.
-- Dropped onsite provisioning time per endpoint from hours to a
-  reboot.
-- Enabled subsequent upgrade and rebuild campaigns to reuse the same
-  code path.
+Offline autoinstall instead of PXE: the client's network was not
+managed by us. GitLab CI pipeline so the client builds versions
+themselves: this way the process does not depend on me being
+available.
+
+## Result
+
+The client builds new versions through a GitLab CI pipeline.
+Provisioning becomes a reboot with a known ISO. The same code path is
+then reused by the subsequent remote upgrade campaign of 700+
+already-deployed endpoints.
 
 ## What I learned
 
-UEFI hybrid ISOs are unforgiving — a wrong `xorriso` flag can silently
-break the ESP partition and leave a UEFI boot with no bootloader.
-Lesson: **boot every ISO build in QEMU/OVMF before field
-distribution.** Five minutes of CI saves a day of incident response.
+When the process can live in the client's hands, it should. Better to
+fight with the pipeline than to be the human bottleneck. UEFI hybrid
+ISOs are unforgiving — a wrong `xorriso` flag can silently break the
+ESP partition and leave a UEFI boot with no bootloader. Five minutes
+of QEMU/OVMF in CI save a day of incident response.

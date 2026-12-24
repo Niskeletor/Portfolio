@@ -3,8 +3,8 @@ import { Handle, Position, type NodeProps } from '@xyflow/react';
 import type { LandsraadNodeData } from '../../../data/landsraad';
 
 // A vertical pressure-meter style tile. The headline sits next to a
-// compact 5-tick bar; purpose is to make a single KPI (e.g. "2M+ samples /
-// min") visible at a glance without a legend or an extra pill.
+// compact 5-tick bar to make a single KPI visible at a glance without a
+// legend or an extra pill.
 function GaugeNodeImpl({ data }: NodeProps<any>) {
   const d = data as LandsraadNodeData;
   return (
