@@ -70,11 +70,10 @@ const isEN = lang === 'en';
 
       <p class="hero-status" set:html={t('hero.status.prose')}></p>
 
-      <!-- R10 — the call is the primary conversion (DESIGN.md §1); CV is secondary. -->
+      <!-- Primary CTA: scroll to case studies (DESIGN.md §1 — portfolio no longer sells services). -->
       <div class="hero-ctas" style="margin-top: 2rem; display: flex; gap: 1rem; flex-wrap: wrap;">
-        <a href="https://calendly.com/nistall/30min" class="cta-primary"
-           target="_blank" rel="noopener noreferrer">
-          {t('hero.cta.call')}
+        <a href="#projects" class="cta-primary">
+          {t('hero.cta.projects')}
         </a>
         <a href="/cv.pdf?v=2026-12-24" class="cta-secondary" download>
           {isEN ? 'Download CV (PDF)' : 'Descargar CV (PDF)'}
