@@ -90,6 +90,29 @@ for (const path of pages) {
           const box = el.getBoundingClientRect();
           if (box.width > 0 && el.scrollWidth > el.clientWidth + 1) problems.push(`text cut off: "${el.textContent}"`);
         }
+        // Node content overflow — any React Flow node (outer wrapper or
+        // the inner .rf-node custom element) whose scrollHeight exceeds
+        // its clientHeight by more than 1 px (subpixel tolerance) is
+        // rendering content taller than its measured box, so part of it
+        // is clipped. Catches cases where layout/measure.ts under-reserves
+        // vertical space for a custom node type. React Flow's wrapper
+        // defaults to overflow: visible, so the clip typically shows on
+        // the inner node element — we check both.
+        for (const shell of document.querySelectorAll('.diagram-shell')) {
+          for (const n of shell.querySelectorAll('.react-flow__node')) {
+            const r = n.getBoundingClientRect();
+            if (r.width === 0 || r.height === 0) continue;
+            const candidates = [n, ...n.querySelectorAll('.rf-node')];
+            for (const el of candidates) {
+              if (el.scrollHeight > el.clientHeight + 1) {
+                const id = n.getAttribute('data-id') || '';
+                const tag = (el.className || '').toString().split(/\s+/).find((c) => c.startsWith('rf-')) || el.tagName.toLowerCase();
+                problems.push(`node clipped: "${id}" (${tag}) scrollHeight=${el.scrollHeight} > clientHeight=${el.clientHeight}`);
+                break;
+              }
+            }
+          }
+        }
         for (const auto of document.querySelectorAll('.rf-auto')) {
           const visible = [...auto.querySelectorAll('.rf-variant')].find((v) => getComputedStyle(v).display !== 'none');
           if (!visible || visible.getBoundingClientRect().height < 50) problems.push('ELK diagram has no visible variant');
