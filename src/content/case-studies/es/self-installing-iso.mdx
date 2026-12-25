@@ -14,12 +14,12 @@ stack:
   - "Ansible"
   - "GitLab CI"
 tags: ["iso", "automatización", "flota"]
-metrics:
-  - { label: "Aprovisionamiento",   value: "autoinstall offline" }
-  - { label: "Builds",              value: "pipeline de GitLab CI" }
+metrics: []
 type: client
 category: Imagen
 ---
+
+import IsoOfflineComparison from '../../../components/diagrams/IsoOfflineComparison.tsx';
 
 ## Resumen
 
@@ -49,3 +49,13 @@ Cuando el proceso puede quedarse en manos del cliente, se queda. Mejor pelear co
 
 Una versión de esta imagen rompió parte de la flota: un paquete añadido para un caso concreto de Secure Boot hacía que el instalador intentara descargarlo de internet y se quedara bloqueado. El post-mortem está en el caso de la flota — ver
 [Qué salió mal](/es/case-studies/fleet-iot-upgrade/#qué-salió-mal).
+
+<figure class="diagram-wrap">
+  <div class="diagram-title">Antes vs después — la garantía offline</div>
+  <div class="diagram-shell diagram-shell--html">
+    <IsoOfflineComparison lang="es" client:visible />
+  </div>
+  <figcaption>
+    Izquierda: el build con la regresión se detiene en un paso de red saliente. Derecha: el build arreglado lleva todos los paquetes dentro de la ISO y no sale de la máquina durante la instalación.
+  </figcaption>
+</figure>

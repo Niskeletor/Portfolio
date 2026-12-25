@@ -16,6 +16,7 @@ import {
 import {
   landsraadObservabilityNodes, landsraadObservabilityEdges,
   prodRagObservabilityNodes, prodRagObservabilityEdges,
+  prodRagGitopsNodes, prodRagGitopsEdges,
 } from '../../../data/observability.ts';
 import { fleetNodes, fleetEdges } from '../../../data/fleet-iot.ts';
 import { fleetArchNodes, fleetArchEdges } from '../../../data/fleet-system-architecture.ts';
@@ -38,6 +39,7 @@ export const DIAGRAMS: Record<string, DiagramSpec> = {
   'landsraad-omnius':        { nodes: omniusNodes, edges: omniusEdges, direction: 'DOWN' },
   'landsraad-observability': { nodes: landsraadObservabilityNodes, edges: landsraadObservabilityEdges, direction: 'DOWN' },
   'prod-rag-observability':  { nodes: prodRagObservabilityNodes, edges: prodRagObservabilityEdges, direction: 'DOWN' },
+  'prod-rag-gitops':         { nodes: prodRagGitopsNodes, edges: prodRagGitopsEdges, direction: 'DOWN' },
   'fleet-iot-pipeline':      { nodes: fleetNodes, edges: fleetEdges, direction: 'DOWN' },
   'fleet-system-architecture': { nodes: fleetArchNodes, edges: fleetArchEdges, direction: 'DOWN' },
 };

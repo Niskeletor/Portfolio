@@ -57,3 +57,25 @@ export const prodRagObservabilityEdges: Edge[] = [
 ];
 
 export type ObservabilityVariant = 'landsraad' | 'production-rag';
+
+// ---- GitOps across the six clusters: Git → Argo CD → 3 K3s + 3 AKS ----
+// Single path from the manifests in Git to every cluster, so every change
+// to any of the six goes through the same gate instead of ad-hoc pipelines.
+// Clusters collapsed into two nodes ("3 × K3s" / "3 × AKS") so the diagram
+// fits the ~760 px article column without a 6-wide row.
+export const prodRagGitopsNodes: Node<LandsraadNodeData>[] = [
+  { id: 'git',  type: 'service', position: { x: 0, y: 0 },
+    data: { label: 'Git · manifests', role: 'Helm · Kustomize',   logo: 'git',        rank: 0 } },
+  { id: 'argo', type: 'service', position: { x: 0, y: 0 },
+    data: { label: 'Argo CD',         role: 'single sync gate',   logo: 'argo',       rank: 1 } },
+  { id: 'k3s',  type: 'service', position: { x: 0, y: 0 },
+    data: { label: '3 × K3s',         role: 'on-prem · Rancher',  logo: 'kubernetes', rank: 2 } },
+  { id: 'aks',  type: 'service', position: { x: 0, y: 0 },
+    data: { label: '3 × AKS',         role: 'Azure · managed',    logo: 'kubernetes', rank: 2 } },
+];
+
+export const prodRagGitopsEdges: Edge[] = [
+  { id: 'g-git-argo', source: 'git',  target: 'argo', ...traffic } as Edge,
+  { id: 'g-argo-k3s', source: 'argo', target: 'k3s',  ...traffic } as Edge,
+  { id: 'g-argo-aks', source: 'argo', target: 'aks',  ...traffic } as Edge,
+];

@@ -19,11 +19,12 @@ stack:
 tags: ["observabilidad", "kubernetes", "argocd", "gitops"]
 metrics:
   - { label: "Clústeres",       value: "6 (3 K3s + 3 AKS)" }
-  - { label: "Gestionado con",  value: "Argo CD" }
-  - { label: "Monitorización",  value: "VictoriaMetrics + Grafana" }
 type: client
 category: GitOps / Observabilidad
 ---
+
+import ObservabilityFlow from '../../../components/diagrams/ObservabilityFlow.tsx';
+import ProdRagGitops from '../../../components/diagrams/ProdRagGitops.tsx';
 
 ## Resumen
 
@@ -44,6 +45,26 @@ Una plataforma de IA (RAG) repartida en tres clústeres on-prem K3s (gestionados
 ## Decisiones y alternativas
 
 Argo CD en lugar de su alternativa principal: más cercano a cómo el cliente ya pensaba las aplicaciones. VictoriaMetrics en lugar de Prometheus puro para almacenamiento largo: menos que operar a ese ritmo de ingesta. Apprise en lugar de un webhook directo: los destinos de las notificaciones cambiaban a menudo y no quería redeployar por eso.
+
+<figure class="diagram-wrap">
+  <div class="diagram-title">GitOps: Git → Argo CD → seis clústeres Kubernetes</div>
+  <div class="diagram-shell">
+    <ProdRagGitops client:visible />
+  </div>
+  <figcaption>
+    Los manifests de Helm y Kustomize viven en Git; Argo CD es la única puerta de sincronización para los tres K3s gestionados con Rancher on-premises y los tres AKS en Azure.
+  </figcaption>
+</figure>
+
+<figure class="diagram-wrap">
+  <div class="diagram-title">Ingesta de métricas → pipeline de alertas (plataforma RAG en producción)</div>
+  <div class="diagram-shell">
+    <ObservabilityFlow variant="production-rag" client:visible />
+  </div>
+  <figcaption>
+    vmagent recoge las métricas de los workloads de Kubernetes hacia VictoriaMetrics. Grafana sirve dashboards, vmalert evalúa reglas y Alertmanager enruta a un canal de Microsoft Teams vía Apprise.
+  </figcaption>
+</figure>
 
 ## Resultado
 
