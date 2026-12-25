@@ -41,6 +41,12 @@ Más de 600 terminales ya en producción, repartidos geográficamente, con conec
 
 ISO + reboot en lugar de upgrade in-place: más predecible, resetea estado inconsistente, y ya existía la base del pipeline para construirla. Reintentos específicos para 5G, no un "lo haremos luego".
 
+## Qué salió mal
+
+Para que la imagen funcionara en unos pocos equipos con Secure Boot, añadí un paquete que no iba incluido en ella. El instalador intentaba descargarlo de internet y se quedaba bloqueado, también en equipos que antes se instalaban bien.
+
+Lo encontré al dejar de encadenar arreglos y comparar con la última versión que funcionaba. Volví a una instalación totalmente sin conexión, y aprendí a probar cada versión en todos los tipos de equipo, aunque el cambio afecte a uno solo.
+
 ## Resultado
 
 Más de 600 terminales migrados en remoto. La capa ISO + Ansible queda como el camino estándar de actualización remota para esa flota.

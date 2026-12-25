@@ -57,3 +57,8 @@ Provisioning becomes a reboot with a known ISO.
 
 When the process can live in the client's hands, it should. Better to
 fight with the pipeline than to be the human bottleneck.
+
+One version of this image broke part of the fleet: a package added for a
+small Secure Boot case made the installer try to reach the internet and
+hang. The post-mortem lives in the fleet case — see
+[What went wrong](/case-studies/fleet-iot-upgrade/#what-went-wrong).

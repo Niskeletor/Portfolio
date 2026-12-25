@@ -132,6 +132,18 @@ ISO + reboot instead of an in-place upgrade: more predictable, resets
 inconsistent state, and the pipeline base already existed. 5G-specific
 retries instead of a "we will fix it later" footnote.
 
+## What went wrong
+
+To get the image working on a few Secure Boot machines, I added a package
+that was not included in it. The installer tried to download that package
+from the internet and got stuck — also on machines that had been
+installing fine before.
+
+I found it by stopping the chain of fixes and comparing against the last
+version that worked. I went back to a fully offline install, and learned
+to test every version on every type of machine, even when the change
+only affects one.
+
 ## Result
 
 More than 600 endpoints migrated remotely. The ISO + Ansible layer
