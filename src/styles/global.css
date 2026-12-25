@@ -806,6 +806,48 @@
 }
 .prose hr { border-color: var(--color-border); margin: 2.5rem 0; }
 
+/* -------------------------------------------------------------------- */
+/*  Inverted surface — one scope flips the active theme's foreground    */
+/*  and background so a hero block reads as paper-light in dark theme   */
+/*  and graphite in light. Only the home's featured case uses this;     */
+/*  a second one defeats the point. All tokens still come from the      */
+/*  theme (no hex written in a component).                              */
+/* -------------------------------------------------------------------- */
+.surface-inverted {
+  --color-background:        #F4EFE4;
+  --color-background-alt:    #EBE4D5;
+  --color-surface:           #EBE4D5;
+  --color-border:            #C7BFAF;
+  --color-border-strong:     #A89F8E;
+  --color-foreground:        #121820;
+  --color-muted-foreground:  #4D5560;
+  --color-faint:             #7A8290;
+  --color-primary:           #1F6E63;
+  --color-primary-hover:     #2A8779;
+  --color-primary-strong:    #124A42;
+  --color-primary-ink:       #F4EFE4;
+  --color-accent:            #8F5413;
+
+  background: var(--color-surface);
+  color: var(--color-foreground);
+}
+:root[data-theme="light"] .surface-inverted,
+:root:not([data-theme="dark"]) .surface-inverted {
+  --color-background:        #0F1418;
+  --color-background-alt:    #171C22;
+  --color-surface:           #171C22;
+  --color-border:            #232C34;
+  --color-border-strong:     #323B44;
+  --color-foreground:        #EDE6D8;
+  --color-muted-foreground:  #8A9199;
+  --color-faint:             #5A626A;
+  --color-primary:           #5CB6A7;
+  --color-primary-hover:     #74C2B4;
+  --color-primary-strong:    #2F7F74;
+  --color-primary-ink:       #0F1418;
+  --color-accent:            #D97A2B;
+}
+
 /* Scrollbar — discreet, theme-aware. */
 ::-webkit-scrollbar {
   width: 10px;
