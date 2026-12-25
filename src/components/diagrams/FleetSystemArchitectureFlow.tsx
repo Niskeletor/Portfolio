@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import DiagramShell from './DiagramShell';
 import { fleetArchNodes, fleetArchEdges } from '../../data/fleet-system-architecture';
+import { translateNodes, translateEdges, type Lang } from './translate';
 import './diagram.css';
 
 type Highlight = 'wg' | 'carrier' | null;
@@ -24,9 +25,12 @@ function nodeElFrom(target: EventTarget | null): HTMLElement | null {
 type Side = 'left' | 'right';
 type Popover = { nodeId: string; side: Side } | null;
 
-export default function FleetSystemArchitectureFlow() {
+export default function FleetSystemArchitectureFlow({ lang = 'en' }: { lang?: Lang }) {
   const [highlight, setHighlight] = useState<Highlight>(null);
   const [popover, setPopover] = useState<Popover>(null);
+  const localizedNodes = useMemo(() => translateNodes(fleetArchNodes, lang), [lang]);
+  const localizedEdges = useMemo(() => translateEdges(fleetArchEdges, lang), [lang]);
+  const closeLabel = lang === 'es' ? 'Cerrar' : 'Close';
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const closerRef = useRef<HTMLButtonElement | null>(null);
 
@@ -57,8 +61,8 @@ export default function FleetSystemArchitectureFlow() {
   }, []);
 
   const activeNode = useMemo(
-    () => (popover ? fleetArchNodes.find((n) => n.id === popover.nodeId) : null),
-    [popover],
+    () => (popover ? localizedNodes.find((n) => n.id === popover.nodeId) : null),
+    [popover, localizedNodes],
   );
 
   // Esc closes; focus moves into the dialog on open and returns to body on close.
@@ -76,7 +80,7 @@ export default function FleetSystemArchitectureFlow() {
 
   return (
     <div ref={wrapRef} className={wrapperClass} onMouseOver={onMouseOver} onMouseOut={onMouseOut} onClick={onClick}>
-      <DiagramShell diagramId="fleet-system-architecture" nodes={fleetArchNodes} edges={fleetArchEdges} />
+      <DiagramShell diagramId="fleet-system-architecture" nodes={localizedNodes} edges={localizedEdges} />
 
       {activeNode && popover && (
         <div
@@ -93,7 +97,7 @@ export default function FleetSystemArchitectureFlow() {
               type="button"
               className="fsa-popover-close"
               onClick={() => setPopover(null)}
-              aria-label="Close"
+              aria-label={closeLabel}
             >×</button>
           </div>
           {activeNode.data?.role && <div className="fsa-popover-role">{activeNode.data.role}</div>}

@@ -13,7 +13,7 @@ const values = {
   appsSynced: '11 / 11',
   asOf:       '2026-12',
 };
-const labelStyle = 'font-family: var(--font-sans); font-size: 11px; font-variant-caps: all-small-caps; letter-spacing: 0.08em; color: var(--color-muted-foreground); line-height: 14px;';
+const labelStyle = 'font-family: var(--font-sans); font-size: 13px; font-variant-caps: all-small-caps; letter-spacing: 0.08em; color: var(--color-muted-foreground); line-height: 16px;';
 const numStyle = 'font-family: var(--font-mono); font-size: 13px; color: var(--color-foreground); line-height: 18px;';
 ---
 <div aria-label={t('status.title')}
@@ -21,7 +21,7 @@ const numStyle = 'font-family: var(--font-mono); font-size: 13px; color: var(--c
   <div class="mx-auto px-5" style="max-width: 1200px;">
     <!-- Mobile: single compressed line -->
     <div class="flex md:hidden items-center gap-2 py-2.5 flex-wrap"
-         style="font-family: var(--font-sans); font-size: 12px; color: var(--color-muted-foreground);">
+         style="font-family: var(--font-sans); font-size: 13px; color: var(--color-muted-foreground);">
       <span aria-hidden="true" class="rounded-full" style="width: 8px; height: 8px; background: var(--color-success); flex: none;"></span>
       <span>{isEN ? 'Static' : 'Estático'}</span>
       <span aria-hidden="true">·</span>
@@ -65,7 +65,7 @@ const numStyle = 'font-family: var(--font-mono); font-size: 13px; color: var(--c
       </a>
     </div>
     <p class="pb-2 pt-0.5 hidden md:block"
-       style="font-family: var(--font-sans); font-size: 11px; color: var(--color-muted-foreground);">
+       style="font-family: var(--font-sans); font-size: 13px; color: var(--color-muted-foreground);">
       {isEN
         ? 'Static snapshot — live telemetry wiring in progress.'
         : 'Snapshot estático — telemetría en vivo en implementación.'}

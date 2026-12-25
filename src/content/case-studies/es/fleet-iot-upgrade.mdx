@@ -27,16 +27,25 @@ import FleetSystemArchitectureFlow from '../../../components/diagrams/FleetSyste
 import ManagementPathToggle from '../../../components/diagrams/ManagementPathToggle.tsx';
 import ReinstallLifecycleFlow from '../../../components/diagrams/ReinstallLifecycleFlow.tsx';
 import PartitionLifecycleStepper from '../../../components/diagrams/PartitionLifecycleStepper.tsx';
-import InstallDisplayComparison from '../../../components/diagrams/InstallDisplayComparison.tsx';
 
 ## Resumen
 
 Migración remota de más de 600 terminales Linux a Ubuntu 24.04 LTS, con comprobaciones de hardware, despliegue por lotes y reintentos tras cortes de 5G. Implementación con Ansible y WireGuard, con asistencia de IA.
 
+## Problema
+
+Más de 600 terminales ya en producción, repartidos geográficamente, con conectividad por 5G y sin acceso físico razonable. Había que saltar de Ubuntu 20.04 a 24.04 sin desplazar a nadie.
+
+## Lo que hice
+
+- ISO autoinstalable de Ubuntu 24.04 que actualiza manteniendo la identidad del equipo y se adapta al hardware encontrado.
+- Orquestación en Ansible a través de WireGuard, en lotes, con reintentos para los cortes de 5G.
+- Zabbix vigila antes, durante y después: silenciado de ruido en la ventana de migración y comprobaciones de humo al terminar.
+
 <figure class="diagram-wrap">
   <div class="diagram-title">Arquitectura del sistema — topología de gestión con doble conectividad</div>
   <div class="diagram-shell">
-    <FleetSystemArchitectureFlow client:visible />
+    <FleetSystemArchitectureFlow lang="es" client:visible />
   </div>
   <figcaption>
     Reemplazo del SO en toda la flota a través de dos caminos de
@@ -45,19 +54,6 @@ Migración remota de más de 600 terminales Linux a Ubuntu 24.04 LTS, con compro
     paralelo (WireGuard para las nuevas altas, NAT de operador para la
     población legacy); ambas líneas de endpoints convergen en el mismo
     estado operativo tras la migración.
-  </figcaption>
-</figure>
-
-<figure class="diagram-wrap">
-  <div class="diagram-title">Camino de gestión por equipo — WireGuard o NAT de operador</div>
-  <div class="diagram-shell diagram-shell--html">
-    <ManagementPathToggle client:visible />
-  </div>
-  <figcaption>
-    Elige un estado de alta arriba para trazar el camino de gestión que
-    usa el orquestador. Ambas rutas convergen en el mismo stack tras la
-    migración; la selección se declara en el inventario de Ansible, no
-    se sondea desde el host.
   </figcaption>
 </figure>
 
@@ -71,53 +67,6 @@ Migración remota de más de 600 terminales Linux a Ubuntu 24.04 LTS, con compro
     explícita antes de cualquier paso destructivo.
   </figcaption>
 </figure>
-
-<figure class="diagram-wrap">
-  <div class="diagram-title">Ciclo de vida de las particiones de disco</div>
-  <div class="diagram-shell diagram-shell--html">
-    <PartitionLifecycleStepper client:visible />
-  </div>
-  <figcaption>
-    Cómo evoluciona el layout en disco a lo largo de la migración.
-  </figcaption>
-</figure>
-
-<figure class="diagram-wrap">
-  <div class="diagram-title">Comportamiento en pantalla durante la migración</div>
-  <div class="diagram-shell diagram-shell--html">
-    <InstallDisplayComparison client:visible />
-  </div>
-  <figcaption>
-    Comportamiento en pantalla durante la migración: supresión de la
-    salida del instalador en las pantallas de cara al público.
-  </figcaption>
-</figure>
-
-<figure class="diagram-wrap">
-  <div class="diagram-title">Build de la ISO → despliegue desatendido → registro en el primer arranque</div>
-  <div class="diagram-shell">
-    <FleetIoTPipeline client:visible />
-  </div>
-  <figcaption>
-    Pipeline en tres fases: build en CI (ISO de Ubuntu → xorriso → seed
-    de cloud-init → prueba de arranque en QEMU/OVMF — la puerta ámbar
-    de scanline es el verificador de CI que impidió que un incidente
-    real con xorriso llegara a producción), distribución a través del
-    bucket de despliegue, el endpoint se reinicia en autoinstall y se
-    registra solo en Zabbix, WireGuard y el backend de gestión de
-    dispositivos.
-  </figcaption>
-</figure>
-
-## Problema
-
-Más de 600 terminales ya en producción, repartidos geográficamente, con conectividad por 5G y sin acceso físico razonable. Había que saltar de Ubuntu 20.04 a 24.04 sin desplazar a nadie.
-
-## Lo que hice
-
-- ISO autoinstalable de Ubuntu 24.04 que actualiza manteniendo la identidad del equipo y se adapta al hardware encontrado.
-- Orquestación en Ansible a través de WireGuard, en lotes, con reintentos para los cortes de 5G.
-- Zabbix vigila antes, durante y después: silenciado de ruido en la ventana de migración y comprobaciones de humo al terminar.
 
 ## Decisiones y alternativas
 
@@ -136,3 +85,55 @@ Más de 600 terminales migrados en remoto. La capa ISO + Ansible queda como el c
 ## Qué aprendí
 
 Lo decisivo fue hacer el proceso **idempotente ante fallos parciales**: si un equipo se reinicia a medias, al siguiente arranque retoma donde estaba.
+
+{/* branded install comparison omitted — re-add when ready */}
+
+## Detalle técnico
+
+<details>
+  <summary>Cómo llegan WireGuard y la operadora a cada terminal</summary>
+
+  <figure class="diagram-wrap">
+    <div class="diagram-shell diagram-shell--html">
+      <ManagementPathToggle client:visible />
+    </div>
+    <figcaption>
+      Elige un estado de alta arriba para trazar el camino de gestión que
+      usa el orquestador. Ambas rutas convergen en el mismo stack tras la
+      migración; la selección se declara en el inventario de Ansible, no
+      se sondea desde el host.
+    </figcaption>
+  </figure>
+</details>
+
+<details>
+  <summary>Pipeline CI/CD de la ISO, de compilación a terminal</summary>
+
+  <figure class="diagram-wrap">
+    <div class="diagram-shell">
+      <FleetIoTPipeline lang="es" client:visible />
+    </div>
+    <figcaption>
+      Pipeline en tres fases: build en CI (ISO de Ubuntu → xorriso → seed
+      de cloud-init → prueba de arranque en QEMU/OVMF — la puerta ámbar
+      de scanline es el verificador de CI que impidió que un incidente
+      real con xorriso llegara a producción), distribución a través del
+      bucket de despliegue, el endpoint se reinicia en autoinstall y se
+      registra solo en Zabbix, WireGuard y el backend de gestión de
+      dispositivos.
+    </figcaption>
+  </figure>
+</details>
+
+<details>
+  <summary>Qué ocupa el sistema y los datos en el disco, antes y después</summary>
+
+  <figure class="diagram-wrap">
+    <div class="diagram-shell diagram-shell--html">
+      <PartitionLifecycleStepper client:visible />
+    </div>
+    <figcaption>
+      Cómo evoluciona el layout en disco a lo largo de la migración.
+    </figcaption>
+  </figure>
+</details>

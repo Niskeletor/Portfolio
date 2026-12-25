@@ -29,6 +29,7 @@ const opt = (name, def) => {
 };
 const BASE = opt('--base', 'http://localhost:4321');
 const OUT = opt('--out', '/tmp/diagram-audit');
+const ALLOW_OVERLAP = args.includes('--allow-overlap') && args.splice(args.indexOf('--allow-overlap'), 1);
 
 let chromium;
 try { ({ chromium } = require('playwright')); }
@@ -68,6 +69,11 @@ for (const path of pages) {
       page.on('pageerror', (e) => errors.push(e.message.slice(0, 200)));
       await page.goto(BASE + path, { waitUntil: 'networkidle' });
 
+      // Open every <details> so diagrams inside collapsibles render and can
+      // be screenshot / measured. React Flow refits on size change, so this
+      // also lets the overlap / cut-off checks below see the final layout.
+      await page.$$eval('details', (ds) => ds.forEach((d) => { d.open = true; }));
+      await page.waitForTimeout(600);
       const shells = await page.$$('.diagram-shell');
       for (let i = 0; i < shells.length; i++) {
         await shells[i].scrollIntoViewIfNeeded();
@@ -75,7 +81,7 @@ for (const path of pages) {
         await shells[i].screenshot({ path: join(OUT, `${tag}-${i}.png`) });
       }
 
-      const r = await page.evaluate(() => {
+      const r = await page.evaluate((allowOverlap) => {
         const problems = [];
         if (document.documentElement.scrollWidth > innerWidth + 1) {
           problems.push(`horizontal scroll: page is ${document.documentElement.scrollWidth}px wide`);
@@ -90,8 +96,49 @@ for (const path of pages) {
           else if (!visible.querySelector('.react-flow__node')) problems.push('ELK diagram rendered no nodes');
           else if (!visible.querySelector('.react-flow__edge')) problems.push('ELK diagram rendered no edges (hydration?)');
         }
+        // Node-overlap check — any two nodes whose bounding rects intersect
+        // by >0px in both axes inside the same visible diagram-shell. Touching
+        // / adjacent edges (shared boundary, no interior pixels) are allowed.
+        // Container nodes (.react-flow__node-hypervisor) are expected to
+        // contain their children, so pairs where one node is the parent of the
+        // other — or both share the same hypervisor ancestor — are ignored.
+        if (!allowOverlap) {
+          for (const shell of document.querySelectorAll('.diagram-shell')) {
+            const variants = shell.querySelectorAll('.rf-auto .rf-variant');
+            const scopes = variants.length
+              ? [...variants].filter((v) => getComputedStyle(v).display !== 'none')
+              : [shell];
+            for (const scope of scopes) {
+              const nodes = [...scope.querySelectorAll('.react-flow__node')];
+              const info = nodes.map((n) => ({
+                id: n.getAttribute('data-id') || '',
+                el: n,
+                r: n.getBoundingClientRect(),
+              })).filter((x) => x.r.width > 0 && x.r.height > 0);
+              // Containment (one rect fully holds the other) means
+              // parent/child; React Flow may render children as siblings in
+              // the DOM, so DOM-containment is unreliable — use geometry.
+              const contains = (big, small) =>
+                big.r.left   <= small.r.left   + 0.5 &&
+                big.r.top    <= small.r.top    + 0.5 &&
+                big.r.right  >= small.r.right  - 0.5 &&
+                big.r.bottom >= small.r.bottom - 0.5;
+              for (let i = 0; i < info.length; i++) {
+                for (let j = i + 1; j < info.length; j++) {
+                  const a = info[i], b = info[j];
+                  if (contains(a, b) || contains(b, a)) continue;
+                  const dx = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
+                  const dy = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+                  if (dx > 0.5 && dy > 0.5) {
+                    problems.push(`node overlap: "${a.id}" × "${b.id}" by ${Math.round(dx)}×${Math.round(dy)}px`);
+                  }
+                }
+              }
+            }
+          }
+        }
         return problems;
-      });
+      }, ALLOW_OVERLAP);
 
       let axe = [];
       if (axeSource) {

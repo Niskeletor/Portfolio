@@ -28,13 +28,14 @@ const counters = [
       <!-- Small diagram -->
       <figure class="platform-figure m-0" aria-label={isEN ? 'Landsraad topology' : 'Topología de Landsraad'}
               style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 4px; padding: 20px;">
-        <!-- Desktop/tablet: horizontal 4-stage pipeline. -->
-        <svg class="platform-svg-wide" viewBox="0 0 540 170" width="100%" role="img" aria-hidden="true" style="display: block;">
-          <g font-family="var(--font-mono)" font-size="11" fill="var(--color-muted-foreground)">
-            <text x="20" y="18">Git</text>
-            <text x="150" y="18">Argo CD</text>
-            <text x="290" y="18">{isEN ? 'K3s (6 nodes)' : 'K3s (6 nodos)'}</text>
-            <text x="450" y="18">Proxmox (5)</text>
+        <!-- Desktop/tablet: horizontal 4-stage pipeline.
+             viewBox trimmed to the diagram's actual content bottom (~138). -->
+        <svg class="platform-svg-wide" viewBox="0 0 540 142" width="100%" role="img" aria-hidden="true" style="display: block;">
+          <g font-family="var(--font-mono)" font-size="13" fill="var(--color-muted-foreground)">
+            <text x="20" y="20">Git</text>
+            <text x="150" y="20">Argo CD</text>
+            <text x="290" y="20">{isEN ? 'K3s (6 nodes)' : 'K3s (6 nodos)'}</text>
+            <text x="450" y="20">Proxmox (5)</text>
           </g>
           <g fill="var(--color-surface)" stroke="var(--color-primary)" stroke-width="1.5">
             <rect x="10" y="32" width="90" height="36" rx="4" />
@@ -42,7 +43,7 @@ const counters = [
             <rect x="270" y="32" width="130" height="36" rx="4" />
             <rect x="440" y="32" width="90" height="36" rx="4" />
           </g>
-          <g font-family="var(--font-mono)" font-size="12" fill="var(--color-foreground)" text-anchor="middle">
+          <g font-family="var(--font-mono)" font-size="13" fill="var(--color-foreground)" text-anchor="middle">
             <text x="55" y="55">repo</text>
             <text x="185" y="55">reconcile</text>
             <text x="335" y="55">{isEN ? 'workloads' : 'cargas'}</text>
@@ -68,7 +69,7 @@ const counters = [
               />
             ))}
           </g>
-          <text x="335" y="132" font-family="var(--font-mono)" font-size="10" fill="var(--color-muted-foreground)" text-anchor="middle">
+          <text x="335" y="134" font-family="var(--font-mono)" font-size="13" fill="var(--color-muted-foreground)" text-anchor="middle">
             {isEN ? '6 nodes · etcd quorum 2/3' : '6 nodos · quorum etcd 2/3'}
           </text>
           <g>
@@ -85,7 +86,7 @@ const counters = [
               />
             ))}
           </g>
-          <text x="490" y="132" font-family="var(--font-mono)" font-size="10" fill="var(--color-muted-foreground)" text-anchor="middle">5 HV</text>
+          <text x="490" y="134" font-family="var(--font-mono)" font-size="13" fill="var(--color-muted-foreground)" text-anchor="middle">5 HV</text>
         </svg>
 
         <!-- Mobile: same four stages, vertical, readable at 375px. -->
@@ -155,7 +156,7 @@ const counters = [
     }
     .platform-list-kicker {
       font-family: var(--font-mono);
-      font-size: 12px;
+      font-size: 13px;
       color: var(--color-muted-foreground);
       letter-spacing: 0.04em;
     }

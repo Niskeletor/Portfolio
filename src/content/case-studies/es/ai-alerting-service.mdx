@@ -39,17 +39,17 @@ Hasta ahora, las credenciales se bloqueaban el mismo día en el que expiraban. E
 - Despliegue con Ansible y un systemd timer; secretos fuera del repo.
 
 <figure class="diagram-wrap">
-  <div class="diagram-title">Planificador · regla de umbrales · bot HAL-9000 · auto-observabilidad</div>
+  <div class="diagram-title">Planificador · regla de umbrales · Bot de Teams · auto-observabilidad</div>
   <div class="diagram-shell">
-    <CredentialCountdown client:visible />
+    <CredentialCountdown lang="es" client:visible />
   </div>
   <figcaption>
     A diario a las 09:00 de Madrid (L-V): Entra ID → cálculo de la
     cuenta atrás por usuario → cinco umbrales (T-30 y T-15 como avisos
     preventivos en verde mar, T-7 y T-0 neutros, T+3 como escalado
-    ámbar) → HAL-9000 (<code>botbuilder-python</code> detrás de Azure
-    Bot Service) entrega el DM. Se autoobserva vía Zabbix sobre
-    <code>last_run_timestamp</code> y <code>last_run_success</code>:
+    ámbar) → el Bot de Teams (<code>botbuilder-python</code> detrás
+    de Azure Bot Service) entrega el DM. Se autoobserva vía Zabbix
+    sobre <code>last_run_timestamp</code> y <code>last_run_success</code>:
     más de 26 h de obsolescencia o un fallo escalan a guardia.
   </figcaption>
 </figure>

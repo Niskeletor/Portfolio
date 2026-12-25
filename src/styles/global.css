@@ -836,8 +836,16 @@
   background: var(--color-surface);
   color: var(--color-foreground);
 }
-:root[data-theme="light"] .surface-inverted,
-:root:not([data-theme="dark"]) .surface-inverted {
+/* The surface must always show the OPPOSITE of the effective theme.
+   Base .surface-inverted above paints the paper-light tokens (shown
+   when the effective theme is dark). We flip to graphite-dark tokens
+   when the effective theme is light. Effective theme is light when:
+     - [data-theme="light"] is set explicitly, OR
+     - no data-theme is set AND the system reports prefers-color-scheme: light
+   (A system-dark reader with no data-theme used to land on the dark
+   tokens because :root:not([data-theme="dark"]) matched unconditionally;
+   the media query above pins that rule to the system-light case.) */
+:root[data-theme="light"] .surface-inverted {
   --color-background:        #0F1418;
   --color-background-alt:    #171C22;
   --color-surface:           #171C22;
@@ -851,6 +859,23 @@
   --color-primary-strong:    #2F7F74;
   --color-primary-ink:       #0F1418;
   --color-accent:            #D97A2B;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) .surface-inverted {
+    --color-background:        #0F1418;
+    --color-background-alt:    #171C22;
+    --color-surface:           #171C22;
+    --color-border:            #232C34;
+    --color-border-strong:     #323B44;
+    --color-foreground:        #EDE6D8;
+    --color-muted-foreground:  #8A9199;
+    --color-faint:             #5A626A;
+    --color-primary:           #5CB6A7;
+    --color-primary-hover:     #74C2B4;
+    --color-primary-strong:    #2F7F74;
+    --color-primary-ink:       #0F1418;
+    --color-accent:            #D97A2B;
+  }
 }
 
 /* Scrollbar — discreet, theme-aware. */

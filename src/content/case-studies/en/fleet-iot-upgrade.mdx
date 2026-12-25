@@ -27,87 +27,12 @@ import FleetSystemArchitectureFlow from '../../../components/diagrams/FleetSyste
 import ManagementPathToggle from '../../../components/diagrams/ManagementPathToggle.tsx';
 import ReinstallLifecycleFlow from '../../../components/diagrams/ReinstallLifecycleFlow.tsx';
 import PartitionLifecycleStepper from '../../../components/diagrams/PartitionLifecycleStepper.tsx';
-import InstallDisplayComparison from '../../../components/diagrams/InstallDisplayComparison.tsx';
 
 ## Summary
 
 Remote migration of more than 600 Linux endpoints to Ubuntu 24.04
 LTS, with hardware pre-checks, batch rollout and retries over 5G
 drops. Implementation with Ansible and WireGuard, AI-assisted.
-
-<figure class="diagram-wrap">
-  <div class="diagram-title">System architecture — dual-connectivity management topology</div>
-  <div class="diagram-shell">
-    <FleetSystemArchitectureFlow client:visible />
-  </div>
-  <figcaption>
-    Fleet-wide OS replacement across dual connectivity paths. GitLab CI
-    produces a signed Ubuntu 24.04 ISO; an orchestration VM runs Ansible
-    over two parallel management paths (WireGuard for new enrolments,
-    carrier NAT for the legacy population); both lines of endpoints
-    converge on the same post-migration operational state.
-  </figcaption>
-</figure>
-
-<figure class="diagram-wrap">
-  <div class="diagram-title">Management path per device — WireGuard or carrier NAT</div>
-  <div class="diagram-shell diagram-shell--html">
-    <ManagementPathToggle client:visible />
-  </div>
-  <figcaption>
-    Pick an enrolment state above to trace the management path the
-    orchestrator uses. Both routes converge on the same post-migration
-    stack; the selection is declared in the Ansible inventory, not
-    probed from the host.
-  </figcaption>
-</figure>
-
-<figure class="diagram-wrap">
-  <div class="diagram-title">Endpoint reinstall lifecycle</div>
-  <div class="diagram-shell diagram-shell--html">
-    <ReinstallLifecycleFlow client:visible />
-  </div>
-  <figcaption>
-    Zero-touch reinstall path with an explicit safety gate before any
-    destructive step.
-  </figcaption>
-</figure>
-
-<figure class="diagram-wrap">
-  <div class="diagram-title">Disk partition lifecycle</div>
-  <div class="diagram-shell diagram-shell--html">
-    <PartitionLifecycleStepper client:visible />
-  </div>
-  <figcaption>
-    How the on-disk layout evolves across the migration.
-  </figcaption>
-</figure>
-
-<figure class="diagram-wrap">
-  <div class="diagram-title">On-screen behaviour during migration</div>
-  <div class="diagram-shell diagram-shell--html">
-    <InstallDisplayComparison client:visible />
-  </div>
-  <figcaption>
-    On-screen behaviour during migration: suppressing installer output
-    on public-facing displays.
-  </figcaption>
-</figure>
-
-<figure class="diagram-wrap">
-  <div class="diagram-title">ISO build → unattended rollout → first-boot registration</div>
-  <div class="diagram-shell">
-    <FleetIoTPipeline client:visible />
-  </div>
-  <figcaption>
-    Three-stage pipeline: CI build (Ubuntu ISO → xorriso → cloud-init
-    seed → QEMU/OVMF boot test — the amber scanline gate is the CI
-    verifier that stopped a real xorriso incident from ever shipping),
-    distribute via deployment bucket, endpoint reboots into autoinstall
-    and registers itself with Zabbix, WireGuard and the device-management
-    backend.
-  </figcaption>
-</figure>
 
 ## Problem
 
@@ -124,6 +49,31 @@ each location.
   for 5G drops.
 - Zabbix watches before, during and after: noise is silenced during
   the migration window and smoke checks run once the batch is done.
+
+<figure class="diagram-wrap">
+  <div class="diagram-title">System architecture — dual-connectivity management topology</div>
+  <div class="diagram-shell">
+    <FleetSystemArchitectureFlow client:visible />
+  </div>
+  <figcaption>
+    Fleet-wide OS replacement across dual connectivity paths. GitLab CI
+    produces a signed Ubuntu 24.04 ISO; an orchestration VM runs Ansible
+    over two parallel management paths (WireGuard for new enrolments,
+    carrier NAT for the legacy population); both lines of endpoints
+    converge on the same post-migration operational state.
+  </figcaption>
+</figure>
+
+<figure class="diagram-wrap">
+  <div class="diagram-title">Endpoint reinstall lifecycle</div>
+  <div class="diagram-shell diagram-shell--html">
+    <ReinstallLifecycleFlow client:visible />
+  </div>
+  <figcaption>
+    Zero-touch reinstall path with an explicit safety gate before any
+    destructive step.
+  </figcaption>
+</figure>
 
 ## Decisions and alternatives
 
@@ -153,3 +103,54 @@ becomes the standard remote upgrade path for that client's fleet.
 The decisive design choice was making the process **idempotent against
 partial failures** — if a box reboots mid-process, the next boot
 resumes correctly. Everything else was plumbing.
+
+{/* branded install comparison omitted — re-add when ready */}
+
+## Technical detail
+
+<details>
+  <summary>How WireGuard and the carrier path both reach a device</summary>
+
+  <figure class="diagram-wrap">
+    <div class="diagram-shell diagram-shell--html">
+      <ManagementPathToggle client:visible />
+    </div>
+    <figcaption>
+      Pick an enrolment state above to trace the management path the
+      orchestrator uses. Both routes converge on the same post-migration
+      stack; the selection is declared in the Ansible inventory, not
+      probed from the host.
+    </figcaption>
+  </figure>
+</details>
+
+<details>
+  <summary>End-to-end CI/CD pipeline of the ISO</summary>
+
+  <figure class="diagram-wrap">
+    <div class="diagram-shell">
+      <FleetIoTPipeline client:visible />
+    </div>
+    <figcaption>
+      Three-stage pipeline: CI build (Ubuntu ISO → xorriso → cloud-init
+      seed → QEMU/OVMF boot test — the amber scanline gate is the CI
+      verifier that stopped a real xorriso incident from ever shipping),
+      distribute via deployment bucket, endpoint reboots into autoinstall
+      and registers itself with Zabbix, WireGuard and the device-management
+      backend.
+    </figcaption>
+  </figure>
+</details>
+
+<details>
+  <summary>What system and data occupy the disk before and after</summary>
+
+  <figure class="diagram-wrap">
+    <div class="diagram-shell diagram-shell--html">
+      <PartitionLifecycleStepper client:visible />
+    </div>
+    <figcaption>
+      How the on-disk layout evolves across the migration.
+    </figcaption>
+  </figure>
+</details>
