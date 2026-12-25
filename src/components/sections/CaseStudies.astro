@@ -29,6 +29,34 @@ const categoryLabel = (study: Study) => {
   if (!firstTag) return isEN ? 'Case study' : 'Caso';
   return firstTag.replace(/-/g, ' ').replace(/^\w/, c => c.toUpperCase());
 };
+
+// Tiny shape-signifier thumbnails for two cards whose structure is worth
+// hinting at above the title. Static HTML/CSS; no React, no interactivity;
+// theme-aware through tokens; a11y label summarises the diagram in one line.
+type Thumb = { labels: [string, string, string]; aria: string };
+const THUMBS: Record<string, Thumb> = {
+  'observability-platform': {
+    labels: ['Git', 'Argo CD', 'K3s + AKS'],
+    aria: isEN
+      ? 'Shape of the pipeline: Git, then Argo CD, then six Kubernetes clusters.'
+      : 'Forma del pipeline: Git, luego Argo CD, luego seis clústeres Kubernetes.',
+  },
+  'ai-alerting-service': {
+    labels: [
+      isEN ? 'Timer' : 'Timer',
+      isEN ? 'Rules' : 'Reglas',
+      'Teams',
+    ],
+    aria: isEN
+      ? 'Shape of the pipeline: timer, then rules, then a Teams message.'
+      : 'Forma del pipeline: timer, luego reglas, luego un mensaje de Teams.',
+  },
+};
+const thumbForSlug = (id: string): Thumb | null => {
+  // id looks like "en/observability-platform" — take the part after the lang.
+  const slug = id.split('/').slice(1).join('/').replace(/\.mdx?$/, '');
+  return THUMBS[slug] ?? null;
+};
 ---
 <section id="projects" aria-label={t('projects.title')} style="background-color: var(--color-background);">
   <div class="mx-auto px-6 section-rhythm" style="max-width: 1200px;">
@@ -129,6 +157,18 @@ const categoryLabel = (study: Study) => {
           const spanFull = rest.length % 2 === 1 && i === rest.length - 1;
           return (
             <a href={href} class:list={['case-card', spanFull && 'md:col-span-2']}>
+              {(() => {
+                const t = thumbForSlug(study.id);
+                return t ? (
+                  <div class="case-card-thumb" role="img" aria-label={t.aria}>
+                    <span class="case-card-thumb-pill">{t.labels[0]}</span>
+                    <span class="case-card-thumb-arrow" aria-hidden="true">→</span>
+                    <span class="case-card-thumb-pill">{t.labels[1]}</span>
+                    <span class="case-card-thumb-arrow" aria-hidden="true">→</span>
+                    <span class="case-card-thumb-pill">{t.labels[2]}</span>
+                  </div>
+                ) : null;
+              })()}
               <p class="case-card-type">{typeLabel(study.data.type ?? 'client')}</p>
               <h3 class="case-card-title">{study.data.title}</h3>
               <p class="case-card-oneliner">{study.data.oneLiner ?? study.data.description}</p>
@@ -304,5 +344,37 @@ const categoryLabel = (study: Study) => {
     font-size: 14px;
     font-weight: 500;
     color: var(--color-primary);
+  }
+
+  /* Static shape-of-the-pipeline thumbnail: three mono pills with arrows.
+     Lives above the type label so it never pushes the one-liner below the
+     fold; no React, no interactivity; readable at 375px. */
+  .case-card-thumb {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0 0 12px;
+    padding: 8px 10px;
+    border: 1px dashed var(--color-border);
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--color-foreground) 3%, transparent);
+  }
+  .case-card-thumb-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-background);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    letter-spacing: 0.02em;
+    color: var(--color-muted-foreground);
+    white-space: nowrap;
+  }
+  .case-card-thumb-arrow {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: color-mix(in srgb, var(--color-primary) 80%, transparent);
   }
 </style>
