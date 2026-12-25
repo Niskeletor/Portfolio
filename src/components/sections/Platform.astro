@@ -16,7 +16,8 @@ const counters = [
 ---
 <section id="platform" aria-label={isEN ? 'Lab' : 'Lab'} style="background-color: var(--color-background);">
   <div class="mx-auto px-6 section-rhythm" style="max-width: 1200px;">
-    <h2 class="section-title">{isEN ? 'Lab' : 'Lab'}</h2>
+    <p class="kicker">{t('kicker.platform')}</p>
+    <h2 class="section-title">{t('platform.heading')}</h2>
     <p class="section-intro">
       {isEN
         ? 'My lab since 2021. Five Proxmox hypervisors and a six-node K3s cluster, with deployments in Git through Argo CD, Helm and Sealed Secrets. This is where I test changes and restores, and write up what fails.'
