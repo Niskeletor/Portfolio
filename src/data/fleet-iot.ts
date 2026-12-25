@@ -28,7 +28,7 @@ export const fleetNodes: Node<LandsraadNodeData>[] = [
     data: { label: 'stage-3 · endpoint', rackPlate: 'stage-3 · field\n600+ devices', rank: 2 } },
   { id: 'reboot',    parentId: 'stage-end', extent: 'parent', type: 'service', position: { x: 0, y: 0 }, data: { label: '600+ endpoints',   role: 'reboot into autoinstall', logo: 'linux',   rank: 0 } },
   { id: 'first-boot',parentId: 'stage-end', extent: 'parent', type: 'service', position: { x: 0, y: 0 }, data: { label: 'first-boot',        role: 'bootstrap script',       logo: 'gnubash', rank: 1 } },
-  { id: 'register',  parentId: 'stage-end', extent: 'parent', type: 'service', position: { x: 0, y: 0 }, data: { label: 'register',          role: 'Zabbix · Headscale · backend',            rank: 2 } },
+  { id: 'register',  parentId: 'stage-end', extent: 'parent', type: 'service', position: { x: 0, y: 0 }, data: { label: 'register',          role: 'Zabbix · WireGuard · backend',            rank: 2 } },
 ];
 
 export const fleetEdges: Edge[] = [

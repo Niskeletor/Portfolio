@@ -96,7 +96,7 @@ export const fleetArchNodes: Node<FleetArchNodeData>[] = [
       description: [
         'New fleet population enrolled over WireGuard.',
         'Ubuntu 24.04 live-server base.',
-        'Fleet runtime + Zabbix agent + Headscale client.',
+        'Fleet runtime + Zabbix agent + WireGuard client.',
       ],
     } },
   { id: 'carrier-endpoints', type: 'service', position: { x: 0, y: 0 }, ...carrier,
