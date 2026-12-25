@@ -128,30 +128,16 @@ const categoryLabel = (study: Study) => {
           // Odd count: the last card spans both columns instead of orphaning.
           const spanFull = rest.length % 2 === 1 && i === rest.length - 1;
           return (
-            <a href={href} class:list={['block p-6 case-card', spanFull && 'md:col-span-2']}
-               style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 4px;">
-              <p class="m-0 mb-2" style="font-size: 12px; color: var(--color-muted-foreground);">
-                {typeLabel(study.data.type ?? 'client')}
-              </p>
-              <h3 class="m-0 mb-2 text-[17px] font-semibold" style="color: var(--color-foreground);">
-                {study.data.title}
-              </h3>
-              <p class="text-[14px] mb-3 leading-relaxed" style="color: var(--color-muted-foreground);">
-                {study.data.oneLiner ?? study.data.description}
-              </p>
-              {study.data.impact && (
-                <p class="text-[13px] font-mono-token mb-3" style="font-family: var(--font-mono); color: var(--color-foreground);">
-                  {study.data.impact}
-                </p>
-              )}
-              <ul class="flex flex-wrap gap-2 list-none p-0 m-0 mb-3">
-                {(study.data.stack.length > 0 ? study.data.stack : study.data.tags).slice(0, 4).map((tag: string) => (
+            <a href={href} class:list={['case-card', spanFull && 'md:col-span-2']}>
+              <p class="case-card-type">{typeLabel(study.data.type ?? 'client')}</p>
+              <h3 class="case-card-title">{study.data.title}</h3>
+              <p class="case-card-oneliner">{study.data.oneLiner ?? study.data.description}</p>
+              <ul class="case-card-chips">
+                {(study.data.stack.length > 0 ? study.data.stack : study.data.tags).slice(0, 3).map((tag: string) => (
                   <li class="chip-mono">{tag}</li>
                 ))}
               </ul>
-              <span class="inline-block font-medium" style="font-size: 14px; color: var(--color-primary);">
-                {t('projects.cta')} →
-              </span>
+              <span class="case-card-cta">{t('projects.cta')} →</span>
             </a>
           );
         })}
@@ -272,10 +258,51 @@ const categoryLabel = (study: Study) => {
     line-height: 1;
   }
   .case-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+    padding: 20px;
+    text-decoration: none;
     transition: border-color 150ms ease;
   }
   .case-card:hover,
   .case-card:focus-visible {
     border-color: var(--color-primary);
+  }
+  .case-card-type {
+    margin: 0 0 6px;
+    font-size: 12px;
+    color: var(--color-muted-foreground);
+  }
+  .case-card-title {
+    margin: 0 0 6px;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--color-foreground);
+  }
+  .case-card-oneliner {
+    margin: 0 0 14px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--color-muted-foreground);
+  }
+  .case-card-chips {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .case-card-cta {
+    display: inline-block;
+    margin-top: auto;
+    padding-top: 16px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-primary);
   }
 </style>
