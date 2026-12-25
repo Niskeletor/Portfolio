@@ -69,6 +69,11 @@ for (const path of pages) {
       page.on('pageerror', (e) => errors.push(e.message.slice(0, 200)));
       await page.goto(BASE + path, { waitUntil: 'networkidle' });
 
+      // Open every <details> so diagrams inside collapsibles render and can
+      // be screenshot / measured. React Flow refits on size change, so this
+      // also lets the overlap / cut-off checks below see the final layout.
+      await page.$$eval('details', (ds) => ds.forEach((d) => { d.open = true; }));
+      await page.waitForTimeout(600);
       const shells = await page.$$('.diagram-shell');
       for (let i = 0; i < shells.length; i++) {
         await shells[i].scrollIntoViewIfNeeded();
