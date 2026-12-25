@@ -24,6 +24,7 @@ category: GitOps / Observability
 ---
 
 import ObservabilityFlow from '../../../components/diagrams/ObservabilityFlow.tsx';
+import ProdRagGitops from '../../../components/diagrams/ProdRagGitops.tsx';
 
 ## Summary
 
@@ -44,6 +45,16 @@ An AI (RAG) platform spread across three on-premises Rancher-managed K3s cluster
 ## Decisions and alternatives
 
 Argo CD rather than its main alternative: closer to how the client already thought about applications. VictoriaMetrics rather than vanilla Prometheus long-term storage: less to operate at this ingestion rate. Apprise rather than a direct webhook: the notification targets changed often and I did not want to redeploy for that.
+
+<figure class="diagram-wrap">
+  <div class="diagram-title">GitOps: Git → Argo CD → six Kubernetes clusters</div>
+  <div class="diagram-shell">
+    <ProdRagGitops client:visible />
+  </div>
+  <figcaption>
+    The Helm and Kustomize manifests live in Git; Argo CD is the single sync gate for the three Rancher-managed K3s clusters on-premises and the three AKS clusters on Azure.
+  </figcaption>
+</figure>
 
 <figure class="diagram-wrap">
   <div class="diagram-title">Metrics ingestion → alert pipeline (production RAG platform)</div>

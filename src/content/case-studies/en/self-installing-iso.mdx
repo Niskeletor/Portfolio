@@ -19,6 +19,8 @@ type: client
 category: Imaging
 ---
 
+import IsoOfflineComparison from '../../../components/diagrams/IsoOfflineComparison.tsx';
+
 ## Summary
 
 Self-installing Ubuntu ISO that works offline, detects the hardware
@@ -60,3 +62,13 @@ One version of this image broke part of the fleet: a package added for a
 small Secure Boot case made the installer try to reach the internet and
 hang. The post-mortem lives in the fleet case — see
 [What went wrong](/case-studies/fleet-iot-upgrade/#what-went-wrong).
+
+<figure class="diagram-wrap">
+  <div class="diagram-title">Before vs after — the offline guarantee</div>
+  <div class="diagram-shell diagram-shell--html">
+    <IsoOfflineComparison lang="en" client:visible />
+  </div>
+  <figcaption>
+    Left: the regressed build pauses on an outbound network step. Right: the fixed build ships every package inside the ISO and never leaves the box during install.
+  </figcaption>
+</figure>
