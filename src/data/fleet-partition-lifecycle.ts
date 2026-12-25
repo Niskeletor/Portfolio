@@ -5,6 +5,7 @@
 // absolute vocabulary stays anonymised (OSS + protocols only).
 
 export type SegmentKind = 'ubuntu-old' | 'ubuntu-new' | 'upgrade' | 'upgrade-reserved';
+export type Lang = 'en' | 'es';
 
 export type DiskSegment = {
   kind: SegmentKind;
@@ -70,3 +71,94 @@ export const HONESTY_LINES: string[] = [
   'Representation is conceptual. Partition sizes are illustrative.',
   'Signed firmware mode: the UPGRADE partition splits — the ISO is written raw to the disk partition and bootable artifacts live in the ESP. The data model is otherwise identical to the diagram above.',
 ];
+
+// ─── Spanish copy ──────────────────────────────────────────────────────────
+// Technical identifiers (GRUB, ESP, Ubuntu, UPGRADE, UEFI) stay verbatim.
+
+const STEPS_ES: PartitionStep[] = [
+  {
+    id: 'original',
+    index: '01',
+    title: 'Sistema original',
+    segments: [
+      { kind: 'ubuntu-old', label: 'Ubuntu 20.04', widthPct: 100 },
+    ],
+    narration:
+      'El equipo mantiene su sistema operativo y configuración originales.',
+  },
+  {
+    id: 'staging',
+    index: '02',
+    title: 'Staging de la instalación',
+    segments: [
+      { kind: 'ubuntu-old', label: 'Ubuntu 20.04',          widthPct: 70 },
+      { kind: 'upgrade',    label: 'UPGRADE (ISO + config)', widthPct: 30 },
+    ],
+    narration:
+      'Se reformatea una partición reutilizable para alojar la ISO y la propia configuración del equipo, de modo que el instalador pueda ejecutarse localmente sin medios externos.',
+  },
+  {
+    id: 'install',
+    index: '03',
+    title: 'Instalación desatendida',
+    segments: [
+      { kind: 'ubuntu-new', label: 'Ubuntu 24.04',         widthPct: 70 },
+      { kind: 'upgrade',    label: 'UPGRADE (preservada)', widthPct: 30 },
+    ],
+    narration:
+      'GRUB arranca el instalador local. El sistema operativo se reemplaza mientras la partición UPGRADE se marca como preservada para que el instalador no la toque.',
+  },
+  {
+    id: 'final',
+    index: '04',
+    title: 'Esquema final de almacenamiento',
+    segments: [
+      { kind: 'ubuntu-new',       label: 'Ubuntu 24.04',        widthPct: 70 },
+      { kind: 'upgrade-reserved', label: 'UPGRADE (reservada)', widthPct: 30 },
+    ],
+    narration:
+      'La partición UPGRADE queda asignada. Se reserva para que el stack de la aplicación de flota la reutilice en futuras operaciones over-the-air, en vez de liberarse.',
+  },
+];
+
+const HONESTY_LINES_ES: string[] = [
+  'La representación es conceptual. Los tamaños de las particiones son ilustrativos.',
+  'Modo de firmware firmado: la partición UPGRADE se divide — la ISO se escribe en bruto en la partición del disco y los artefactos de arranque viven en la ESP. El modelo de datos es por lo demás idéntico al del diagrama anterior.',
+];
+
+export type PartitionCopy = {
+  steps: PartitionStep[];
+  honestyLines: string[];
+  tablistLabel: string;
+  stepCounter: (i: number, n: number) => string;
+  partitionLayoutLabel: string;
+  previousLabel: string;
+  nextLabel: string;
+  previousAriaLabel: string;
+  nextAriaLabel: string;
+};
+
+export const COPY: Record<Lang, PartitionCopy> = {
+  en: {
+    steps: STEPS,
+    honestyLines: HONESTY_LINES,
+    tablistLabel: 'Migration step',
+    stepCounter: (i, n) => `Step ${i} / ${n}`,
+    partitionLayoutLabel: 'Partition layout',
+    previousLabel: '← Previous',
+    nextLabel: 'Next →',
+    previousAriaLabel: 'Previous step',
+    nextAriaLabel: 'Next step',
+  },
+  es: {
+    steps: STEPS_ES,
+    honestyLines: HONESTY_LINES_ES,
+    tablistLabel: 'Paso de la migración',
+    stepCounter: (i, n) => `Paso ${i} / ${n}`,
+    partitionLayoutLabel: 'Esquema de particiones',
+    previousLabel: '← Anterior',
+    nextLabel: 'Siguiente →',
+    previousAriaLabel: 'Paso anterior',
+    nextAriaLabel: 'Paso siguiente',
+  },
+};

@@ -26,6 +26,8 @@ export type LandsraadNodeData = {
   variant?: 'edge' | 'default';
   /** Layout hint: layer index inside its container (ELK partition). No coordinates. */
   rank?: number;
+  /** Set by translateNodes so custom renderers that own copy can pick the right language. */
+  lang?: 'en' | 'es';
 };
 
 export type EdgeKind = 'traffic' | 'bypass' | 'structural';

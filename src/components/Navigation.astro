@@ -90,9 +90,9 @@ const closeLabel = lang === 'en' ? 'Close menu' : 'Cerrar menú';
         </svg>
         <span class="sr-only">{menuLabel}</span>
       </summary>
-      <div id="site-nav-mobile-panel" class="site-nav-panel" role="menu" aria-label={menuLabel}>
+      <div id="site-nav-mobile-panel" class="site-nav-panel" aria-label={menuLabel}>
         {navLinks.map(link => (
-          <a href={link.href} class="site-nav-panel-link" role="menuitem">
+          <a href={link.href} class="site-nav-panel-link">
             {t(link.key as any)}
           </a>
         ))}

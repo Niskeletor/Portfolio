@@ -1,0 +1,23 @@
+✗ /case-studies/ai-alerting-service/ light 375px — 1 diagram(s)
+    node clipped: "ruler" (rf-node) scrollHeight=147 > clientHeight=36
+    axe aria-required-children ×1: #site-nav-mobile-panel — Element has children which are not allowed: button[aria-label], a
+✗ /case-studies/ai-alerting-service/ light 1440px — 1 diagram(s)
+    node clipped: "ruler" (rf-node) scrollHeight=147 > clientHeight=36
+✗ /case-studies/ai-alerting-service/ dark 375px — 1 diagram(s)
+    node clipped: "ruler" (rf-node) scrollHeight=147 > clientHeight=36
+    axe aria-required-children ×1: #site-nav-mobile-panel — Element has children which are not allowed: button[aria-label], a
+✗ /case-studies/ai-alerting-service/ dark 1440px — 1 diagram(s)
+    node clipped: "ruler" (rf-node) scrollHeight=147 > clientHeight=36
+✗ /es/case-studies/ai-alerting-service/ light 375px — 1 diagram(s)
+    node clipped: "ruler" (rf-node) scrollHeight=147 > clientHeight=36
+    axe aria-required-children ×1: #site-nav-mobile-panel — Element has children which are not allowed: button[aria-label], a
+✗ /es/case-studies/ai-alerting-service/ light 1440px — 1 diagram(s)
+    node clipped: "ruler" (rf-node) scrollHeight=147 > clientHeight=36
+✗ /es/case-studies/ai-alerting-service/ dark 375px — 1 diagram(s)
+    node clipped: "ruler" (rf-node) scrollHeight=147 > clientHeight=36
+    axe aria-required-children ×1: #site-nav-mobile-panel — Element has children which are not allowed: button[aria-label], a
+✗ /es/case-studies/ai-alerting-service/ dark 1440px — 1 diagram(s)
+    node clipped: "ruler" (rf-node) scrollHeight=147 > clientHeight=36
+
+Screenshots: .pr-captures/round7/before-ruler-fix  (look at them — the checks above cannot judge layout quality)
+12 problem(s)

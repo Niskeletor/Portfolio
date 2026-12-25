@@ -24,6 +24,17 @@ const ceilTo = (n: number, step: number) => Math.ceil(n / step) * step;
 export function measureNode(node: MeasurableNode): Size {
   const { label, role, variant } = node.data;
 
+  // The threshold ruler is a compound node: a mono header (~14 px) plus
+  // a 5-column grid of ticks. Each tick has a 2 px top border, 6 px pad,
+  // an 8 px mark, a 12 px label and a two-line 9.5 px/1.2 meaning — ~68
+  // px tall. Shell padding is 10 px + 10 px plus an 8 px header gap.
+  // Measured content height at 375 and 1440 px is 147 px; a 16 px
+  // cushion gives one glyph of headroom. Minimum width matches the
+  // CSS min-width (420 px) so ELK never squeezes the grid.
+  if (node.type === 'ruler') {
+    return { width: 420, height: 163 };
+  }
+
   if (variant === 'edge') {
     // pill: padL 12 + logo 16 + gap 8 + label + padR 14. Same glyph rate
     // as the card label — safe upper bound for IBM Plex Sans @12px.
