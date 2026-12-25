@@ -498,6 +498,17 @@
     max-width: 60ch;
     margin: 16px 0 0;
   }
+  /* Availability line — sits between offer and intro, weight above the gray
+     paragraph but under the one-line offer. */
+  .hero-availability {
+    font-family: var(--font-sans);
+    font-weight: 500;
+    font-size: clamp(15px, 1.1vw, 17px);
+    line-height: 1.55;
+    color: var(--color-primary);
+    max-width: 60ch;
+    margin: 20px 0 0;
+  }
   .hero-coords {
     font-family: var(--font-mono);
     font-size: 12px;
@@ -519,6 +530,12 @@
     color: var(--color-foreground);
     max-width: 56ch;
     margin: 0;
+  }
+  /* Secondary data variant: muted so the availability line keeps the lead. */
+  .hero-status--secondary {
+    font-size: 14px;
+    color: var(--color-muted-foreground);
+    margin-top: 10px;
   }
   .hero-status strong {
     font-weight: 600;
@@ -601,26 +618,26 @@
     background: color-mix(in oklab, var(--color-primary) 10%, transparent);
   }
 
-  /* Trust zone — stat row + shipped sentence + status strip, below hero. */
+  /* Trust zone — three-number band below the hero; prose moved into cases. */
   .trust-zone {
     border-top: 1px solid var(--color-border);
-    padding-block: clamp(64px, 8vw, 96px);
+    padding-block: clamp(40px, 5vw, 56px);
   }
   .trust-stat-label {
-    font-family: var(--font-display);
-    font-style: italic;
-    font-variation-settings: 'opsz' 30, 'SOFT' 60, 'wght' 500;
-    font-weight: 500;
-    font-size: 14px;
+    font-family: var(--font-sans);
+    font-style: normal;
+    font-weight: 400;
+    font-size: 15px;
+    line-height: 1.4;
     letter-spacing: 0;
     color: var(--color-muted-foreground);
   }
   .trust-stat-value {
     font-family: var(--font-mono);
-    font-size: 28px;
+    font-size: clamp(36px, 4vw, 48px);
     font-weight: 500;
     color: var(--color-foreground);
-    line-height: 1.1;
+    line-height: 1.05;
   }
   .trust-shipped {
     font-family: var(--font-sans);
