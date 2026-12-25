@@ -23,6 +23,8 @@ type: client
 category: DevOps asistido por IA
 ---
 
+import McpIsolationConstellation from '../../../components/diagrams/McpIsolationConstellation.tsx';
+
 ## Resumen
 
 Uso diario de Claude Code con varios servidores MCP (Atlassian, Git, Context7, Perplexity, Puppeteer) dentro de una consultora con varios clientes. Los clientes se mantienen separados por convención y permisos (un directorio por cliente, scopes en los tokens, revisiones antes de commit).
@@ -37,6 +39,24 @@ Trabajar con varios clientes a la vez y herramientas con acceso amplio exige no 
 - MCPs con alcance acotado y lectura/escritura separadas según el servidor.
 - Hook global pre-commit con TruffleHog para detectar secretos.
 - Skills propios (por ejemplo, ciclo de parcheo, generación de tickets) reutilizables entre clientes.
+
+<figure class="diagram-wrap has-barriers">
+  <div class="diagram-title">Aislamiento por workspace — un scope por engagement, sin superficie compartida</div>
+  <div class="diagram-shell">
+    <McpIsolationConstellation client:visible />
+  </div>
+  <figcaption>
+    Modelo de aislamiento por directorio: cada engagement vive en su
+    propio workspace de Claude Code con su propio scope de
+    <code>CLAUDE.md</code>, su propio fichero de memoria, su propio
+    conjunto de servidores MCP y sus propios hooks de gobierno. La fuga
+    de datos entre scopes se impide estructuralmente: sin sesión
+    compartida, sin memoria compartida, sin superficie de secretos
+    compartida. El diagrama muestra dos scopes (un workspace de cliente
+    representativo y el workspace personal de homelab); en la práctica
+    se añade un workspace por engagement, con la misma plantilla.
+  </figcaption>
+</figure>
 
 ## Decisiones y alternativas
 

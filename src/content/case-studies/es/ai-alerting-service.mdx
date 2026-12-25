@@ -21,6 +21,8 @@ type: client
 category: Automatización
 ---
 
+import CredentialCountdown from '../../../components/diagrams/CredentialCountdown.tsx';
+
 ## Resumen
 
 Servicio en Python que avisa por Microsoft Teams, con antelación y de forma personalizada, de la caducidad de credenciales VPN. En producción desde finales de 2026. Zabbix detecta las ejecuciones fallidas o atrasadas.
@@ -35,6 +37,22 @@ Hasta ahora, las credenciales se bloqueaban el mismo día en el que expiraban. E
 - Un servicio en Python basado en `botbuilder-python` detrás de Azure Bot Service que envía el DM al usuario.
 - Items en Zabbix que vigilan la última ejecución (timestamp y éxito) y disparan si se retrasa más de 26 horas o si falla.
 - Despliegue con Ansible y un systemd timer; secretos fuera del repo.
+
+<figure class="diagram-wrap">
+  <div class="diagram-title">Planificador · regla de umbrales · bot HAL-9000 · auto-observabilidad</div>
+  <div class="diagram-shell">
+    <CredentialCountdown client:visible />
+  </div>
+  <figcaption>
+    A diario a las 09:00 de Madrid (L-V): Entra ID → cálculo de la
+    cuenta atrás por usuario → cinco umbrales (T-30 y T-15 como avisos
+    preventivos en verde mar, T-7 y T-0 neutros, T+3 como escalado
+    ámbar) → HAL-9000 (<code>botbuilder-python</code> detrás de Azure
+    Bot Service) entrega el DM. Se autoobserva vía Zabbix sobre
+    <code>last_run_timestamp</code> y <code>last_run_success</code>:
+    más de 26 h de obsolescencia o un fallo escalan a guardia.
+  </figcaption>
+</figure>
 
 ## Decisiones y alternativas
 
