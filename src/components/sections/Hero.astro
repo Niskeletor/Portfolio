@@ -7,7 +7,7 @@ const isEN = lang === 'en';
 const portraitAlt = isEN ? 'Portrait of Pablo Nistal' : 'Retrato de Pablo Nistal';
 ---
 <section id="hero" class="hero" aria-label={isEN ? 'Introduction' : 'Introducción'}
-         style="background-color: var(--color-background); position: relative; overflow: hidden; padding-top: clamp(64px, 8vw, 96px); padding-bottom: clamp(48px, 6vw, 72px);">
+         style="background-color: var(--color-background); position: relative; overflow: hidden; padding-top: clamp(40px, 6vw, 96px); padding-bottom: clamp(24px, 4vw, 72px);">
   <div class="mx-auto px-6 relative" style="max-width: 1200px;">
     <div class="hero-grid">
       <div class="min-w-0 hero-text">
@@ -24,7 +24,7 @@ const portraitAlt = isEN ? 'Portrait of Pablo Nistal' : 'Retrato de Pablo Nistal
         <p class="hero-intro">{t('hero.intro')}</p>
         <p class="hero-status hero-status--secondary" set:html={t('hero.status.prose')}></p>
 
-        <div class="hero-ctas" style="margin-top: 1.5rem; display: flex; gap: 1rem; flex-wrap: wrap;">
+        <div class="hero-ctas" style="margin-top: 1rem; display: flex; gap: 0.75rem; flex-wrap: wrap;">
           <a href="#projects" class="cta-primary">{t('hero.cta.projects')}</a>
           <a href="/cv.pdf?v=2026-12-25" class="cta-secondary" download>
             {isEN ? 'Download CV (PDF)' : 'Descargar CV (PDF)'}
@@ -76,10 +76,10 @@ const portraitAlt = isEN ? 'Portrait of Pablo Nistal' : 'Retrato de Pablo Nistal
       grid-template-areas:
         "portrait"
         "text";
-      gap: 20px;
+      gap: 12px;
       align-items: start;
     }
     .hero-portrait { justify-self: start; }
-    .hero-portrait img { max-width: 120px; width: 120px; }
+    .hero-portrait img { max-width: 84px; width: 84px; }
   }
 </style>
