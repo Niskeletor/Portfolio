@@ -1,12 +1,8 @@
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import {
-  ALL_STEPS,
-  EXCLUDED,
-  GATE,
-  HONESTY_LINES,
-  OPERATIONAL_STATE,
-  PASS_STEPS,
+  COPY,
   type Branch,
+  type Lang,
   type LifecycleStep,
 } from '../../data/fleet-reinstall-lifecycle';
 import './diagram.css';
@@ -26,7 +22,8 @@ function branchFrom(target: EventTarget | null): Branch | null {
   return v === 'pass' || v === 'fail' ? v : null;
 }
 
-export default function ReinstallLifecycleFlow() {
+export default function ReinstallLifecycleFlow({ lang = 'en' }: { lang?: Lang }) {
+  const t = useMemo(() => COPY[lang], [lang]);
   const [hover, setHover] = useState<Branch | null>(null);
   const [popover, setPopover] = useState<Popover>(null);
   const wrapRef = useRef<HTMLDivElement | null>(null);
@@ -77,7 +74,7 @@ export default function ReinstallLifecycleFlow() {
     return () => document.removeEventListener('keydown', onKey);
   }, [popover]);
 
-  const activeStep = popover ? ALL_STEPS.find((s) => s.id === popover.id) : null;
+  const activeStep = popover ? t.allSteps.find((s) => s.id === popover.id) : null;
   const wrapperClass = `rlf-wrap${hover ? ` is-hover-${hover}` : ''}`;
 
   function nodeButton(step: LifecycleStep, extraClass = ''): JSX.Element {
@@ -111,18 +108,18 @@ export default function ReinstallLifecycleFlow() {
         {/* Row 1: gate on the left, fail branch on the right. */}
         <div className="rlf-gate-row">
           <div className="rlf-gate-col" data-gate-edge="pass">
-            {nodeButton(GATE, 'is-gate')}
+            {nodeButton(t.gate, 'is-gate')}
           </div>
           <div className="rlf-fail-col" data-gate-edge="fail">
-            <div className="rlf-edge-label is-fail" aria-hidden="true">fail</div>
-            {nodeButton(EXCLUDED, 'is-excluded')}
+            <div className="rlf-edge-label is-fail" aria-hidden="true">{t.failEdgeLabel}</div>
+            {nodeButton(t.excluded, 'is-excluded')}
           </div>
         </div>
 
         {/* Pass branch — slate neutral edges between steps 2 → 7. */}
         <div className="rlf-pass" data-gate-edge="pass">
-          <div className="rlf-edge-label is-pass" aria-hidden="true">pass</div>
-          {PASS_STEPS.map((step, i) => (
+          <div className="rlf-edge-label is-pass" aria-hidden="true">{t.passEdgeLabel}</div>
+          {t.passSteps.map((step, i) => (
             <div key={step.id} className="rlf-step">
               {i > 0 && <div className="rlf-arrow is-slate" aria-hidden="true" />}
               {nodeButton(step)}
@@ -130,10 +127,10 @@ export default function ReinstallLifecycleFlow() {
           ))}
 
           <div className="rlf-arrow is-slate" aria-hidden="true" />
-          <div className="rlf-op-state" aria-label="Operational state">
-            <div className="rlf-op-label">Operational state</div>
+          <div className="rlf-op-state" aria-label={t.operationalStateLabel}>
+            <div className="rlf-op-label">{t.operationalStateLabel}</div>
             <ul className="mpt-chips">
-              {OPERATIONAL_STATE.map((chip) => (
+              {t.operationalState.map((chip) => (
                 <li key={chip} className="mpt-chip">{chip}</li>
               ))}
             </ul>
@@ -141,8 +138,8 @@ export default function ReinstallLifecycleFlow() {
         </div>
       </div>
 
-      <aside className="rlf-honesty">{HONESTY_LINES[0]}</aside>
-      <aside className="rlf-honesty">{HONESTY_LINES[1]}</aside>
+      <aside className="rlf-honesty">{t.honestyLines[0]}</aside>
+      <aside className="rlf-honesty">{t.honestyLines[1]}</aside>
 
       {activeStep && popover && (
         <div
@@ -159,7 +156,7 @@ export default function ReinstallLifecycleFlow() {
               type="button"
               className="fsa-popover-close"
               onClick={() => setPopover(null)}
-              aria-label="Close"
+              aria-label={t.closeLabel}
             >×</button>
           </div>
           <div className="fsa-popover-role">{activeStep.sub}</div>

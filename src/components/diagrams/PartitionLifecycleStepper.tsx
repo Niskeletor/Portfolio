@@ -1,8 +1,11 @@
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { HONESTY_LINES, STEPS } from '../../data/fleet-partition-lifecycle';
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { COPY, type Lang } from '../../data/fleet-partition-lifecycle';
 import './diagram.css';
 
-export default function PartitionLifecycleStepper() {
+export default function PartitionLifecycleStepper({ lang = 'en' }: { lang?: Lang }) {
+  const t = useMemo(() => COPY[lang], [lang]);
+  const STEPS = t.steps;
+  const HONESTY_LINES = t.honestyLines;
   const [idx, setIdx] = useState(0);
   const [isEntered, setIsEntered] = useState(true);
   const firstRunRef = useRef(true);
@@ -59,7 +62,7 @@ export default function PartitionLifecycleStepper() {
         <div
           className="plf-tablist"
           role="tablist"
-          aria-label="Migration step"
+          aria-label={t.tablistLabel}
           onKeyDown={onTablistKey}
         >
           {STEPS.map((s, i) => (
@@ -80,7 +83,7 @@ export default function PartitionLifecycleStepper() {
           ))}
         </div>
         <div className="plf-counter" aria-live="polite">
-          Step {idx + 1} / {STEPS.length}
+          {t.stepCounter(idx + 1, STEPS.length)}
         </div>
       </div>
 
@@ -114,7 +117,7 @@ export default function PartitionLifecycleStepper() {
                 ))}
               </div>
 
-              <ul className="plf-bar-legend" aria-label="Partition layout">
+              <ul className="plf-bar-legend" aria-label={t.partitionLayoutLabel}>
                 {step.segments.map((seg, j) => (
                   <li key={j}>
                     <span className={`plf-swatch plf-seg--${seg.kind}`} aria-hidden="true" />
@@ -135,18 +138,18 @@ export default function PartitionLifecycleStepper() {
           className="plf-btn"
           onClick={prev}
           disabled={idx === 0}
-          aria-label="Previous step"
+          aria-label={t.previousAriaLabel}
         >
-          ← Previous
+          {t.previousLabel}
         </button>
         <button
           type="button"
           className="plf-btn"
           onClick={next}
           disabled={idx === STEPS.length - 1}
-          aria-label="Next step"
+          aria-label={t.nextAriaLabel}
         >
-          Next →
+          {t.nextLabel}
         </button>
       </div>
 

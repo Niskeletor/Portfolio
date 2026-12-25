@@ -11,6 +11,7 @@
 // Secure Boot, WireGuard, Ubuntu.
 
 export type Branch = 'pass' | 'fail';
+export type Lang = 'en' | 'es';
 
 export type LifecycleStep = {
   id: string;
@@ -129,3 +130,156 @@ export const HONESTY_LINES: string[] = [
 
 // Lookup used by the popover.
 export const ALL_STEPS: LifecycleStep[] = [GATE, EXCLUDED, ...PASS_STEPS];
+
+// ─── Spanish copy ──────────────────────────────────────────────────────────
+// Technical identifiers (GRUB, subiquity, systemd, WireGuard, rsync, SSH,
+// autoinstall, ESP, UEFI, cloud-init) stay verbatim.
+
+const GATE_ES: LifecycleStep = {
+  id: 'gate',
+  index: '1',
+  label: 'Gate de pre-flight',
+  sub: 'Elegibilidad de hardware y estado',
+  description: [
+    'Esquema de particiones y salud del sistema de ficheros.',
+    'Línea base del SO y del kernel.',
+    'Interfaces de red y de VPN.',
+    'Margen de memoria.',
+    'Modo de arranque del firmware.',
+    'Entradas de arranque UEFI.',
+  ],
+};
+
+const EXCLUDED_ES: LifecycleStep = {
+  id: 'excluded',
+  index: 'X',
+  label: 'Excluido de la operación destructiva',
+  sub: 'Salida segura',
+  description: [
+    'Los equipos con factores de riesgo (errores de disco, poca memoria, arranque no soportado) no se migran.',
+    'Se reportan para revisión manual.',
+    'No se ejecuta ninguna acción destructiva.',
+  ],
+};
+
+const PASS_STEPS_ES: LifecycleStep[] = [
+  {
+    id: 'iso-staging',
+    index: '2',
+    label: 'Staging de la ISO',
+    sub: 'Envío nocturno con ancho de banda limitado',
+    description: [
+      'rsync para sincronización incremental de ficheros.',
+      'Lotes en serie por segmento de la flota.',
+      'Máximo de fallos por lote.',
+      'Ventana nocturna para preservar el ancho de banda de día.',
+    ],
+  },
+  {
+    id: 'partition-staging',
+    index: '3',
+    label: 'Staging de partición',
+    sub: 'Medio de instalación local, identidad preservada',
+    description: [
+      'Se reformatea una partición reutilizable para alojar la ISO y la configuración del equipo.',
+      'La identidad (claves, estado del host) se copia aparte antes de cualquier paso destructivo.',
+    ],
+  },
+  {
+    id: 'grub-reconfig',
+    index: '4',
+    label: 'Reconfiguración de GRUB',
+    sub: 'Entrada de arranque de una vez; soporta los dos modos de firmware',
+    description: [
+      'Firmware sin firma: loopback de GRUB a la ISO en la partición local.',
+      'Firmware con firma: shim + GRUB + kernel + initrd desde la ESP, ISO escrita en bruto.',
+      'Flag de un solo arranque para que el equipo vuelva al arranque normal tras la instalación.',
+    ],
+  },
+  {
+    id: 'install',
+    index: '5',
+    label: 'Instalación desatendida',
+    sub: 'autoinstall de subiquity con configuración preservada',
+    description: [
+      'Autoinstall recibe la configuración preparada en el staging.',
+      'La partición de staging se marca como preserve para que el instalador no la toque.',
+    ],
+  },
+  {
+    id: 'first-boot',
+    index: '6',
+    label: 'Oneshot de primer arranque',
+    sub: 'unit de systemd; idempotente mediante ficheros centinela',
+    description: [
+      'No es cloud-init, no es pull-mode — un único oneshot que pertenece a la migración.',
+      'Los ficheros centinela hacen seguras las re-ejecuciones.',
+      'Dispara una captura forense y el script de progreso en pantalla en background.',
+    ],
+  },
+  {
+    id: 'reintegration',
+    index: '7',
+    label: 'Reintegración de servicios',
+    sub: 'VPN, runtime y observabilidad vuelven automáticamente',
+    description: [
+      'Se restablece el túnel WireGuard a partir de la identidad preservada.',
+      'Se reinicia el stack de la aplicación de flota.',
+      'El registro con la plataforma de observabilidad cierra el ciclo.',
+    ],
+  },
+];
+
+const OPERATIONAL_STATE_ES: string[] = [
+  'Ubuntu 24.04',
+  'WireGuard',
+  'Stack de la flota',
+  'Plataforma de observabilidad',
+];
+
+const HONESTY_LINES_ES: string[] = [
+  'El gate de pre-flight es el único punto en el que un equipo queda excluido. Todo lo que viene después se ejecuta.',
+  'El soporte de los dos modos de firmware no era opcional — en la flota se observaron ambos patrones.',
+];
+
+const ALL_STEPS_ES: LifecycleStep[] = [GATE_ES, EXCLUDED_ES, ...PASS_STEPS_ES];
+
+export type LifecycleCopy = {
+  gate: LifecycleStep;
+  excluded: LifecycleStep;
+  passSteps: LifecycleStep[];
+  operationalState: string[];
+  honestyLines: string[];
+  allSteps: LifecycleStep[];
+  operationalStateLabel: string;
+  failEdgeLabel: string;
+  passEdgeLabel: string;
+  closeLabel: string;
+};
+
+export const COPY: Record<Lang, LifecycleCopy> = {
+  en: {
+    gate: GATE,
+    excluded: EXCLUDED,
+    passSteps: PASS_STEPS,
+    operationalState: OPERATIONAL_STATE,
+    honestyLines: HONESTY_LINES,
+    allSteps: ALL_STEPS,
+    operationalStateLabel: 'Operational state',
+    failEdgeLabel: 'fail',
+    passEdgeLabel: 'pass',
+    closeLabel: 'Close',
+  },
+  es: {
+    gate: GATE_ES,
+    excluded: EXCLUDED_ES,
+    passSteps: PASS_STEPS_ES,
+    operationalState: OPERATIONAL_STATE_ES,
+    honestyLines: HONESTY_LINES_ES,
+    allSteps: ALL_STEPS_ES,
+    operationalStateLabel: 'Estado operativo',
+    failEdgeLabel: 'fallo',
+    passEdgeLabel: 'ok',
+    closeLabel: 'Cerrar',
+  },
+};

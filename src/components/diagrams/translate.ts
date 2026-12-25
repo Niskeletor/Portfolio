@@ -72,6 +72,30 @@ export const ES: Record<string, string> = {
   '600+ · Ubuntu · fleet runtime': '600+ · Ubuntu · flota',
   '600+ endpoints': '600+ terminales',
   'Ubuntu · fleet runtime': 'Ubuntu · flota',
+  'Mobile private network': 'Red privada móvil',
+  'Mobile NAT gateway': 'Gateway NAT móvil',
+  'Mobile endpoints': 'Terminales móviles',
+  'WireGuard endpoints': 'Terminales WireGuard',
+  'Post-migration operational state': 'Estado operativo tras la migración',
+  'stage-1 · build': 'etapa-1 · build',
+  'stage-1 · CI\nGitLab CI': 'etapa-1 · CI\nGitLab CI',
+  'stage-2 · distribute': 'etapa-2 · distribución',
+  'stage-2 · distribute\nfirm deployment bucket': 'etapa-2 · distribución\nbucket de despliegue',
+  'stage-3 · endpoint': 'etapa-3 · terminal',
+  'stage-3 · field\n600+ devices': 'etapa-3 · campo\n600+ equipos',
+  // ─── Landsraad topology / observability / gitops / omnius ─────────────
+  'Visitors · Internet': 'Visitantes · Internet',
+  'ISP #2 · Secondary residential': 'ISP #2 · Residencial secundario',
+  'SPOF · DELIBERATE': 'SPOF · DELIBERADO',
+  'Visitor (Spain)': 'Visitante (España)',
+  'TLS probe · cert check': 'sonda TLS · check de cert',
+  'Secondary ISP · reverse proxy on edge-host': 'ISP secundario · proxy inverso en edge-host',
+  'Service': 'Servicio',
+  'User (LAN / Tailscale)': 'Usuario (LAN / Tailscale)',
+  'Own apps': 'Mis apps',
+  'Sync': 'Sincronizado',
+  'Pod rollout': 'Rollout de pods',
+  'ntfy · summary': 'ntfy · resumen',
   'Zabbix · WireGuard · backend': 'Zabbix · WireGuard · backend',
   'WireGuard · Fleet runtime · Zabbix': 'WireGuard · flota · Zabbix',
   // ─── Fleet ISO pipeline ────────────────────────────────────────────────
@@ -81,7 +105,7 @@ export const ES: Record<string, string> = {
   'cloud-init seed': 'seed cloud-init',
   'autoinstall · user-data': 'autoinstall · user-data',
   'validate · UEFI gate': 'validar · UEFI',
-  'Deployment bucket': 'Bucket despliegue',
+  'Deployment bucket': 'Bucket de despliegue',
   'tagged release': 'release etiquetada',
   'reboot into autoinstall': 'reboot · autoinstall',
   'First-boot oneshot': 'Primer arranque',
@@ -155,13 +179,19 @@ function tr(s: string | undefined): string | undefined {
 }
 
 export function translateNodes<T extends Node<LandsraadNodeData>>(nodes: T[], lang: Lang): T[] {
-  if (lang === 'en') return nodes;
+  // lang is forwarded to every node's data so custom node renderers that
+  // own their own copy (e.g. ThresholdRulerNode) can switch their text.
+  if (lang === 'en') {
+    return nodes.map((n) => ({ ...n, data: { ...n.data, lang } }));
+  }
   return nodes.map((n) => ({
     ...n,
     data: {
       ...n.data,
+      lang,
       label: tr(n.data.label) as string,
       role: tr(n.data.role as string | undefined),
+      rackPlate: tr(n.data.rackPlate as string | undefined),
     },
   }));
 }
