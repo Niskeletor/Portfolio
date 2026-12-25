@@ -20,6 +20,7 @@ import {
 } from '../../../data/observability.ts';
 import { fleetNodes, fleetEdges } from '../../../data/fleet-iot.ts';
 import { fleetArchNodes, fleetArchEdges } from '../../../data/fleet-system-architecture.ts';
+import { aiAlertingNodes, aiAlertingEdges } from '../../../data/ai-alerting.ts';
 
 export type Direction = 'RIGHT' | 'DOWN';
 
@@ -42,4 +43,5 @@ export const DIAGRAMS: Record<string, DiagramSpec> = {
   'prod-rag-gitops':         { nodes: prodRagGitopsNodes, edges: prodRagGitopsEdges, direction: 'DOWN' },
   'fleet-iot-pipeline':      { nodes: fleetNodes, edges: fleetEdges, direction: 'DOWN' },
   'fleet-system-architecture': { nodes: fleetArchNodes, edges: fleetArchEdges, direction: 'DOWN' },
+  'ai-alerting':             { nodes: aiAlertingNodes, edges: aiAlertingEdges, direction: 'DOWN' },
 };

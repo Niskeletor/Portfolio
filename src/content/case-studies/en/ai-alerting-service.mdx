@@ -50,15 +50,15 @@ to be turned from reactive into proactive and personal.
   governance pain made it the wrong tool for the job.
 
 <figure class="diagram-wrap">
-  <div class="diagram-title">Scheduler · threshold ruler · HAL-9000 bot · self-observability</div>
+  <div class="diagram-title">Scheduler · threshold ruler · Teams bot · self-observability</div>
   <div class="diagram-shell">
     <CredentialCountdown client:visible />
   </div>
   <figcaption>
     Daily at 09:00 Madrid on weekdays: Entra ID → compute per-user
     countdown → five thresholds (T-30 and T-15 as preventive nudges
-    in sea-green, T-7 and T-0 neutral, T+3 as amber escalation) →
-    HAL-9000 (<code>botbuilder-python</code> behind Azure Bot Service)
+    in sea-green, T-7 and T-0 neutral, T+3 as amber escalation) → the
+    Teams bot (<code>botbuilder-python</code> behind Azure Bot Service)
     delivers the DM. Self-observed through Zabbix on both
     <code>last_run_timestamp</code> and <code>last_run_success</code> —
     staleness &gt;26h or failure pages oncall.
