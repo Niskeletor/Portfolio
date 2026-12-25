@@ -16,8 +16,6 @@
   "hero.metrics.years": "años en infraestructura",
   "hero.metrics.clusters": "clústeres de Kubernetes con Argo CD",
   "hero.metrics.fleet": "equipos Linux migrados en remoto",
-  "hero.shipped.prose": "Cada cambio pasa por <a href=\"https://github.com/Niskeletor/Portfolio/actions\" target=\"_blank\" rel=\"noopener noreferrer\">GitHub Actions</a>, que busca secretos y comprueba la compilación. Cloudflare despliega desde main. Sin rastreadores.",
-  "trust.landsraad.prose": "<strong>Landsraad</strong>, mi homelab autogestionado desde 2021: cinco hipervisores Proxmox y un clúster K3s de seis nodos, con los despliegues en Git mediante Argo CD, Helm y Sealed Secrets. <a href=\"/es/case-studies/landsraad/\" class=\"trust-link\">Abrir la arquitectura</a>. <span class=\"trust-meta\">Snapshot, diciembre de 2026.</span>",
   "about.title": "Sobre mí",
   "about.intro": "La persona detrás de la plataforma: cómo llegué hasta aquí y cómo trabajo.",
   "about.p1": "Soy Pablo. Empecé en soporte técnico, así que sé lo que es estar al otro lado de una incidencia. Después administré sistemas Windows y Linux, y desde 2024 trabajo como DevOps.",

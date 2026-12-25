@@ -16,8 +16,6 @@
   "hero.metrics.years": "years in infrastructure",
   "hero.metrics.clusters": "Kubernetes clusters running Argo CD",
   "hero.metrics.fleet": "Linux machines migrated remotely",
-  "hero.shipped.prose": "Every change goes through <a href=\"https://github.com/Niskeletor/Portfolio/actions\" target=\"_blank\" rel=\"noopener noreferrer\">GitHub Actions</a> for secret scanning and a build check. Cloudflare deploys from main. No trackers.",
-  "trust.landsraad.prose": "<strong>Landsraad</strong>, my self-managed homelab since 2021: five Proxmox hypervisors and a six-node K3s cluster, with deployments in Git through Argo CD, Helm and Sealed Secrets. <a href=\"/case-studies/landsraad/\" class=\"trust-link\">Open the architecture</a>. <span class=\"trust-meta\">Snapshot, December 2026.</span>",
   "about.title": "About me",
   "about.intro": "The person behind the platform: how I got here and how I work.",
   "about.p1": "I'm Pablo. I started out in technical support, so I know what it is like to be on the other side of an incident. I then ran Windows and Linux systems, and I have worked in DevOps since 2024.",
