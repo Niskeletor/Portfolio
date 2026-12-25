@@ -17,12 +17,12 @@ const portraitAlt = isEN ? 'Portrait of Pablo Nistal' : 'Retrato de Pablo Nistal
         <!-- Tier 2 — What he does (one line) -->
         <p class="hero-offer">{t('hero.offer')}</p>
 
-        <!-- Tier 3 — Proof (what the cases show) -->
+        <!-- Tier 2b — Availability (R-home-impact: owner-decided wording) -->
+        <p class="hero-availability">{t('hero.availability')}</p>
+
+        <!-- Tier 3 — Proof + where I'm at today (secondary data) -->
         <p class="hero-intro">{t('hero.intro')}</p>
-
-        <hr class="hero-rule" />
-
-        <p class="hero-status" set:html={t('hero.status.prose')}></p>
+        <p class="hero-status hero-status--secondary" set:html={t('hero.status.prose')}></p>
 
         <div class="hero-ctas" style="margin-top: 1.5rem; display: flex; gap: 1rem; flex-wrap: wrap;">
           <a href="#projects" class="cta-primary">{t('hero.cta.projects')}</a>
@@ -33,14 +33,18 @@ const portraitAlt = isEN ? 'Portrait of Pablo Nistal' : 'Retrato de Pablo Nistal
       </div>
 
       <figure class="hero-portrait m-0">
-        <img
-          src="/profile.jpg"
-          alt={portraitAlt}
-          width="230"
-          height="230"
-          loading="eager"
-          decoding="async"
-        />
+        <picture>
+          <source srcset="/profile.avif" type="image/avif" />
+          <source srcset="/profile.webp" type="image/webp" />
+          <img
+            src="/profile.png"
+            alt={portraitAlt}
+            width="300"
+            height="300"
+            loading="eager"
+            decoding="async"
+          />
+        </picture>
       </figure>
     </div>
   </div>
@@ -49,33 +53,33 @@ const portraitAlt = isEN ? 'Portrait of Pablo Nistal' : 'Retrato de Pablo Nistal
 <style>
   .hero-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 230px;
+    grid-template-columns: minmax(0, 1fr) 300px;
     grid-template-areas: "text portrait";
-    gap: 40px;
-    align-items: start;
+    gap: 48px;
+    align-items: center;
   }
   .hero-text { grid-area: text; max-width: 720px; }
   .hero-portrait { grid-area: portrait; justify-self: end; }
   .hero-portrait img {
     display: block;
     width: 100%;
-    max-width: 230px;
+    max-width: 300px;
     height: auto;
     border-radius: 6px;
     border: 1px solid var(--color-border);
   }
-  /* Mobile: portrait sits above the name, small, so the CTAs stay in the
-     first viewport. 96px keeps it small enough not to push buttons off a
-     ~640px viewport given the hero padding + name + offer + intro. */
+  /* Mobile: portrait first, modest size so name + offer + availability
+     + CTAs still fit above the fold on a 375×667 viewport. */
   @media (max-width: 767px) {
     .hero-grid {
       grid-template-columns: 1fr;
       grid-template-areas:
         "portrait"
         "text";
-      gap: 16px;
+      gap: 20px;
+      align-items: start;
     }
     .hero-portrait { justify-self: start; }
-    .hero-portrait img { max-width: 96px; width: 96px; }
+    .hero-portrait img { max-width: 120px; width: 120px; }
   }
 </style>

@@ -370,15 +370,16 @@
   .border-token-strong { border-color: var(--color-border-strong); }
   .font-mono-token     { font-family: var(--font-mono); }
 
-  /* Mono kicker label (SYS-01 · Services). */
+  /* Mono kicker label — short section tag above the message-bearing title. */
   .kicker {
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 13px;
     letter-spacing: 0.16em;
     font-weight: 500;
     text-transform: uppercase;
     color: var(--color-muted-foreground);
-    line-height: 16px;
+    line-height: 1.2;
+    margin: 0 0 8px;
   }
 
   /* 24px grid background — section/figure decoration. */
@@ -425,15 +426,15 @@
   .chip-mono, .tech-tag {
     display: inline-flex;
     align-items: center;
-    padding: 4px 10px;
-    min-height: 22px;
+    padding: 5px 11px;
+    min-height: 24px;
     border-radius: 999px;
     background: color-mix(in oklab, var(--color-primary) 14%, transparent);
     /* R10 — ink pulled towards the foreground: lighter on dark, darker on
-       light. Keeps 11px mono text ≥ 4.5:1 in both themes (was 3.96:1 light). */
+       light. Keeps the mono text ≥ 4.5:1 in both themes. */
     color: color-mix(in oklab, var(--color-primary) 70%, var(--color-foreground));
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 13px;
     line-height: 1;
     letter-spacing: 0;
     border: none;
@@ -450,7 +451,9 @@
   .section-title {
     font-family: var(--font-display);
     font-style: italic;
-    font-variation-settings: 'opsz' 48, 'SOFT' 60, 'wght' 500;
+    /* WONK 0 stops the italic variable font from deforming 'b' and 'k'
+       at display sizes (observed on 'Lab', 'Stack', 'Hablemos'). */
+    font-variation-settings: 'opsz' 48, 'SOFT' 60, 'wght' 500, 'WONK' 0;
     font-weight: 500;
     font-size: clamp(36px, 4vw, 56px);
     letter-spacing: -0.02em;
@@ -498,6 +501,17 @@
     max-width: 60ch;
     margin: 16px 0 0;
   }
+  /* Availability line — sits between offer and intro, weight above the gray
+     paragraph but under the one-line offer. */
+  .hero-availability {
+    font-family: var(--font-sans);
+    font-weight: 500;
+    font-size: clamp(15px, 1.1vw, 17px);
+    line-height: 1.55;
+    color: var(--color-primary);
+    max-width: 60ch;
+    margin: 20px 0 0;
+  }
   .hero-coords {
     font-family: var(--font-mono);
     font-size: 12px;
@@ -519,6 +533,12 @@
     color: var(--color-foreground);
     max-width: 56ch;
     margin: 0;
+  }
+  /* Secondary data variant: muted so the availability line keeps the lead. */
+  .hero-status--secondary {
+    font-size: 14px;
+    color: var(--color-muted-foreground);
+    margin-top: 10px;
   }
   .hero-status strong {
     font-weight: 600;
@@ -601,26 +621,29 @@
     background: color-mix(in oklab, var(--color-primary) 10%, transparent);
   }
 
-  /* Trust zone — stat row + shipped sentence + status strip, below hero. */
+  /* Trust zone — three-number band below the hero; prose moved into cases. */
   .trust-zone {
     border-top: 1px solid var(--color-border);
-    padding-block: clamp(64px, 8vw, 96px);
+    padding-block: clamp(40px, 5vw, 56px);
   }
   .trust-stat-label {
-    font-family: var(--font-display);
-    font-style: italic;
-    font-variation-settings: 'opsz' 30, 'SOFT' 60, 'wght' 500;
-    font-weight: 500;
-    font-size: 14px;
+    /* 1.6: uniform IBM Plex Sans 15px, no italic (italic Fraunces in a
+       stat label mixed with the mono numbers; keep it plain). */
+    font-family: var(--font-sans);
+    font-style: normal;
+    font-variation-settings: 'WONK' 0;
+    font-weight: 400;
+    font-size: 15px;
+    line-height: 1.4;
     letter-spacing: 0;
     color: var(--color-muted-foreground);
   }
   .trust-stat-value {
     font-family: var(--font-mono);
-    font-size: 28px;
+    font-size: clamp(36px, 4vw, 48px);
     font-weight: 500;
     color: var(--color-foreground);
-    line-height: 1.1;
+    line-height: 1.05;
   }
   .trust-shipped {
     font-family: var(--font-sans);
@@ -788,6 +811,48 @@
 }
 .prose hr { border-color: var(--color-border); margin: 2.5rem 0; }
 
+/* -------------------------------------------------------------------- */
+/*  Inverted surface — one scope flips the active theme's foreground    */
+/*  and background so a hero block reads as paper-light in dark theme   */
+/*  and graphite in light. Only the home's featured case uses this;     */
+/*  a second one defeats the point. All tokens still come from the      */
+/*  theme (no hex written in a component).                              */
+/* -------------------------------------------------------------------- */
+.surface-inverted {
+  --color-background:        #F4EFE4;
+  --color-background-alt:    #EBE4D5;
+  --color-surface:           #EBE4D5;
+  --color-border:            #C7BFAF;
+  --color-border-strong:     #A89F8E;
+  --color-foreground:        #121820;
+  --color-muted-foreground:  #4D5560;
+  --color-faint:             #7A8290;
+  --color-primary:           #1F6E63;
+  --color-primary-hover:     #2A8779;
+  --color-primary-strong:    #124A42;
+  --color-primary-ink:       #F4EFE4;
+  --color-accent:            #8F5413;
+
+  background: var(--color-surface);
+  color: var(--color-foreground);
+}
+:root[data-theme="light"] .surface-inverted,
+:root:not([data-theme="dark"]) .surface-inverted {
+  --color-background:        #0F1418;
+  --color-background-alt:    #171C22;
+  --color-surface:           #171C22;
+  --color-border:            #232C34;
+  --color-border-strong:     #323B44;
+  --color-foreground:        #EDE6D8;
+  --color-muted-foreground:  #8A9199;
+  --color-faint:             #5A626A;
+  --color-primary:           #5CB6A7;
+  --color-primary-hover:     #74C2B4;
+  --color-primary-strong:    #2F7F74;
+  --color-primary-ink:       #0F1418;
+  --color-accent:            #D97A2B;
+}
+
 /* Scrollbar — discreet, theme-aware. */
 ::-webkit-scrollbar {
   width: 10px;
@@ -829,7 +894,7 @@
 .legal-title {
   font-family: var(--font-display);
   font-style: italic;
-  font-variation-settings: 'opsz' 48, 'SOFT' 60, 'wght' 500;
+  font-variation-settings: 'opsz' 48, 'SOFT' 60, 'wght' 500, 'WONK' 0;
   font-weight: 500;
   font-size: clamp(36px, 4vw, 56px);
   line-height: 1.1;

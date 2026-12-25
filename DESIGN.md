@@ -46,7 +46,7 @@ Trasladar:
 No trasladar:
 - La terminal interactiva (xterm.js) ni los titulares tipo `$ whoami` / `$ ls -la`.
 - Convertir la web en un dashboard.
-- La ausencia de servicios y precios: aquí los servicios son el centro.
+- (Eliminado 2026-12: la línea "aquí los servicios son el centro" chocaba con las secciones 1 y 2. No hay servicios en esta web; los casos de estudio son el centro.)
 
 ### Anti-referencias
 - **Estética hacker / Matrix**: verde neón, lluvia de código, glitch, terminal como navegación, prompts `$` en titulares.
@@ -65,17 +65,17 @@ No trasladar:
 Orden actual (`src/pages/index.astro` y `src/pages/es/index.astro`):
 
 1. **Nav** sticky (Cases, Experience, Lab, About, Contact, tema, ES).
-2. **Hero**: nombre → **línea de oferta** (qué hago; `hero.offer`) → frase de personalidad → situación actual → CTA principal **"View case studies"** → `#projects` + secundario **CV**.
-3. **Trust zone (stats)**: tres cifras sin marco, sin ≈ ni %.
-4. **Case studies**: caso destacado con su propio tratamiento (borde izquierdo primario, sin caja gris) + tarjetas; datos leídos del propio frontmatter (title, impact, metrics, stack, type: client|lab).
-5. **Experience**.
-6. **Lab**: Landsraad + Odisea Indie (sin falsos dots de live-status).
-7. **Stack** (iconos).
+2. **Hero**: nombre → **línea de oferta** (qué hago; `hero.offer`) → **línea de disponibilidad** (`hero.availability`, cerrada por el owner: "Abierto a conversar sobre Kubernetes, GitOps y plataforma." / "Open to conversations about Kubernetes, GitOps and platform engineering.") → prueba (`hero.intro`) → situación actual (muted) → CTA principal **"View case studies"** → `#projects` + secundario **CV**. Retrato 300 px (desktop) / 120 px (mobile), servido como AVIF/WebP/PNG. La disponibilidad es deliberadamente discreta: no se convierte en "busco trabajo" / "open to work".
+3. **Trust zone (stats)**: tres cifras sin marco, sin ≈ ni %. Number ~48 px, etiqueta IBM Plex Sans 15 px, sin itálicas. Las dos frases que acompañaban antes (`hero.shipped.prose` y `trust.landsraad.prose`) se han retirado; viven como contenido de los casos.
+4. **Case studies**: titular con mensaje ("Lo que he puesto en marcha" / "What I've built and run") sobre un kicker mono de 13 px ("Casos de estudio" / "Case studies"). Caso destacado en 2 columnas (~45 % texto / ~55 % diagrama) con **superficie invertida** respecto al tema (paper-light en dark y viceversa) para dominar la pantalla; solo este caso la usa. Diagrama destacado **estático HTML/CSS**, 4 pasos (ISO autoinstalable → WireGuard + Ansible → Despliegue por lotes → Comprobación en Zabbix), con el paso 3 marcado con un marcador de reintento tras corte de red. Nada de React en la home. Tarjetas restantes: tipo · título (~20 px) · one-liner (~15 px) · hasta 3 chips · enlace; el CTA se alinea al fondo para que las filas cuadren. Argo CD ocupa la posición 2 (apoya el titular del hero).
+5. **Experience**: titular "De soporte técnico a DevOps" / "From tech support to DevOps".
+6. **Lab**: "Donde rompo cosas primero" / "Where I break things first". SVG con viewBox recortado (540×170) y variante vertical para ≤ 639 px.
+7. **Stack**: "Con lo que trabajo" / "What I work with" (el párrafo intro redundante se ha quitado).
 8. **About** (con foto real).
 9. **Certifications**.
-10. **Contact** (email + LinkedIn + GitHub; sin Calendly).
+10. **Contact**: "Hablemos" / "Get in touch" con la misma línea de disponibilidad que el hero (email + LinkedIn + GitHub; sin Calendly).
 
-Cada caso de estudio sigue la **plantilla uniforme**: resumen (3 líneas) → problem → what I did → decisions and alternatives → result → what I learned. Máximo 2 diagramas por caso, inline con el texto que los explica.
+Cada caso de estudio sigue la **plantilla uniforme**: resumen (3 líneas) → problem → what I did → decisions and alternatives → **what went wrong** (cuando exista texto propio del owner) → result → what I learned. Máximo 2 diagramas por caso, inline con el texto que los explica.
 
 **Franja de estado (`StatusStrip.astro`)**: desconectada. Solo se vuelve a usar cuando lea de `/api/status`.
 
@@ -87,7 +87,8 @@ La fuente de verdad son los tokens de `src/styles/global.css` (`@theme` + `:root
 - **Neutros**: oscuro grafito `#0F1418` / superficie `#171C22`; claro papel `#F4EFE4` / superficie `#EBE4D5`. Sin glassmorphism.
 - **Marca**: `--color-primary` (ver §3). **Acento**: `--color-accent`, de forma puntual.
 - **Colores semánticos reservados**: `--color-success`, `--color-degraded`, `--color-warning`, solo para estado operacional.
-- **Tipografía**: Fraunces (display), IBM Plex Sans (texto, cuerpo ≥ 15–16 px), IBM Plex Mono (cifras).
+- **Tipografía**: Fraunces (display, italic axis con `'WONK' 0` fijado en `.section-title`, `.trust-stat-label` y `.legal-title` para no deformar 'b' y 'k' en "Lab", "Stack", "Hablemos"), IBM Plex Sans (texto, cuerpo ≥ 15–16 px; **suelo de 13 px** para cualquier texto visible de la home — los chips `.chip-mono` y `.tech-tag` pasan de 11 px a 13 px), IBM Plex Mono (cifras).
+- **Superficie invertida** (`.surface-inverted` en `global.css`): un único bloque de la home (el caso destacado) invierte los tokens del tema activo. Sin hex en componentes; los valores se mantienen en el token, no en el elemento.
 - **Radios**: 4 px en tarjetas y 6 px en los CTA del hero. Las pastillas `chip-mono` son la única forma de píldora.
 - **Sombras**: ninguna; la jerarquía la marcan el espaciado, los bordes de 1 px y el contraste.
 - **Contraste**: WCAG 2.1 AA en ambos temas, **verificado con axe-core** (EN/ES × claro/oscuro × 375/1440: 0 violaciones en R10).

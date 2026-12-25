@@ -29,10 +29,39 @@ const categoryLabel = (study: Study) => {
   if (!firstTag) return isEN ? 'Case study' : 'Caso';
   return firstTag.replace(/-/g, ' ').replace(/^\w/, c => c.toUpperCase());
 };
+
+// Tiny shape-signifier thumbnails for two cards whose structure is worth
+// hinting at above the title. Static HTML/CSS; no React, no interactivity;
+// theme-aware through tokens; a11y label summarises the diagram in one line.
+type Thumb = { labels: [string, string, string]; aria: string };
+const THUMBS: Record<string, Thumb> = {
+  'observability-platform': {
+    labels: ['Git', 'Argo CD', 'K3s + AKS'],
+    aria: isEN
+      ? 'Shape of the pipeline: Git, then Argo CD, then six Kubernetes clusters.'
+      : 'Forma del pipeline: Git, luego Argo CD, luego seis clústeres Kubernetes.',
+  },
+  'ai-alerting-service': {
+    labels: [
+      isEN ? 'Timer' : 'Timer',
+      isEN ? 'Rules' : 'Reglas',
+      'Teams',
+    ],
+    aria: isEN
+      ? 'Shape of the pipeline: timer, then rules, then a Teams message.'
+      : 'Forma del pipeline: timer, luego reglas, luego un mensaje de Teams.',
+  },
+};
+const thumbForSlug = (id: string): Thumb | null => {
+  // id looks like "en/observability-platform" — take the part after the lang.
+  const slug = id.split('/').slice(1).join('/').replace(/\.mdx?$/, '');
+  return THUMBS[slug] ?? null;
+};
 ---
 <section id="projects" aria-label={t('projects.title')} style="background-color: var(--color-background);">
   <div class="mx-auto px-6 section-rhythm" style="max-width: 1200px;">
-    <h2 class="section-title">{isEN ? 'Case studies' : 'Casos de estudio'}</h2>
+    <p class="kicker">{t('kicker.work')}</p>
+    <h2 class="section-title">{t('projects.heading')}</h2>
     <p class="section-intro">{t('projects.intro')}</p>
     {showEnPointer && (
       <p class="mt-3 max-w-xl text-sm">
@@ -41,7 +70,7 @@ const categoryLabel = (study: Study) => {
     )}
 
     {featured && (
-      <article class="case-featured mt-9">
+      <article class="case-featured surface-inverted mt-9">
         <div class="case-featured-grid">
           <div class="case-featured-main min-w-0">
             <p class="m-0 mb-5 flex flex-wrap items-center gap-x-3.5 gap-y-1.5">
@@ -51,38 +80,70 @@ const categoryLabel = (study: Study) => {
               </span>
               <span class="text-[13px]" style="color: var(--color-muted-foreground);">{typeLabel(featured.data.type ?? 'client')}</span>
             </p>
-            <h3 class="font-semibold" style="font-size: 26px; line-height: 1.2; color: var(--color-foreground); margin: 0;">
+            <h3 class="font-semibold" style="font-size: 28px; line-height: 1.2; color: var(--color-foreground); margin: 0;">
               {featured.data.title}
             </h3>
             <p class="mt-3" style="font-size: 16px; line-height: 1.6; color: var(--color-muted-foreground);">
               {featured.data.oneLiner ?? featured.data.description}
             </p>
-            {featured.data.impact && (
-              <p class="mt-4 font-mono-token"
-                 style="font-family: var(--font-mono); font-size: 14px; color: var(--color-foreground);">
-                {featured.data.impact}
-              </p>
-            )}
-            {featured.data.metrics && featured.data.metrics.length > 0 && (
-              <ul class="list-none mt-5 p-0 flex flex-col gap-1.5">
-                {featured.data.metrics.slice(0, 4).map((m: { label: string; value: string }) => (
-                  <li class="flex gap-2.5 items-baseline" style="font-size: 15px; line-height: 1.5; color: var(--color-foreground);">
-                    <span aria-hidden="true" style="color: var(--color-primary);">·</span>
-                    <span><span style="color: var(--color-muted-foreground);">{m.label}:</span> <span class="font-mono-token" style="font-family: var(--font-mono);">{m.value}</span></span>
-                  </li>
-                ))}
-              </ul>
-            )}
+            <!-- Two big numbers: 600+ endpoints · 20.04 → 24.04 -->
+            <div class="case-featured-metrics mt-6 grid grid-cols-2 gap-6">
+              <div>
+                <div class="font-mono-token" style="font-family: var(--font-mono); font-size: 40px; line-height: 1.05; color: var(--color-foreground); font-weight: 500;">600+</div>
+                <div class="mt-1.5" style="font-size: 13px; color: var(--color-muted-foreground);">{t('projects.featured.metric1.label')}</div>
+              </div>
+              <div>
+                <div class="font-mono-token" style="font-family: var(--font-mono); font-size: 28px; line-height: 1.05; color: var(--color-foreground); font-weight: 500;">20.04 → 24.04</div>
+                <div class="mt-1.5" style="font-size: 13px; color: var(--color-muted-foreground);">{t('projects.featured.metric2.label')}</div>
+              </div>
+            </div>
             <ul aria-label="Stack" class="list-none mt-5 p-0 flex flex-wrap gap-2">
-              {(featured.data.stack.length > 0 ? featured.data.stack : featured.data.tags).slice(0, 6).map((tag: string) => (
+              {(featured.data.stack.length > 0 ? featured.data.stack : featured.data.tags).slice(0, 4).map((tag: string) => (
                 <li class="chip-mono">{tag}</li>
               ))}
             </ul>
             <a href={getLocalizedPath(`/case-studies/${featured.id.split('/').slice(1).join('/')}`, lang)}
-               class="inline-block mt-5 py-1.5 font-medium" style="font-size: 15px; color: var(--color-primary); text-decoration: none;">
+               class="inline-block mt-6 py-1.5 font-medium" style="font-size: 15px; color: var(--color-primary); text-decoration: none;">
               {t('projects.cta')} →
             </a>
           </div>
+
+          <!-- Static 4-step diagram (no React) -->
+          <aside class="case-featured-diagram" aria-label={isEN ? 'Fleet upgrade — four steps' : 'Actualización de la flota — cuatro pasos'}>
+            <ol class="case-steps list-none m-0 p-0">
+              <li class="case-step">
+                <span class="case-step-num">1</span>
+                <div class="case-step-body">
+                  <div class="case-step-title">{t('projects.featured.step1')}</div>
+                  <div class="case-step-sub">{t('projects.featured.step1.sub')}</div>
+                </div>
+              </li>
+              <li class="case-step-arrow" aria-hidden="true">→</li>
+              <li class="case-step">
+                <span class="case-step-num">2</span>
+                <div class="case-step-body">
+                  <div class="case-step-title">{t('projects.featured.step2')}</div>
+                  <div class="case-step-sub">{t('projects.featured.step2.sub')}</div>
+                </div>
+              </li>
+              <li class="case-step-arrow" aria-hidden="true">→</li>
+              <li class="case-step case-step--retry">
+                <span class="case-step-num">3</span>
+                <div class="case-step-body">
+                  <div class="case-step-title">{t('projects.featured.step3')}</div>
+                  <div class="case-step-sub">{t('projects.featured.step3.sub')}</div>
+                </div>
+              </li>
+              <li class="case-step-arrow" aria-hidden="true">→</li>
+              <li class="case-step">
+                <span class="case-step-num">4</span>
+                <div class="case-step-body">
+                  <div class="case-step-title">{t('projects.featured.step4')}</div>
+                  <div class="case-step-sub">{t('projects.featured.step4.sub')}</div>
+                </div>
+              </li>
+            </ol>
+          </aside>
         </div>
       </article>
     )}
@@ -95,30 +156,28 @@ const categoryLabel = (study: Study) => {
           // Odd count: the last card spans both columns instead of orphaning.
           const spanFull = rest.length % 2 === 1 && i === rest.length - 1;
           return (
-            <a href={href} class:list={['block p-6 case-card', spanFull && 'md:col-span-2']}
-               style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 4px;">
-              <p class="m-0 mb-2" style="font-size: 12px; color: var(--color-muted-foreground);">
-                {typeLabel(study.data.type ?? 'client')}
-              </p>
-              <h3 class="m-0 mb-2 text-[17px] font-semibold" style="color: var(--color-foreground);">
-                {study.data.title}
-              </h3>
-              <p class="text-[14px] mb-3 leading-relaxed" style="color: var(--color-muted-foreground);">
-                {study.data.oneLiner ?? study.data.description}
-              </p>
-              {study.data.impact && (
-                <p class="text-[13px] font-mono-token mb-3" style="font-family: var(--font-mono); color: var(--color-foreground);">
-                  {study.data.impact}
-                </p>
-              )}
-              <ul class="flex flex-wrap gap-2 list-none p-0 m-0 mb-3">
-                {(study.data.stack.length > 0 ? study.data.stack : study.data.tags).slice(0, 4).map((tag: string) => (
+            <a href={href} class:list={['case-card', spanFull && 'md:col-span-2']}>
+              {(() => {
+                const t = thumbForSlug(study.id);
+                return t ? (
+                  <div class="case-card-thumb" role="img" aria-label={t.aria}>
+                    <span class="case-card-thumb-pill">{t.labels[0]}</span>
+                    <span class="case-card-thumb-arrow" aria-hidden="true">→</span>
+                    <span class="case-card-thumb-pill">{t.labels[1]}</span>
+                    <span class="case-card-thumb-arrow" aria-hidden="true">→</span>
+                    <span class="case-card-thumb-pill">{t.labels[2]}</span>
+                  </div>
+                ) : null;
+              })()}
+              <p class="case-card-type">{typeLabel(study.data.type ?? 'client')}</p>
+              <h3 class="case-card-title">{study.data.title}</h3>
+              <p class="case-card-oneliner">{study.data.oneLiner ?? study.data.description}</p>
+              <ul class="case-card-chips">
+                {(study.data.stack.length > 0 ? study.data.stack : study.data.tags).slice(0, 3).map((tag: string) => (
                   <li class="chip-mono">{tag}</li>
                 ))}
               </ul>
-              <span class="inline-block font-medium" style="font-size: 14px; color: var(--color-primary);">
-                {t('projects.cta')} →
-              </span>
+              <span class="case-card-cta">{t('projects.cta')} →</span>
             </a>
           );
         })}
@@ -129,7 +188,6 @@ const categoryLabel = (study: Study) => {
 
 <style>
   .case-featured {
-    background: var(--color-surface);
     border: 1px solid var(--color-border-strong, var(--color-border));
     border-left: 3px solid var(--color-primary);
     border-radius: 4px;
@@ -137,16 +195,186 @@ const categoryLabel = (study: Study) => {
   }
   .case-featured-grid {
     display: grid;
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  @media (min-width: 900px) {
+    .case-featured-grid {
+      grid-template-columns: 45% 55%;
+    }
   }
   .case-featured-main {
     padding: 32px;
-    max-width: 760px;
+    min-width: 0;
+  }
+  .case-featured-diagram {
+    padding: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-top: 1px solid var(--color-border);
+  }
+  @media (min-width: 900px) {
+    .case-featured-diagram {
+      border-top: none;
+      border-left: 1px solid var(--color-border);
+    }
+  }
+
+  /* 4-step diagram — horizontal on desktop, vertical on mobile. */
+  .case-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    max-width: 480px;
+  }
+  @media (min-width: 900px) {
+    .case-steps {
+      /* Flexible 2×2 layout inside the 55% column avoids a horizontal
+         pipeline running off the card at 1024px and below. */
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: stretch;
+      justify-content: center;
+      gap: 12px;
+    }
+  }
+  .case-step {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 14px 16px;
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+    background: var(--color-background);
+    flex: 1 1 calc(50% - 6px);
+    min-width: 0;
+  }
+  .case-step-num {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--color-primary);
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--color-primary);
+    font-weight: 500;
+  }
+  .case-step-body { min-width: 0; }
+  .case-step-title {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-foreground);
+    line-height: 1.25;
+  }
+  .case-step-sub {
+    margin-top: 2px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--color-muted-foreground);
+    line-height: 1.35;
+  }
+  .case-step-arrow {
+    display: none;
+  }
+  .case-step--retry {
+    border-color: color-mix(in oklab, var(--color-accent) 60%, var(--color-border));
+    position: relative;
+  }
+  .case-step--retry::after {
+    content: '↻';
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    color: var(--color-accent);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1;
   }
   .case-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+    padding: 20px;
+    text-decoration: none;
     transition: border-color 150ms ease;
   }
   .case-card:hover,
   .case-card:focus-visible {
     border-color: var(--color-primary);
+  }
+  .case-card-type {
+    margin: 0 0 6px;
+    font-size: 12px;
+    color: var(--color-muted-foreground);
+  }
+  .case-card-title {
+    margin: 0 0 6px;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--color-foreground);
+  }
+  .case-card-oneliner {
+    margin: 0 0 14px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--color-muted-foreground);
+  }
+  .case-card-chips {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .case-card-cta {
+    display: inline-block;
+    margin-top: auto;
+    padding-top: 16px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-primary);
+  }
+
+  /* Static shape-of-the-pipeline thumbnail: three mono pills with arrows.
+     Lives above the type label so it never pushes the one-liner below the
+     fold; no React, no interactivity; readable at 375px. */
+  .case-card-thumb {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0 0 12px;
+    padding: 8px 10px;
+    border: 1px dashed var(--color-border);
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--color-foreground) 3%, transparent);
+  }
+  .case-card-thumb-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-background);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    letter-spacing: 0.02em;
+    color: var(--color-muted-foreground);
+    white-space: nowrap;
+  }
+  .case-card-thumb-arrow {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: color-mix(in srgb, var(--color-primary) 80%, transparent);
   }
 </style>

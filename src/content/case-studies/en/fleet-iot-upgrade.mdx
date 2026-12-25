@@ -18,7 +18,6 @@ tags: ["fleet-ops", "ansible", "iso-provisioning", "zero-touch"]
 metrics:
   - { label: "Terminals migrated", value: "600+" }
   - { label: "OS jump",            value: "20.04 → 24.04" }
-  - { label: "Implementation",     value: "Ansible + WireGuard" }
 type: client
 category: Fleet operations
 ---
@@ -131,6 +130,18 @@ each location.
 ISO + reboot instead of an in-place upgrade: more predictable, resets
 inconsistent state, and the pipeline base already existed. 5G-specific
 retries instead of a "we will fix it later" footnote.
+
+## What went wrong
+
+To get the image working on a few Secure Boot machines, I added a package
+that was not included in it. The installer tried to download that package
+from the internet and got stuck — also on machines that had been
+installing fine before.
+
+I found it by stopping the chain of fixes and comparing against the last
+version that worked. I went back to a fully offline install, and learned
+to test every version on every type of machine, even when the change
+only affects one.
 
 ## Result
 
