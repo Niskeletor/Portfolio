@@ -426,15 +426,15 @@
   .chip-mono, .tech-tag {
     display: inline-flex;
     align-items: center;
-    padding: 4px 10px;
-    min-height: 22px;
+    padding: 5px 11px;
+    min-height: 24px;
     border-radius: 999px;
     background: color-mix(in oklab, var(--color-primary) 14%, transparent);
     /* R10 — ink pulled towards the foreground: lighter on dark, darker on
-       light. Keeps 11px mono text ≥ 4.5:1 in both themes (was 3.96:1 light). */
+       light. Keeps the mono text ≥ 4.5:1 in both themes. */
     color: color-mix(in oklab, var(--color-primary) 70%, var(--color-foreground));
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 13px;
     line-height: 1;
     letter-spacing: 0;
     border: none;
@@ -451,7 +451,9 @@
   .section-title {
     font-family: var(--font-display);
     font-style: italic;
-    font-variation-settings: 'opsz' 48, 'SOFT' 60, 'wght' 500;
+    /* WONK 0 stops the italic variable font from deforming 'b' and 'k'
+       at display sizes (observed on 'Lab', 'Stack', 'Hablemos'). */
+    font-variation-settings: 'opsz' 48, 'SOFT' 60, 'wght' 500, 'WONK' 0;
     font-weight: 500;
     font-size: clamp(36px, 4vw, 56px);
     letter-spacing: -0.02em;
@@ -625,8 +627,11 @@
     padding-block: clamp(40px, 5vw, 56px);
   }
   .trust-stat-label {
+    /* 1.6: uniform IBM Plex Sans 15px, no italic (italic Fraunces in a
+       stat label mixed with the mono numbers; keep it plain). */
     font-family: var(--font-sans);
     font-style: normal;
+    font-variation-settings: 'WONK' 0;
     font-weight: 400;
     font-size: 15px;
     line-height: 1.4;
@@ -889,7 +894,7 @@
 .legal-title {
   font-family: var(--font-display);
   font-style: italic;
-  font-variation-settings: 'opsz' 48, 'SOFT' 60, 'wght' 500;
+  font-variation-settings: 'opsz' 48, 'SOFT' 60, 'wght' 500, 'WONK' 0;
   font-weight: 500;
   font-size: clamp(36px, 4vw, 56px);
   line-height: 1.1;
